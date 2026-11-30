@@ -66,6 +66,7 @@ function tcpDriver(url) {
     set: (key, value, ttl) => (ttl ? client.set(key, value, { EX: ttl }) : client.set(key, value)),
     del: (keyList) => client.del(keyList),
     incr: (key) => client.incr(key),
+    expire: (key, seconds) => client.expire(key, seconds),
     ping: () => client.ping(),
     flush: () => client.flushDb(),
   };
@@ -82,6 +83,7 @@ function upstashDriver(url, token) {
     set: (key, value, ttl) => (ttl ? client.set(key, value, { ex: ttl }) : client.set(key, value)),
     del: (keyList) => client.del(...keyList),
     incr: (key) => client.incr(key),
+    expire: (key, seconds) => client.expire(key, seconds),
     ping: () => client.ping(),
   };
 }
@@ -174,6 +176,19 @@ export const sessionStore = driver
           await driver.del([`${PREFIX}auth:${key}`]);
         } catch {
           /* see cacheStatus(): deactivation refuses to run while Redis is down */
+        }
+      },
+      // Rate limiting (better-auth turns it on in production and keeps its
+      // counters here): count one hit in a window of `ttl` seconds, return the
+      // count so far. The first hit starts the window.
+      async increment(key, ttl) {
+        const k = `${PREFIX}auth:rl:${key}`;
+        try {
+          const count = Number(await driver.incr(k));
+          if (count === 1) await driver.expire(k, Math.max(1, Math.ceil(ttl)));
+          return count;
+        } catch {
+          return 0; // Redis down: let the request through rather than lock everyone out
         }
       },
     }
