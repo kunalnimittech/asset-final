@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Minus, PackageOpen, Plus, Search, X } from "lucide-react";
+import { AppWindow, ArrowLeft, Laptop, Minus, PackageOpen, Plus, Search, X } from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { canRaiseRequest } from "../../../lib/access";
 import { api } from "../../../lib/api";
@@ -33,6 +33,8 @@ function NewRequestPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  // Hardware or software first, then the type within it (Laptops, Design...).
+  const [kind, setKind] = useState("HARDWARE");
   const [type, setType] = useState("All");
   const [search, setSearch] = useState("");
   // productId -> quantity, in the order they were added.
@@ -41,15 +43,16 @@ function NewRequestPage() {
   const [remarks, setRemarks] = useState("");
 
   const all = useMemo(() => products.data ?? [], [products.data]);
-  const types = useMemo(() => ["All", ...new Set(all.map((p) => p.subcategory.name))], [all]);
+  const ofKind = useMemo(() => all.filter((p) => p.category.kind === kind), [all, kind]);
+  const types = useMemo(() => ["All", ...new Set(ofKind.map((p) => p.subcategory.name))], [ofKind]);
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return all.filter(
+    return ofKind.filter(
       (p) =>
         (type === "All" || p.subcategory.name === type) &&
         (!q || `${p.brand} ${p.productName} ${p.model ?? ""} ${p.specifications ?? ""}`.toLowerCase().includes(q)),
     );
-  }, [all, type, search]);
+  }, [ofKind, type, search]);
 
   const byId = useMemo(() => new Map(all.map((p) => [p.id, p])), [all]);
   const lines = [...cart].map(([id, quantity]) => ({ product: byId.get(id), quantity })).filter((l) => l.product);
@@ -88,11 +91,34 @@ function NewRequestPage() {
           Requests
         </Link>
         <h1>New request</h1>
-        <p>Pick the electronics you need and how many. Your manager approves it next.</p>
+        <p>Pick the hardware or software you need and how many. Your manager approves it next.</p>
       </div>
 
       <div className="split split--cart">
         <section className="panel">
+          <div className="kind-bar">
+            <div className="kind-switch" role="tablist" aria-label="Hardware or software">
+              {[
+                { id: "HARDWARE", label: "Hardware", Icon: Laptop },
+                { id: "SOFTWARE", label: "Software", Icon: AppWindow },
+              ].map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={kind === id}
+                  onClick={() => {
+                    setKind(id);
+                    setType("All");
+                  }}
+                >
+                  <Icon {...ICON} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            {kind === "SOFTWARE" && <span className="kind-bar__hint">Quantity = number of seats (people or devices)</span>}
+          </div>
           <div className="picker-bar">
             <div className="chips" role="tablist" aria-label="Product type">
               {types.map((t) => (

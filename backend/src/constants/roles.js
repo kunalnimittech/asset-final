@@ -20,5 +20,13 @@ export const USER_STATUS = Object.freeze({ ACTIVE: "Active", INACTIVE: "Inactive
 
 // Who sees every request, not just their own (access.js "full"/"view" on Requests).
 export const SEES_ALL_REQUESTS = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER];
+// Assets (hardware + software licences), matching the Assets row in access.js:
+// these hand out laptops and licence seats...
+export const MANAGES_ASSETS = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER];
+// ...these see every asset (technician read-only)...
+export const SEES_ALL_ASSETS = [...MANAGES_ASSETS, ROLES.TECHNICIAN];
+// ...and everyone who can open Assets at all (employee: only their own).
+export const ASSETS_ROLES = [...SEES_ALL_ASSETS, ROLES.EMPLOYEE];
+
 // Who can raise a request.
 export const CAN_RAISE_REQUEST = [ROLES.EMPLOYEE, ROLES.ADMIN, ROLES.PROCURER];

@@ -1,0 +1,202 @@
+/* ---- Assets: hardware table, software licences with seats ---- */
+
+.asset-tabs {
+  margin-bottom: 20px;
+}
+
+.asset-tabs .chip svg {
+  flex: none;
+}
+
+.mono-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.table--assets td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.table--assets th:first-child,
+.table--assets td:first-child {
+  padding-left: 20px;
+}
+
+.table--assets th:last-child,
+.table--assets td:last-child {
+  padding-right: 20px;
+}
+
+.table--assets th + th,
+.table--assets td + td {
+  padding-left: 28px;
+}
+
+.table--assets .col-holder {
+  width: 24%;
+}
+
+.select--holder {
+  width: 100%;
+  min-width: 170px;
+}
+
+/* Licences: one row each, opens to show who holds a seat */
+.licences {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.licence + .licence {
+  margin-top: 2px;
+}
+
+.licence__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 150px 16px;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.licence__row:hover,
+.licence[data-open] .licence__row {
+  background: var(--hover);
+}
+
+.licence__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.licence__name {
+  min-width: 0;
+}
+
+.licence__expiry {
+  justify-self: end;
+  font-size: 14px;
+}
+
+.licence__chevron {
+  color: var(--ink-3);
+  transition: transform 0.15s ease;
+}
+
+.licence[data-open] .licence__chevron {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 720px) {
+  .licence__row {
+    grid-template-columns: minmax(0, 1fr) 16px;
+    row-gap: 10px;
+  }
+  .seats,
+  .licence__expiry {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .licence__chevron {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+/* Seat meter: count over a thin bar; amber once full */
+.seats {
+  display: grid;
+  gap: 6px;
+}
+
+.seats__text {
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.seats__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.seats__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.seats[data-full] .seats__text {
+  color: var(--warn-text);
+}
+
+.seats[data-full] .seats__bar > span {
+  background: var(--warn);
+}
+
+/* Opened licence */
+.licence__body {
+  display: grid;
+  gap: 14px;
+  padding: 12px 12px 16px;
+}
+
+.licence__key {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.licence__key code {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--wash);
+  font: 12.5px/1.4 var(--mono);
+  color: var(--ink);
+}
+
+.holders {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holders li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.holders__since {
+  font-size: 13px;
+}
+
+.give-seat {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.give-seat .select {
+  min-width: 220px;
+}

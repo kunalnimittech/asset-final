@@ -137,7 +137,7 @@ export async function create(user, data = {}) {
 
   const productIds = data.items.map((i) => i.productId);
   const products = await prisma.product.findMany({
-    where: { id: { in: productIds }, status: "Active", category: { name: "Electronics" } },
+    where: { id: { in: productIds }, status: "Active" },
     select: { id: true, unitPrice: true },
   });
   if (products.length !== productIds.length) {

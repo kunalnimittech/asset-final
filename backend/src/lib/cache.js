@@ -18,12 +18,14 @@ const PREFIX = "assets:";
 
 /** Keys used across the app, in one place so writes can clear the right ones. */
 export const keys = {
-  products: () => `${PREFIX}products`,
+  products: () => `${PREFIX}products:v2`, // v2: hardware + software, with category kind
   roles: () => `${PREFIX}roles`,
   users: () => `${PREFIX}users`,
   // Bump the version when the cached shape changes, so old copies are never served.
   myRequests: (userId) => `${PREFIX}requests:v2:user:${userId}`,
   allRequests: () => `${PREFIX}requests:v2:all`,
+  allHardware: () => `${PREFIX}hardware:all`,
+  licenses: () => `${PREFIX}licenses`,
 };
 
 // One small interface over both clients: get / set / del / ping.

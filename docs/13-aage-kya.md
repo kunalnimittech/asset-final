@@ -10,9 +10,10 @@
  [DONE]  Admin Setup: user banao, role/manager, deactivate/activate
  [DONE]  Redis cache (Upstash / Docker), health check
  [DONE]  SEO, PWA, lazy loading, NimitTech favicon
+ [DONE]  Hardware (assets) + Software (licences, seats), Assets page  -> file 14
  ------------------------------------------------------------
  [NEXT]  Complaint raise (assigned asset pe)          <- doc task 7
- [NEXT]  ASSET table + "my assets" view               <- task 8
+ [NEXT]  Licence/asset add-edit screens, asset history
  [NEXT]  Setup data spreadsheet se import             <- task 4
  [NEXT]  Testing with employee test accounts          <- task 9
  [IT-2]  Manager approve / reject + email

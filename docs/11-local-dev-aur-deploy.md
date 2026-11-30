@@ -1,5 +1,46 @@
 # 11 — Local dev aur Vercel deploy
 
+## Local = Docker, Production = alag (kabhi mix nahi)
+
+```
+ LOCAL (tera laptop)                         PRODUCTION (Vercel)
+ -------------------                         -------------------
+ Postgres: Docker  localhost:5434            Postgres: db.prisma.io
+ Redis:    Docker  localhost:6379            Redis:    Upstash
+ test accounts: *@dev.local                  test accounts: KABHI NAHI
+ login page pe "Local dev only" panel        panel build se hi gaayab
+```
+
+Pehli baar setup:
+```
+ docker compose up -d          # repo root se: assets-postgres + assets-redis
+ cd backend
+ npm run db:deploy             # tables + catalog (LOCAL DB pe, kyunki .env local hai)
+ npm run dev:seed              # 8 test accounts + licences + hardware + 3 requests
+ npm run dev
+```
+`npm run dev:seed -- --reset` = local data saaf karke dobara seed (catalog + roles bache rehte hain).
+`docker compose down -v` = local DB poora delete.
+
+**Test accounts (password sabka `password123`):**
+| Email | Role |
+|---|---|
+| admin@dev.local | Admin |
+| esha@dev.local, ravi@dev.local | Employee (manager: Manoj) |
+| manager@dev.local | Employee (Esha + Ravi ka manager) |
+| procurer@dev.local | Procurer |
+| technician@dev.local | Technician |
+| assets@dev.local | Asset manager |
+| vendor@dev.local | Vendor |
+
+Login page pe neeche dashed box me har role ka button — ek click me us role se login.
+
+**Production ko kaise bachaya:**
+- `dev:seed` DATABASE_URL check karta hai — localhost nahi hai to **mana kar deta hai**
+- Login panel `import.meta.env.DEV` ke peeche hai — production build me code hi nahi jaata (verify kiya: `dist/` me `dev.local` kahin nahi)
+- `.env` me production DB aur Upstash **commented** hain. Production pe migration chalani ho to:
+  `DATABASE_URL="<prod url>" npm run db:deploy`  (jaan-boojh ke, ek command ke liye)
+
 ## Local pe chalana
 
 ```

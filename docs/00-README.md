@@ -1,7 +1,7 @@
 # NimitTech Assets — Docs (padhne ka order yahi hai)
 
 Bhai, ye folder poore app ka "andar kya chal raha hai" wala guide hai.
-Files number se hain — **01 se shuru karo, 13 tak jao**. Har file pichli wali pe build karti hai.
+Files number se hain — **01 se shuru karo, 14 tak jao**. Har file pichli wali pe build karti hai.
 
 ```
    START
@@ -33,6 +33,8 @@ Files number se hain — **01 se shuru karo, 13 tak jao**. Har file pichli wali 
      |
  [13] Aage kya ................ kya bana, kya baaki
      |
+ [14] Hardware vs Software .... laptops (assets) aur licences (seats)
+     |
      v
    DONE  (ab tu expert hai)
 ```
@@ -52,6 +54,7 @@ Files number se hain — **01 se shuru karo, 13 tak jao**. Har file pichli wali 
 | 11 | [11-local-dev-aur-deploy.md](11-local-dev-aur-deploy.md) | Chalana aur deploy karna |
 | 12 | [12-jab-kuch-toote.md](12-jab-kuch-toote.md) | Debugging guide |
 | 13 | [13-aage-kya.md](13-aage-kya.md) | Roadmap |
+| 14 | [14-hardware-software.md](14-hardware-software.md) | Assets, licences, seats, demo data |
 
 **Extra PDFs (pehle bane the, approval ke liye):**
 - `overview.pdf` — poora flow ek PDF me

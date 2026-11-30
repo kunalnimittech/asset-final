@@ -25,7 +25,15 @@ export function statusTone(status) {
     case "Approved":
       return "ok";
     case "Rejected":
+    case "Expired":
       return "bad";
+    // Hardware: free to hand out (green), with someone (accent), being fixed (amber).
+    case "In stock":
+      return "ok";
+    case "Assigned":
+      return "busy";
+    case "In repair":
+      return "wait";
     default:
       return "muted";
   }

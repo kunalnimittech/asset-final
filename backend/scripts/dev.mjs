@@ -36,7 +36,9 @@ watch(GENERATED, { recursive: true }, (_event, file) => {
 
 const server = spawn(
   process.execPath,
-  ["--watch-path=src", "--watch-path=generated", "src/server.js"],
+  // .env too: switching databases or Redis restarts the server, instead of it
+  // quietly running on the old settings until someone restarts it by hand.
+  ["--watch-path=src", "--watch-path=generated", "--watch-path=.env", "src/server.js"],
   { stdio: "inherit" },
 );
 server.on("exit", (code) => process.exit(code ?? 0));

@@ -4,6 +4,7 @@ import userRoutes from "../modules/users/user.routes.js";
 import roleRoutes from "../modules/roles/role.routes.js";
 import productRoutes from "../modules/products/product.routes.js";
 import requestRoutes from "../modules/requests/request.routes.js";
+import assetRoutes from "../modules/assets/asset.routes.js";
 
 // Register every module here. New module = one new line.
 const router = Router();
@@ -13,5 +14,6 @@ router.use("/users", userRoutes);
 router.use("/roles", roleRoutes);
 router.use("/products", productRoutes);
 router.use("/requests", requestRoutes);
+router.use("/assets", assetRoutes);
 
 export default router;

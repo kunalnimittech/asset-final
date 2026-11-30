@@ -1,0 +1,39 @@
+# Local development only: Postgres + Redis for NimitTech Assets.
+#   docker compose up -d        start (data survives restarts in the named volume)
+#   docker compose down         stop
+#   docker compose down -v      stop AND wipe the local database
+#
+# Ports are bound to 127.0.0.1 so nothing outside this machine can reach them.
+# Production never uses this file: Vercel builds only frontend/ and backend/,
+# and production reads its own DATABASE_URL / Upstash variables.
+name: nimittech-assets-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: assets-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: assets
+      POSTGRES_PASSWORD: assets_dev
+      POSTGRES_DB: assets_dev
+    ports:
+      # 5434, not 5432/5433: those are often taken by other local Postgres servers.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - assets-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assets -d assets_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: assets-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+
+volumes:
+  assets-pgdata:

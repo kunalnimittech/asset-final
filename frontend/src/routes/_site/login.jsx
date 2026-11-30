@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "../../lib/auth-client";
@@ -8,6 +8,11 @@ import { AuthShell } from "../../features/auth/AuthShell";
 import { SocialButtons } from "../../features/auth/SocialButtons";
 import { ssoErrorMessage } from "../../features/auth/sso-errors";
 import { pageHead } from "../../lib/seo";
+
+// Development only: one-click sign-in as each test role (backend `npm run dev:seed`).
+// In a production build import.meta.env.DEV is false, so this import and the
+// account list are removed from the bundle entirely.
+const DevLogins = import.meta.env.DEV ? lazy(() => import("../../features/auth/DevLogins")) : null;
 
 export const Route = createFileRoute("/_site/login")({
   // A sign-in form has nothing to rank for; keep it out of results.
@@ -33,8 +38,9 @@ function LoginPage() {
   const [password, setPassword] = useState("");
 
   const signIn = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await authClient.signIn.email({ email, password });
+    // Credentials come from the form, or from a dev quick-login button.
+    mutationFn: async (creds) => {
+      const { data, error } = await authClient.signIn.email(creds);
       if (error) throw new Error(authErrorMessage(error, "Sign in failed"));
       return data;
     },
@@ -48,7 +54,7 @@ function LoginPage() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    signIn.mutate();
+    signIn.mutate({ email, password });
   };
 
   return (
@@ -109,6 +115,19 @@ function LoginPage() {
           {signIn.isPending ? "Signing in…" : "Sign in"}
         </button>
       </form>
+
+      {DevLogins && (
+        <Suspense fallback={null}>
+          <DevLogins
+            busy={signIn.isPending}
+            onPick={(account) => {
+              setEmail(account.email);
+              setPassword(account.password);
+              signIn.mutate({ email: account.email, password: account.password });
+            }}
+          />
+        </Suspense>
+      )}
     </AuthShell>
   );
 }
