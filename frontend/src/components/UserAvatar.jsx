@@ -23,7 +23,17 @@ function AvatarInner({ src, name, size }) {
   return (
     <span className="user-avatar" style={{ width: size, height: size }} data-photo={showPhoto || undefined}>
       {showPhoto ? (
-        <img src={src} alt={name ? `${name}'s profile photo` : "Profile photo"} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+        // Sized up front (no layout shift), lazy off-screen (long user tables), decoded off the main thread.
+        <img
+          src={src}
+          alt={name ? `${name}'s profile photo` : "Profile photo"}
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
       ) : (
         <UserRound size={Math.round(size * 0.56)} strokeWidth={1.75} aria-label="Default profile picture" />
       )}

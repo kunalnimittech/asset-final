@@ -1,10 +1,17 @@
+import { lazy, Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { sessionQuery } from "../../queries/session";
-import { FeatureGrid } from "../../features/bento/FeatureGrid";
+import { pageHead } from "../../lib/seo";
+
+// The features grid (and the illustration kit behind it) sits below the fold,
+// so it loads on its own: the hero paints without waiting for it. Its import
+// starts right away, so it's usually there before anyone scrolls to it.
+const FeatureGrid = lazy(() => import("../../features/bento/FeatureGrid").then((m) => ({ default: m.FeatureGrid })));
 
 // Public landing page. Signed-in users get a shortcut to the dashboard.
 export const Route = createFileRoute("/_site/")({
+  head: () => pageHead({ title: "NimitTech Assets — Track every company asset", path: "/" }),
   component: HomePage,
 });
 
@@ -49,7 +56,10 @@ function HomePage() {
         <h2 className="title">Built for the people who keep track.</h2>
       </section>
 
-      <FeatureGrid />
+      {/* Reserve the grid's space while it loads, so the page below doesn't jump. */}
+      <Suspense fallback={<div className="feature-grid-placeholder" aria-hidden />}>
+        <FeatureGrid />
+      </Suspense>
 
       <div className="band" aria-hidden />
 

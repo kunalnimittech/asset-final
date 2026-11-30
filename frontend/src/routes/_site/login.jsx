@@ -7,8 +7,11 @@ import { authErrorMessage, getSessionSafe, sessionQuery } from "../../queries/se
 import { AuthShell } from "../../features/auth/AuthShell";
 import { SocialButtons } from "../../features/auth/SocialButtons";
 import { ssoErrorMessage } from "../../features/auth/sso-errors";
+import { pageHead } from "../../lib/seo";
 
 export const Route = createFileRoute("/_site/login")({
+  // A sign-in form has nothing to rank for; keep it out of results.
+  head: () => pageHead({ title: "Sign in", path: "/login", index: false }),
   validateSearch: (search) => ({
     redirect: safeRedirect(search.redirect),
     // Set by better-auth when a Google / Microsoft / Zoho sign-in fails.

@@ -1,10 +1,14 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getSessionSafe } from "../queries/session";
 import { AppShell } from "../features/app/AppShell";
+import { pageTitleFor } from "../lib/access";
+import { pageHead } from "../lib/seo";
 
 // Pathless layout: every route inside src/routes/_authed/ requires sign-in and
 // renders inside the app shell (sidebar + top bar), not the marketing site.
 export const Route = createFileRoute("/_authed")({
+  // The signed-in app is private: titled per page for the browser tab, never indexed.
+  head: ({ matches }) => pageHead({ title: pageTitleFor(matches.at(-1)?.pathname ?? ""), index: false }),
   beforeLoad: async ({ context, location }) => {
     const session = await getSessionSafe(context.queryClient);
     if (!session) {

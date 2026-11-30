@@ -21,6 +21,11 @@ const router = createRouter({
   scrollRestoration: true,
 });
 
+// index.html carries a static <title> for crawlers that don't run JavaScript.
+// Routes set their own title through <HeadContent />; with both present the
+// browser would keep showing the static one, so it goes once the app starts.
+document.querySelector("title[data-static]")?.remove();
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -28,3 +33,14 @@ createRoot(document.getElementById("root")).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// PWA: offline shell and installability. Production only, so development is
+// never served from a cache. Registered after load so it never competes with
+// the first paint.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* no service worker: the app still works, just not offline */
+    });
+  });
+}

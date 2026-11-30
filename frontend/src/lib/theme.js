@@ -12,8 +12,12 @@ const subscribe = (fn) => {
   return () => listeners.delete(fn);
 };
 
+// The phone's browser bar / installed app title bar matches the page surface.
+const BAR = { light: "#ffffff", dark: "#0b0c0f" };
+
 export function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", BAR[theme]));
   try {
     localStorage.setItem(KEY, theme);
   } catch {

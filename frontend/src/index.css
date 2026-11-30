@@ -628,3 +628,33 @@ p {
 .ss-stage {
   --ss-font: var(--sans);
 }
+
+/* Holds the features grid's place while it loads (routes/_site/index.jsx), at
+   the same row heights as feature-grid.css, so nothing below it jumps. */
+.feature-grid-placeholder {
+  container-type: inline-size;
+}
+
+.feature-grid-placeholder::before {
+  content: "";
+  display: block;
+  height: 1620px; /* 400 + 330 + 320 + 340 + 230 */
+}
+
+@container (min-width: 600px) {
+  .feature-grid-placeholder::before {
+    height: 1230px; /* 400 + 320 + 300 + 210 */
+  }
+}
+
+@container (min-width: 900px) {
+  .feature-grid-placeholder::before {
+    height: 920px; /* 400 + 320 + 200 */
+  }
+}
+
+@container (min-width: 1200px) {
+  .feature-grid-placeholder::before {
+    height: 990px; /* 440 + 340 + 210 */
+  }
+}

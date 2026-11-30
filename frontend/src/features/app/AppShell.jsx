@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Outlet, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Menu, Settings, UserRound, X } from "lucide-react";
-import { MODULES, modulesFor, roleLabel } from "../../lib/access";
+import { modulesFor, pageTitleFor, roleLabel } from "../../lib/access";
 import { sessionQuery } from "../../queries/session";
 import { AccountMenu } from "../../components/AccountMenu";
 import { ThemeToggle } from "../../components/ThemeToggle";
@@ -14,16 +14,6 @@ const ACCOUNT_NAV = [
   { to: "/profile", label: "Profile", Icon: UserRound },
   { to: "/settings", label: "Settings", Icon: Settings },
 ];
-
-const TITLES = {
-  ...Object.fromEntries(MODULES.map((m) => [m.path, m.label])),
-  "/profile": "Profile",
-  "/settings": "Settings",
-};
-
-// Exact match first, then the section a sub-page belongs to (/requests/new → Requests).
-const titleFor = (pathname) =>
-  TITLES[pathname] ?? Object.entries(TITLES).find(([path]) => pathname.startsWith(`${path}/`))?.[1] ?? "NimitTech Assets";
 
 /** The signed-in app: a sidebar of sections, a top bar, and the page. */
 export function AppShell() {
@@ -83,7 +73,7 @@ export function AppShell() {
           <button type="button" className="btn btn--icon btn--ghost app-top__menu" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu {...ICON} />
           </button>
-          <p className="app-top__title">{titleFor(pathname)}</p>
+          <p className="app-top__title">{pageTitleFor(pathname)}</p>
           <div className="app-top__end">
             <ThemeToggle />
           </div>

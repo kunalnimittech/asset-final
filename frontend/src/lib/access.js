@@ -145,3 +145,16 @@ export const accessFor = (role, key) => moduleByKey(key)?.access[role] ?? null;
 
 /** The modules a role can open, in menu order. */
 export const modulesFor = (role) => MODULES.filter((m) => m.access[role]);
+
+const TITLES = {
+  ...Object.fromEntries(MODULES.map((m) => [m.path, m.label])),
+  "/profile": "Profile",
+  "/settings": "Settings",
+};
+
+/**
+ * The page name for a signed-in path: the top bar and the browser tab.
+ * Exact match first, then the section a sub-page belongs to (/requests/12 -> Requests).
+ */
+export const pageTitleFor = (pathname) =>
+  TITLES[pathname] ?? Object.entries(TITLES).find(([path]) => pathname.startsWith(`${path}/`))?.[1] ?? "NimitTech Assets";

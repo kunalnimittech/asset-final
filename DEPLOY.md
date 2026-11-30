@@ -54,6 +54,7 @@ How the build works: `npm install` runs `postinstall` → `prisma generate` and 
 1. Vercel → **Add New… → Project** → import the same repo.
 2. **Root Directory:** `frontend`. Framework Preset: **Vite**.
 3. **Environment Variables:** `BACKEND_URL` = the backend's URL, e.g. `https://asset-backend-xi.vercel.app` (no trailing slash).
+   Optional: `SITE_URL` = the public address (e.g. a custom domain). It's used for SEO links (canonical, link-preview image, `sitemap.xml`, `robots.txt`); without it the Vercel production domain is used.
 4. Deploy. `https://<frontend>/api/health` should return `{"status":"ok",...}`.
 
 Locally the same variable lives in `frontend/.env` (copy `frontend/.env.example`); the Vite dev proxy reads it.

@@ -2,13 +2,88 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- NimitTech's "N", cut from the logo at nimittech.com. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- For crawlers that don't run JavaScript. The app removes it on start and
+         each route sets its own title (src/main.jsx, route `head`). -->
+    <title data-static>NimitTech Assets — Track every company asset</title>
+    <meta
+      name="description"
+      content="NimitTech Assets tracks laptops, licences and equipment from purchase to retirement: who has it, where it is, and when it's due for service. Requests, approvals and asset history in one place."
+    />
+    <meta name="application-name" content="NimitTech Assets" />
+    <meta name="author" content="NimitTech" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <!-- Icons: NimitTech's "N", cut from the logo at nimittech.com. -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#2a93c0" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NimitTech Assets</title>
+
+    <!-- PWA: installable app (manifest + service worker registered in src/main.jsx). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c0f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Assets" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Link previews (WhatsApp, LinkedIn, Slack, X). These apps don't run
+         JavaScript, so the preview always comes from these static tags. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NimitTech Assets" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="NimitTech Assets — Know where every asset is" />
+    <meta
+      property="og:description"
+      content="Track laptops, licences and equipment from purchase to retirement: who has it, where it is, and when it's due for service."
+    />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NimitTech Assets — Know where every asset is" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NimitTech Assets — Know where every asset is" />
+    <meta
+      name="twitter:description"
+      content="Track laptops, licences and equipment from purchase to retirement: who has it, where it is, and when it's due for service."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+
+    <!-- Structured data: who makes the app, and what it is. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://nimittech.com/#organization",
+            "name": "NimitTech",
+            "url": "https://nimittech.com",
+            "logo": "%SITE_URL%/icon-512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%/#website",
+            "name": "NimitTech Assets",
+            "url": "%SITE_URL%/",
+            "publisher": { "@id": "https://nimittech.com/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "NimitTech Assets",
+            "url": "%SITE_URL%/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Any (web browser)",
+            "description": "Asset management for NimitTech: requests, approvals, assets, inventory, work orders and maintenance.",
+            "publisher": { "@id": "https://nimittech.com/#organization" }
+          }
+        ]
+      }
+    </script>
+
     <script>
       // Apply the saved theme (or the system's) before first paint.
       (function () {
@@ -18,6 +93,11 @@
             t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           }
           document.documentElement.dataset.theme = t;
+          // Browser bar follows the app's theme, not just the system's.
+          var bar = t === "dark" ? "#0b0c0f" : "#ffffff";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute("content", bar);
+          });
         } catch (e) {
           document.documentElement.dataset.theme = "light";
         }
@@ -26,6 +106,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>NimitTech Assets</h1>
+      <p>Track laptops, licences and equipment from purchase to retirement. Please turn on JavaScript to use the app.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

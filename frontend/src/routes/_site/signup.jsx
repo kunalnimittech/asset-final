@@ -6,11 +6,13 @@ import { safeRedirect } from "../../lib/safe-redirect";
 import { authErrorMessage, getSessionSafe, sessionQuery } from "../../queries/session";
 import { AuthShell } from "../../features/auth/AuthShell";
 import { SocialButtons } from "../../features/auth/SocialButtons";
+import { pageHead } from "../../lib/seo";
 
 // Must match the backend (better-auth default minPasswordLength).
 const MIN_PASSWORD = 8;
 
 export const Route = createFileRoute("/_site/signup")({
+  head: () => pageHead({ title: "Create your account", path: "/signup" }),
   validateSearch: (search) => ({ redirect: safeRedirect(search.redirect) }),
   beforeLoad: async ({ context, search }) => {
     const session = await getSessionSafe(context.queryClient);
