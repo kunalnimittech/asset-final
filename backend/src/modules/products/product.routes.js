@@ -1,15 +1,16 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma-client.js";
-import { cached, keys } from "../../lib/cache.js";
+import { TAG, cached } from "../../lib/cache.js";
 import { requireAuth } from "../../middleware/auth.js";
+import { seesPrices } from "../../constants/roles.js";
 
 // GET /api/products — the catalog for the request product picker: hardware
 // (Electronics) and software (licences), each with its category's kind.
 // Everyone who can sign in may read it; it's cached in Redis for 10 minutes.
 const router = Router();
 
-router.get("/", requireAuth, async (_req, res) => {
-  const products = await cached(keys.products(), 600, () =>
+router.get("/", requireAuth, async (req, res) => {
+  const products = await cached("catalog:products", 3600, () =>
     prisma.product.findMany({
       where: { status: "Active" },
       orderBy: [{ categoryId: "asc" }, { subcategoryId: "asc" }, { brand: "asc" }, { productName: "asc" }],
@@ -25,8 +26,10 @@ router.get("/", requireAuth, async (_req, res) => {
         category: { select: { name: true, kind: true } },
       },
     }),
+    { tags: [TAG.CATALOG] },
   );
-  res.json(products);
+  // One cached copy for everyone; the price is taken out per person.
+  res.json(seesPrices(req.user) ? products : products.map(({ unitPrice: _price, ...p }) => p));
 });
 
 export default router;

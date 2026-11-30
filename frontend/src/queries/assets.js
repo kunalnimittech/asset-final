@@ -14,3 +14,11 @@ export const licensesQuery = () =>
 
 export const peopleQuery = () =>
   queryOptions({ queryKey: ["assets", "people"], queryFn: () => api("/assets/people"), staleTime: 5 * 60_000 });
+
+/** Per product: available, in use, still wanted by requests (Inventory page). */
+export const stockLevelsQuery = () =>
+  queryOptions({ queryKey: ["assets", "stock"], queryFn: () => api("/assets/stock"), staleTime: 30_000 });
+
+/** One asset by what's on its label (barcode NT-… or asset number AST-…). */
+export const assetQuery = (code) =>
+  queryOptions({ queryKey: ["assets", "one", String(code).toUpperCase()], queryFn: () => api(`/assets/scan/${encodeURIComponent(code)}`), staleTime: 30_000 });

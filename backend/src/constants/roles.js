@@ -1,9 +1,11 @@
-// The six roles of Asset Management 2.0 (SOW + employee-flow doc).
+// The roles of Asset Management 2.0 (SOW + employee-flow doc), plus Manager:
+// the person an employee reports to, who reviews their requests.
 // Each user has exactly one role (RBAC). These keys match ROLE.key in the
 // database; the ROLE table holds the display name and description.
 export const ROLES = Object.freeze({
   ADMIN: "admin",
   EMPLOYEE: "employee",
+  MANAGER: "manager",
   PROCURER: "procurer",
   TECHNICIAN: "technician",
   ASSET_MANAGER: "asset_manager",
@@ -26,7 +28,15 @@ export const MANAGES_ASSETS = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER]
 // ...these see every asset (technician read-only)...
 export const SEES_ALL_ASSETS = [...MANAGES_ASSETS, ROLES.TECHNICIAN];
 // ...and everyone who can open Assets at all (employee: only their own).
-export const ASSETS_ROLES = [...SEES_ALL_ASSETS, ROLES.EMPLOYEE];
+export const ASSETS_ROLES = [...SEES_ALL_ASSETS, ROLES.EMPLOYEE, ROLES.MANAGER];
+// Who can scan a label / open an asset's card (any asset). Matches the Scan row in access.js.
+export const CAN_SCAN = [ROLES.ADMIN, ROLES.MANAGER, ROLES.PROCURER, ROLES.ASSET_MANAGER];
 
-// Who can raise a request.
-export const CAN_RAISE_REQUEST = [ROLES.EMPLOYEE, ROLES.ADMIN, ROLES.PROCURER];
+// Who sees prices and costs (product price, request totals, purchase cost).
+// Everyone else, employees included, gets the same data with prices removed by
+// the API itself, not just hidden on screen.
+export const SEES_PRICES = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER];
+export const seesPrices = (user) => SEES_PRICES.includes(user?.role);
+
+// Who can raise a request (a manager needs things too; another manager reviews it).
+export const CAN_RAISE_REQUEST = [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.ADMIN, ROLES.PROCURER];

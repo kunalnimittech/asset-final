@@ -3,7 +3,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppWindow, ArrowLeft, Laptop, Minus, PackageOpen, Plus, Search, X } from "lucide-react";
 import { guard } from "../../../lib/guard";
-import { canRaiseRequest } from "../../../lib/access";
+import { canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { api } from "../../../lib/api";
 import { productsQuery } from "../../../queries/requests";
 import { formatINR } from "../../../lib/format";
@@ -29,6 +29,8 @@ const today = () => {
 };
 
 function NewRequestPage() {
+  const { user } = Route.useRouteContext();
+  const prices = canSeePrices(user.role);
   const products = useQuery(productsQuery());
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -56,7 +58,7 @@ function NewRequestPage() {
 
   const byId = useMemo(() => new Map(all.map((p) => [p.id, p])), [all]);
   const lines = [...cart].map(([id, quantity]) => ({ product: byId.get(id), quantity })).filter((l) => l.product);
-  const total = lines.reduce((sum, l) => sum + Number(l.product.unitPrice) * l.quantity, 0);
+  const total = prices ? lines.reduce((sum, l) => sum + Number(l.product.unitPrice) * l.quantity, 0) : 0;
   const units = lines.reduce((n, l) => n + l.quantity, 0);
 
   const setQty = (id, qty) =>
@@ -153,14 +155,14 @@ function NewRequestPage() {
             {shown.map((p) => {
               const qty = cart.get(p.id) ?? 0;
               return (
-                <li key={p.id} className="product-row" data-picked={qty > 0 || undefined}>
+                <li key={p.id} className="product-row" data-picked={qty > 0 || undefined} data-no-price={!prices || undefined}>
                   <div className="product-row__text">
                     <strong>
                       {p.brand} {p.productName}
                     </strong>
                     <span>{p.specifications}</span>
                   </div>
-                  <span className="product-row__price">{formatINR(p.unitPrice)}</span>
+                  {prices && <span className="product-row__price">{formatINR(p.unitPrice)}</span>}
                   {qty === 0 ? (
                     <button type="button" className="btn product-row__add" onClick={() => setQty(p.id, 1)}>
                       <Plus {...ICON} />
@@ -183,13 +185,13 @@ function NewRequestPage() {
 
           <div className="panel__body">
             {lines.length > 0 && (
-              <ul className="cart-lines">
+              <ul className="cart-lines" data-no-price={!prices || undefined}>
                 {lines.map(({ product: p, quantity }) => (
                   <li key={p.id}>
                     <span className="cart-lines__name">
                       {quantity} × {p.brand} {p.productName}
                     </span>
-                    <span className="cart-lines__amt">{formatINR(Number(p.unitPrice) * quantity)}</span>
+                    {prices && <span className="cart-lines__amt">{formatINR(Number(p.unitPrice) * quantity)}</span>}
                     <button type="button" className="btn btn--ghost btn--icon btn--sm" aria-label={`Remove ${p.brand} ${p.productName}`} onClick={() => setQty(p.id, 0)}>
                       <X {...ICON} />
                     </button>
@@ -198,10 +200,12 @@ function NewRequestPage() {
               </ul>
             )}
 
-            <div className="cart-total">
-              <span>Estimated total</span>
-              <strong>{formatINR(total)}</strong>
-            </div>
+            {prices && (
+              <div className="cart-total">
+                <span>Estimated total</span>
+                <strong>{formatINR(total)}</strong>
+              </div>
+            )}
 
             <form
               className="form"
@@ -222,7 +226,7 @@ function NewRequestPage() {
               <button type="submit" className="btn btn--primary btn--block" disabled={lines.length === 0 || submit.isPending}>
                 {submit.isPending ? "Sending…" : "Send request"}
               </button>
-              <p className="form-hint form-hint--after">Prices are list prices in INR; the final cost is set when it's purchased.</p>
+              {prices && <p className="form-hint form-hint--after">Prices are list prices in INR; the final cost is set when it's purchased.</p>}
             </form>
           </div>
         </section>

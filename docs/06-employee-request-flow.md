@@ -1,127 +1,166 @@
-# 06 — Employee request flow ("mujhe laptop chahiye")
+# 06 — Request flow (employee → admin → manager → asset manager)
 
-Story: **Esha (employee)** ko ek laptop aur 2 mouse chahiye. Uska manager **Manoj** hai.
-
----
-
-## Screen pe kya hota hai
+Characters: **Esha** (employee) ko laptop chahiye. Admin **Asha**, manager **Manoj**, asset manager **Arjun**.
+Esha ka "Reports to" = Manoj (admin ne Setup me set kiya).
 
 ```
- Dashboard
-   |  "New request"
+ ESHA (employee)
+   |  New request: "Dell Latitude 5440"
    v
- /requests/new
-   +------------------------------------------+   +--------------------------+
-   | [All] [Laptops] [Monitors] [...]  search |   |  Your request            |
-   |------------------------------------------|   |  1 x Dell Latitude 5440  |
-   | Dell Latitude 5440   ₹72,000   [ - 1 + ] |   |  2 x Logitech MX Master  |
-   | HP EliteBook 840     ₹98,000   [ Add ]   |   |  ----------------------  |
-   | Logitech MX Master   ₹9,995    [ - 2 + ] |   |  Estimated total ₹91,990 |
-   | ...                                      |   |  Needed by [date]        |
-   +------------------------------------------+   |  Remarks  [....]         |
-                                                  |  [ Send request ]        |
-                                                  +--------------------------+
+ [Submitted]  "With admin"                              <- Approvals page (Asha)
    |
+ ASHA (admin): "Manoj review karega"  (Esha ka manager pehle se select hota hai)
    v
- /requests/1   (REQ-00001 detail: items, total, progress, timeline)
+ [In review]  "With manager"                            <- "To review" page (Manoj)
+   |
+ MANOJ line kholta hai — backend dikhata hai SHELF pe kya pada hai:
+   |
+   |   On the shelf — pick the one to hand over
+   |   [x] AST-00003  SN-LAT-01  Warranty till 12 Nov 2027   [History]
+   |   [ ] AST-00004  SN-LAT-02  Warranty ended 01 Oct 2026  [History]
+   |                                                    |
+   |                    [History] = asset card (scan wala page):
+   |                    kab aaya, kis kis ke paas raha, warranty
+   |
+   +-- stock hai ----> unit pick karo -> [Assign 1 picked]
+   |                     AST-00003 Esha ke naam, line: Assigned
+   |
+   +-- stock nahi --> [Ask asset manager] + note ("Need one more")
+                        line: Awaiting stock
+                        v
+                  [Awaiting stock] "With asset manager"    <- Inventory page (Arjun)
+                        |
+                  ARJUN stock laata hai -> [Add stock & assign]
+                    hardware: serial number daalo -> naya asset (naya barcode), seedha Esha ko
+                    software: licence me seat badhao -> seat seedha Esha ko
+                        v
+ Saari lines Assigned ---> [Fulfilled] "Closed"
+
+ Kahin bhi (kuch hand-over hone se pehle): Manager/Admin -> [Reject] + reason -> [Rejected]
 ```
 
-Cart sirf browser ki memory me hai (`useState` ka `Map`) — Send dabane tak server ko kuch nahi jaata.
+## Unit pick kyun?
 
----
-
-## Send dabaya — andar kya hua
-
-```
- POST /api/requests
- body: {
-   items: [ {productId: 1, quantity: 1}, {productId: 10, quantity: 2} ],
-   expectedDate: "2026-12-10",
-   remarks: "New joiner kit"
- }
-      |
-      v
- requireAuth  -> Esha hai, Active hai
- requireRole(employee, admin, procurer) -> pass
-      |
-      v
- request.service.create(Esha, body)
-   1. validate()
-        - kam se kam 1 product, max 20 lines
-        - quantity 1..50, poora number
-        - ek product do baar nahi
-        - date past me nahi, remarks <= 1000 chars
-   2. products DB se laao: Active + Electronics hai?   (koi gaayab -> 400)
-   3. Esha ka manager dhoondo  -> Manoj
-   4. TRANSACTION:
-        asset_request  (status Requested, stage Waiting for Approval, reportingTo Manoj)
-        request_item x2  (price = aaj ka unitPrice)
-        request_timeline "Request raised" by Esha
-        requestNo = "REQ-" + id.padStart(5,"0")  -> REQ-00001
-   5. Redis: Esha ki list + "all requests" list ka cache mitao
-      |
-      v
- 201 { id: 1, requestNo: "REQ-00001" }
-      |
-      v
- Frontend: ["requests"] query invalidate -> navigate /requests/1
-```
-
-### Price kahan se aaya? Client se nahi!
-Frontend price **bhejta hi nahi**. Server DB se price uthata hai. Warna koi DevTools se `price: 1` bhej ke ₹1 ka laptop maang leta. 😄
-
-### REQ number pehle kyun nahi banaya?
-Number `id` se banta hai, aur id DB insert ke baad milti hai. Isliye insert → fir update, dono ek transaction me. Fayda: number hamesha unique aur sequence me.
-
----
-
-## Request ki zindagi (status + stage)
+Shelf pe 4 laptop hain, par sab ek jaise nahi: kisi ka warranty khatam, koi 3 logon ke paas reh chuka.
+Manoj har unit ki **History** kholke dekh sakta hai, phir sahi wala chunta hai.
 
 ```
-  [Requested / Waiting for Approval]   <-- ABHI YAHIN TAK BANA HAI (iteration 1)
-          |                    |
-   Manager approve       Manager reject
-          |                    |
-          v                    v
-  [In Progress /         [Rejected]
-   Waiting for Purchase Order]   (admin review ke baad)
-          |
-   Purchase order saved
-          v
-  [In Progress / Completed]
+ Line pe:  units (shelf pe padhe, max 25 dikhte)  -> checkbox se pick (jitne chahiye utne hi)
+ Server:   picked ids  ->  "abhi bhi In stock + isi product ke?"  -> row lock -> assign
+           koi beech me le gaya?  -> 409 "isn't in stock any more. Refresh and pick again."
+ Pick nahi kiya (ya API se bina ids)? -> pehle wale in-stock units (purana tareeka)
 ```
-Iteration 2 me approve/reject aayega. Tab tak sab requests "Requested" pe rukengi — ye **expected** hai, bug nahi.
+Software me pick nahi hota — seat to seat hai, koi bhi free seat de do.
 
----
-
-## Kaun kya dekhta hai (list)
+## Asset ki life (history) — har unit ki kahani
 
 ```
- GET /api/requests
-     employee          -> sirf apni   (cache key: requests:v2:user:<id>)
-     admin/procurer/
-     asset_manager     -> sabki       (cache key: requests:v2:all)
+ Added to stock ............. Arjun        (restock / naya aaya)
+ Assigned to Esha ........... Manoj · REQ-00001
+ Returned to stock (was with Esha)         (Assets page se wapas)
+ Assigned to Ravi ........... Arjun
+ Moved from Ravi to Tara ....              (seedha ek se doosre ko)
+```
+Ye sab `asset_history` table me. Asset card (QR scan ya History button) pe dikhta hai.
+
+## Status kaise decide hota hai
+
+Har line (product) ka apna status hai: `Pending` → `Assigned` ya `Awaiting stock`.
+Request ka status lines se nikalta hai (`settle()` function):
+
+```
+ koi line Pending hai?          -> In review       (manager ka kaam baaki)
+ nahi, koi Awaiting stock hai?  -> Awaiting stock  (asset manager ka kaam)
+ sab Assigned?                  -> Fulfilled
 ```
 
-Admin ki list me extra: filter tabs (All / Waiting / In progress / Completed / Rejected), search (REQ no ya naam), "Requested by" avatar ke saath, **Approver** column — aur agar kisi request ka approver nahi hai to upar peela banner: *"1 request has no approver → Open Setup"*.
+**Example (Ravi, 2 iPhone, stock me 1):**
+```
+ Manoj: unit pick -> Assign 1 picked (AST-00016), "1 more still needed"
+ Manoj: Ask asset manager "Only one in stock, need one more"
+        -> line Awaiting stock -> request Awaiting stock
+ Arjun: Add stock & assign, serial "IP15-NEW-01" -> AST-00022 Ravi ko
+        -> line Assigned -> request Fulfilled
+```
 
----
-
-## Dashboard ke numbers kahan se?
-
-Koi alag API nahi! Dashboard wahi `["requests"]` list use karta hai jo Requests page karta hai, aur browser me hi gin leta hai:
+## Stock kaise ginte hain
 
 ```
- list.length                          -> Your requests
- stage == "Waiting for Approval"      -> Waiting for approval
- status == "In Progress"              -> In progress
- stage == "Completed"                 -> Completed
- list.slice(0,5)                      -> Recent requests
+ hardware: asset.status = "In stock"            -> ek available piece
+ software: active + expire nahi hua licence ki free seats
 ```
-Fayda: dashboard se Requests pe gaye to data pehle se React Query cache me — turant dikhta hai.
+Hand-out hamesha **transaction + row lock** me hota hai (`FOR UPDATE`) — do log ek saath same laptop nahi de sakte.
+Software: ek bande ko ek product ki ek hi seat (isliye software request me quantity sirf 1).
 
-> **Jargon — Optimistic vs invalidate:** Request banane ke baad hum list ko "invalidate"
-> karte hain (React Query ko bolte hain "ye purana hai, dobara laao"). Optimistic update
-> (server se pehle hi screen badal dena) yahan nahi kiya — simple aur safe.
+## Kaun kya kar sakta hai
+
+| Kaun | Kya | Kahan |
+|---|---|---|
+| Employee | request banana, status dekhna. Scan / asset card **nahi** | Requests, Assets (apne) |
+| Admin | manager chunna (ya badalna), reject, sab kuch | Approvals, request page |
+| Manager (jisko admin ne bheja) | shelf units dekhna + history, pick karke assign, asset manager se maangna, reject, **scan** | To review, request page, Scan |
+| Asset manager | stock add karke assign, waiting list, scan | Inventory, request page, Scan |
+| Procurer | sab requests dekhna, Inventory (view), scan | Requests, Inventory, Scan |
+| Technician | Inventory (view). Scan nahi | Inventory |
+
+**Manager ek alag role hai** (Employee se alag):
+- Employee ka "Reports to" sirf kisi **Manager** ko ho sakta hai (Setup me dropdown me sirf managers)
+- Admin request sirf **Manager** ko bhej sakta hai
+- "To review" sirf managers ke sidebar me (kitni waiting hai, count ke saath)
+- Kisi manager ko employee banana ho to pehle uske log aur open requests doosre manager ko do — warna app mana karega
+
+Har action server pe dobara check hota hai: Manoj kisi aur ki request pe kuch nahi kar sakta (403), Ravi kisi aur ki request dekh bhi nahi sakta (404). Employee ko shelf units dikhte hi nahi (API hata deta hai).
+
+## API
+
+```
+ POST /api/requests                         employee raise
+ GET  /api/requests                         sab (staff) / apni (employee)
+ GET  /api/requests/review                  mujhe bheji gayi (manager)
+ GET  /api/requests/stock-queue             asset manager ki list
+ GET  /api/requests/:id                     detail + stock count + shelf units + "can"
+ POST /api/requests/:id/route   {managerId} admin
+ POST /api/requests/:id/reject  {reason}    manager / admin
+ POST /api/requests/items/:id/assign  {assetIds?}   stock se do (picked units, ya pehle wale)
+ POST /api/requests/items/:id/ask-stock {note}
+ POST /api/requests/items/:id/restock {serialNumbers[]}   asset manager / admin
+ GET  /api/assets/scan/:code                asset card + history (admin, manager, procurer, asset manager)
+ GET  /api/assets/stock                     stock levels (low flagged)
+```
+
+Prices: sirf admin, procurer, asset manager ko (API khud hata deta hai, dekho file 04/14).
+
+## Local pe try karo
+
+**Bilkul fresh se (recommended pehli baar):**
+```
+ cd backend
+ npm run dev:fresh
+   -> 8 accounts (password123), 21 hardware units + 10 licences
+   -> koi request nahi, kisi ke paas kuch nahi, saari seats free
+   -> har asset ki history sirf "Added to stock"
+```
+Phir khud chalao:
+```
+ 1. esha@dev.local    -> Requests -> New -> Latitude 5440
+ 2. admin@dev.local   -> Approvals -> Manoj -> Send
+ 3. manager@dev.local -> To review -> request -> History dekho -> unit pick -> Assign
+ 4. kuch aisa maango jo shelf pe nahi (jaise 2 × iPhone 15, stock 1)
+      Manoj: 1 assign + Ask asset manager
+ 5. assets@dev.local  -> Inventory -> Add stock & assign (serial daalo)
+ 6. manager / admin   -> Scan -> asset ka code -> poori history
+```
+
+**Har stage ka ready example chahiye:** `npm run dev:seed -- --reset`
+
+| Request | Haal | Kaun login kare |
+|---|---|---|
+| REQ-00005 Zoom (Ravi) | Submitted | admin → Approvals → Manoj ko bhejo |
+| REQ-00002 Figma (Esha) | In review | manager → To review → Give seat |
+| REQ-00003 Creative Cloud (Ravi) | Awaiting stock | assets → Inventory → Add stock |
+| REQ-00004 2 × iPhone (Ravi) | 1 diya, 1 waiting | assets → Inventory → serial daalo |
+| REQ-00001 Laptop + mouse (Esha) | Fulfilled | esha → timeline dekho |
+
+Dono commands sirf **localhost** DB pe chalte hain (production ko chhoo bhi nahi sakte). Reset ke baad dobara login karna padega.
 
 Aage → [07 — Admin setup](07-admin-setup.md)

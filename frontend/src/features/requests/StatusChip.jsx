@@ -1,9 +1,9 @@
 import { statusTone } from "../../lib/format";
 
-/** A request's status as a small coloured pill (amber waits, green done, red rejected). */
-export function StatusChip({ status }) {
+/** A status as a small coloured pill (amber waits, green done, red rejected). `tone` overrides. */
+export function StatusChip({ status, tone }) {
   return (
-    <span className="status-chip" data-tone={statusTone(status)}>
+    <span className="status-chip" data-tone={tone ?? statusTone(status)}>
       {status}
     </span>
   );

@@ -16,8 +16,9 @@
  [NEXT]  Licence/asset add-edit screens, asset history
  [NEXT]  Setup data spreadsheet se import             <- task 4
  [NEXT]  Testing with employee test accounts          <- task 9
- [IT-2]  Manager approve / reject + email
- [IT-2]  Admin review -> Waiting for Purchase Order
+ [DONE]  Admin -> manager -> stock check -> asset manager flow  -> file 06
+ [DONE]  Redis: tagged cache on all reads + sessions in Redis   -> file 08
+ [NEXT]  Emails / notifications at each step
  [LATER] Procurement: PO -> Completed
  [PLAN]  Permission-based access  (permissions.pdf — approval pending)
  [MUST]  Bahar ke developer ka security review, real data se pehle

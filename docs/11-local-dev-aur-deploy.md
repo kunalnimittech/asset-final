@@ -20,6 +20,7 @@ Pehli baar setup:
  npm run dev
 ```
 `npm run dev:seed -- --reset` = local data saaf karke dobara seed (catalog + roles bache rehte hain).
+`npm run dev:fresh` = wahi saaf-safai, par **khaali shuruaat**: accounts + stock, koi request nahi, kisi ke paas kuch nahi (flow khud se chalane ke liye — file 06).
 `docker compose down -v` = local DB poora delete.
 
 **Test accounts (password sabka `password123`):**

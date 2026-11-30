@@ -1,13 +1,108 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ClipboardCheck, Send } from "lucide-react";
 import { guard } from "../../lib/guard";
-import { ModulePage } from "../../features/app/ModulePage";
+import { api } from "../../lib/api";
+import { requestsQuery } from "../../queries/requests";
+import { peopleQuery } from "../../queries/assets";
+import { RequestTable } from "../../features/requests/RequestTable";
+import { isManager } from "../../lib/access";
+import "../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/approvals")({
   beforeLoad: guard("approvals"),
+  loader: ({ context }) => {
+    context.queryClient.prefetchQuery(requestsQuery());
+    context.queryClient.prefetchQuery(peopleQuery());
+  },
   component: ApprovalsPage,
 });
 
+const ICON = { size: 16, strokeWidth: 1.75 };
+const TABS = [
+  { id: "new", label: "Needs a manager", test: (r) => r.status === "Submitted" },
+  { id: "open", label: "With managers", test: (r) => r.status === "In review" || r.status === "Awaiting stock" },
+];
+
+/** Admin: every new request waits here until someone picks the manager who reviews it. */
 function ApprovalsPage() {
-  const { access } = Route.useRouteContext();
-  return <ModulePage moduleKey="approvals" access={access} />;
+  const requests = useQuery(requestsQuery());
+  const [tab, setTab] = useState("new");
+  const all = requests.data ?? [];
+  const shown = all.filter(TABS.find((t) => t.id === tab).test);
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>Approvals</h1>
+        <p>New requests wait here until you pick the manager who reviews them.</p>
+      </div>
+
+      <section className="panel">
+        <div className="picker-bar">
+          <div className="chips" role="tablist" aria-label="Requests">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="chip" onClick={() => setTab(t.id)}>
+                {t.label}
+                <span className="chip__count">{all.filter(t.test).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {requests.isPending && <p className="panel__body muted">Loading…</p>}
+        {requests.isError && (
+          <div className="panel__body">
+            <p className="form-error">{requests.error.message}</p>
+          </div>
+        )}
+        {requests.data && shown.length === 0 && (
+          <div className="empty">
+            <span className="empty__icon">
+              <ClipboardCheck size={20} strokeWidth={1.75} />
+            </span>
+            <strong>{tab === "new" ? "Nothing waiting for you" : "Nothing with managers"}</strong>
+            <span>{tab === "new" ? "New requests show up here as soon as someone raises one." : "Requests you've sent to managers show up here until they're done."}</span>
+          </div>
+        )}
+        {shown.length > 0 && <RequestTable rows={shown} manager={tab === "open"} prices action={tab === "new" ? (r) => <SendTo request={r} /> : undefined} />}
+      </section>
+    </>
+  );
+}
+
+/** Pick a manager (their own manager is suggested) and send it. */
+function SendTo({ request: r }) {
+  const people = useQuery(peopleQuery());
+  const queryClient = useQueryClient();
+  const [managerId, setManagerId] = useState(r.requestedBy.reportingTo?.id ?? "");
+  const send = useMutation({
+    mutationFn: () => api(`/requests/${r.id}/route`, { method: "POST", body: { managerId } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["requests"] }),
+  });
+  return (
+    <form
+      className="send-to"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send.mutate();
+      }}
+    >
+      <select className="select" value={managerId} onChange={(e) => setManagerId(e.target.value)} aria-label={`Manager for ${r.requestNo}`}>
+        <option value="">Manager…</option>
+        {(people.data ?? [])
+          .filter((p) => isManager(p) && p.id !== r.requestedBy.id)
+          .map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+      </select>
+      <button type="submit" className="btn btn--compact btn--primary" disabled={!managerId || send.isPending} title="Send to manager">
+        <Send {...ICON} />
+        Send
+      </button>
+      {send.isError && <span className="form-error send-to__error">{send.error.message}</span>}
+    </form>
+  );
 }

@@ -12,3 +12,11 @@ export const requestsQuery = () =>
 
 export const requestQuery = (id) =>
   queryOptions({ queryKey: ["requests", String(id)], queryFn: () => api(`/requests/${id}`), staleTime: 30_000 });
+
+/** Requests an admin sent to me to review (I'm their manager). */
+export const reviewQuery = () =>
+  queryOptions({ queryKey: ["requests", "review"], queryFn: () => api("/requests/review"), staleTime: 30_000 });
+
+/** Lines a manager asked the asset manager to get stock for. */
+export const stockQueueQuery = () =>
+  queryOptions({ queryKey: ["requests", "stock-queue"], queryFn: () => api("/requests/stock-queue"), staleTime: 30_000 });

@@ -101,6 +101,58 @@ Demo me kya hai:
  5. Employee -> Requests -> New request -> [Software] -> Zoom -> Send
 ```
 
+## Barcode / QR label — scan karo, sab dikh jaaye
+
+Har hardware asset ka ek **unique barcode** hai (`NT-7K3M9QX2PA`) jo uske **QR label** pe chhapta hai.
+
+```
+ [Label on laptop]  QR = https://<site>/asset/NT-7K3M9QX2PA
+        |
+ Phone ka camera / app ka Scan page / USB scanner
+        |
+        v
+ /asset/NT-7K3M9QX2PA  (login nahi hai? pehle login, fir wapas yahin)
+        |
+ GET /api/assets/scan/NT-7K3M9QX2PA
+        v
+ +----------------------------------------------------------+
+ | Dell Latitude 5440            [Assigned]                 |
+ | AST-00002 · Laptops · S/N DEMO-DL5440-001                |
+ | With: Esha (since 30 Nov) | Warranty: 1035 days left     |
+ | Bought: 1 Oct            | Came from: REQ-00001          |
+ | History:                                                 |
+ |   Added to stock ............ by Asha                    |
+ |   Assigned to Esha .......... by Manoj · REQ-00001       |
+ | [QR label] [Print]                                       |
+ +----------------------------------------------------------+
+```
+
+- Barcode **random** hai (asset number se alag) taaki label guess na ho sake. Characters me 0/O, 1/I/L nahi — padhne me galti nahi.
+- Kaun scan kar sakta hai: sirf **admin, manager, procurer, asset manager** (koi bhi asset). Manager request review karte waqt shelf units ki **History** bhi yahin kholta hai. Employee aur technician ko Scan menu dikhta hi nahi, API 403. Login ke bina 401.
+- Cost sirf price waale roles ko (file 04).
+- `AST-00002` type karo to bhi khulta hai (Scan page pe).
+
+### History kab likhi jaati hai (`asset_history` table)
+
+| Kya hua | Entry |
+|---|---|
+| naya stock (asset manager restock / seed) | Added to stock |
+| manager ne stock se diya | Assigned to Esha (+ request link) |
+| Assets page se kisi ko diya | Assigned to X / Moved from X to Y |
+| wapas stock me | Returned to stock (was with X) |
+
+Purane assets ke liye migration ne history bhar di (jo pata tha: kab aaya, kiske paas hai).
+
+### Labels print karna
+- Ek asset: asset page → **Print** (62 × 29 mm label, black-on-white)
+- Sab ek saath: Assets → Hardware → **Print labels** (`/labels`) — filter: All / In stock / With people
+- Print me sirf labels jaate hain, app ka sidebar/header nahi.
+
+### Scan page (`/scan`, sidebar me "Scan")
+- **Phone camera app**: QR link hai, seedha asset page khulta hai (sabse aasaan)
+- **App ka camera**: Chrome / Edge / Android me (BarcodeDetector API); Safari/Firefox me phone camera use karo
+- **Type / USB barcode scanner**: code daalo + Enter
+
 ## Abhi kya nahi hua (aage)
 - Request approve hone pe **apne aap** asset/seat assign hona (iteration 2 ke saath)
 - User deactivate karne pe uski seats/laptop apne aap wapas — abhi admin ko haath se karna hai

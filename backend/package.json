@@ -12,6 +12,7 @@
     "db:seed-demo": "node scripts/seed-demo.js",
     "dev:db": "docker compose -f ../docker-compose.yml up -d --wait",
     "dev:seed": "node scripts/seed-dev.js",
+    "dev:fresh": "node scripts/seed-dev.js --fresh",
     "db:generate": "prisma generate && node scripts/compile-prisma-client.mjs",
     "db:migrate": "prisma migrate dev && npm run db:generate",
     "db:deploy": "prisma migrate deploy",

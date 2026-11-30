@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "../../lib/prisma-client.js";
 import { auth } from "../../lib/auth.js";
-import { cached, invalidate, keys } from "../../lib/cache.js";
+import { TAG, bump, cacheEnabled, cacheStatus, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { ALL_ROLES, DEFAULT_ROLE, USER_STATUS } from "../../constants/roles.js";
+import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
 const publicFields = {
@@ -22,12 +22,14 @@ const publicFields = {
 
 const MIN_PASSWORD = 8;
 const STATUSES = Object.values(USER_STATUS);
-const USERS_TTL = 60; // seconds; every write below clears it anyway
+const USERS_TTL = 600; // seconds; a safety net, every write bumps the users tag
 
 // The admin's Setup → Users list. Cached in Redis: it's read on every visit
 // to Setup and changes only when an admin edits someone.
 export const findAll = () =>
-  cached(keys.users(), USERS_TTL, () => prisma.user.findMany({ select: publicFields, orderBy: { createdAt: "asc" } }));
+  cached("users:all", USERS_TTL, () => prisma.user.findMany({ select: publicFields, orderBy: { createdAt: "asc" } }), {
+    tags: [TAG.USERS],
+  });
 
 export async function getById(id) {
   const user = await prisma.user.findUnique({ where: { id }, select: publicFields });
@@ -67,8 +69,9 @@ async function assertEmailFree(email, exceptId) {
 async function assertManager(reportingToId, userId) {
   if (!reportingToId) return;
   if (reportingToId === userId) throw ApiError.badRequest("A person can't report to themselves");
-  const manager = await prisma.user.findUnique({ where: { id: reportingToId }, select: { status: true } });
+  const manager = await prisma.user.findUnique({ where: { id: reportingToId }, select: { status: true, role: true, name: true } });
   if (!manager) throw ApiError.badRequest("The chosen manager doesn't exist");
+  if (manager.role !== ROLES.MANAGER) throw ApiError.badRequest(`${manager.name} isn't a manager. Give them the Manager role first.`);
   if (manager.status !== USER_STATUS.ACTIVE) throw ApiError.badRequest("The chosen manager is deactivated");
 }
 
@@ -94,7 +97,7 @@ export async function create(data = {}) {
     },
     select: publicFields,
   });
-  await invalidate(keys.users());
+  await bump(TAG.USERS);
   return user;
 }
 
@@ -113,8 +116,27 @@ export async function update(id, data = {}, currentUserId) {
   const email = data.email?.toLowerCase();
   if (email) await assertEmailFree(email, id);
   if (data.reportingToId !== undefined) await assertManager(data.reportingToId, id);
+  // Stops being a manager: only once nobody reports to them and no request is
+  // waiting on them, so nothing is left without a reviewer.
+  if (current.role === ROLES.MANAGER && data.role !== undefined && data.role !== ROLES.MANAGER) {
+    const [reports, open] = await Promise.all([
+      prisma.user.count({ where: { reportingToId: id } }),
+      prisma.assetRequest.count({ where: { reportingToId: id, status: { in: ["In review", "Awaiting stock"] } } }),
+    ]);
+    if (reports || open) {
+      const why = [reports && `${reports} ${reports === 1 ? "person reports" : "people report"} to them`, open && `${open} open request${open === 1 ? " is" : "s are"} with them`]
+        .filter(Boolean)
+        .join(" and ");
+      throw ApiError.conflict(`${current.name} is still a manager: ${why}. Move those to another manager first.`);
+    }
+  }
 
   const deactivating = data.status === USER_STATUS.INACTIVE && current.status !== USER_STATUS.INACTIVE;
+  // Sessions live in Redis too. Ending them must reach Redis, or a cached
+  // session would keep a deactivated person signed in: refuse while it's down.
+  if (deactivating && cacheEnabled && !(await cacheStatus()).ok) {
+    throw new ApiError(503, "Can't reach Redis right now, so their sessions can't be ended. Try again in a moment.");
+  }
 
   const [user] = await prisma.$transaction([
     prisma.user.update({
@@ -128,10 +150,19 @@ export async function update(id, data = {}, currentUserId) {
       },
       select: publicFields,
     }),
-    // Deactivated: end every session now, so they're signed out everywhere.
-    ...(deactivating ? [prisma.session.deleteMany({ where: { userId: id } })] : []),
   ]);
-  await invalidate(keys.users());
+
+  const ctx = await auth.$context;
+  if (deactivating) {
+    // Signed out everywhere: removes the sessions from Redis and Postgres.
+    await ctx.internalAdapter.deleteUserSessions(id);
+  } else {
+    // Sessions cached in Redis carry a copy of the user (role, status, name):
+    // rewrite it so a new role applies on their very next request.
+    const full = await prisma.user.findUnique({ where: { id } });
+    await ctx.internalAdapter.refreshUserSessions(full);
+  }
+  await bump(TAG.USERS);
   return user;
 }
 
@@ -144,6 +175,8 @@ export async function remove(id, currentUserId) {
   if (requests > 0) {
     throw ApiError.conflict("This person has requests on record. Deactivate them instead of deleting.");
   }
-  await prisma.user.delete({ where: { id } }); // sessions/accounts cascade
-  await invalidate(keys.users());
+  const ctx = await auth.$context;
+  await ctx.internalAdapter.deleteUserSessions(id); // also clears them from Redis
+  await prisma.user.delete({ where: { id } }); // accounts cascade
+  await bump(TAG.USERS);
 }

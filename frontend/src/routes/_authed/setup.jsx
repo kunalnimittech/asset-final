@@ -5,6 +5,7 @@ import { UserPlus, X } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { UserAvatar } from "../../components/UserAvatar";
+import { isManager } from "../../lib/access";
 import "../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/setup")({
@@ -52,7 +53,7 @@ function SetupPage() {
         )}
       </div>
 
-      {adding && ready && <AddUser roles={roles.data} users={active} onDone={() => setAdding(false)} />}
+      {adding && ready && <AddUser roles={roles.data} managers={active.filter(isManager)} onDone={() => setAdding(false)} />}
 
       <section className="stats stats--roles" aria-label="Active people per role">
         {(roles.data ?? []).map((r) => (
@@ -125,6 +126,10 @@ function SetupPage() {
                           </select>
                         </td>
                         <td>
+                          {/* Admins and managers don't report to anyone here; everyone else picks a manager. */}
+                          {u.role === "admin" || u.role === "manager" ? (
+                            <span className="muted">—</span>
+                          ) : (
                           <select
                             className="select"
                             value={u.reportingToId ?? ""}
@@ -134,7 +139,7 @@ function SetupPage() {
                           >
                             <option value="">No manager</option>
                             {active
-                              .filter((m) => m.id !== u.id)
+                              .filter((m) => isManager(m) && m.id !== u.id)
                               .map((m) => (
                                 <option key={m.id} value={m.id}>
                                   {m.name}
@@ -145,6 +150,7 @@ function SetupPage() {
                               <option value={u.reportingToId}>{u.reportingTo.name} (inactive)</option>
                             )}
                           </select>
+                          )}
                         </td>
                         <td>
                           <span className="status-chip" data-tone={inactive ? "bad" : "ok"}>
@@ -183,7 +189,7 @@ function SetupPage() {
 const EMPTY = { name: "", email: "", password: "", role: "employee", reportingToId: "" };
 
 /** Admin creates a sign-in for someone: email + a first password they change later. */
-function AddUser({ roles, users, onDone }) {
+function AddUser({ roles, managers, onDone }) {
   const [form, setForm] = useState(EMPTY);
   const queryClient = useQueryClient();
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -239,10 +245,15 @@ function AddUser({ roles, users, onDone }) {
             </select>
           </label>
           <label className="form-field">
-            <span>Reports to</span>
-            <select className="select select--field" value={form.reportingToId} onChange={set("reportingToId")}>
-              <option value="">No manager</option>
-              {users.map((u) => (
+            <span>Reports to (a manager)</span>
+            <select
+              className="select select--field"
+              value={form.reportingToId}
+              onChange={set("reportingToId")}
+              disabled={form.role === "admin" || form.role === "manager"}
+            >
+              <option value="">{managers.length ? "No manager" : "No managers yet — give someone the Manager role"}</option>
+              {managers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}
                 </option>

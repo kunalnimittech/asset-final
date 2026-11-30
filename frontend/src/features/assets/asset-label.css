@@ -1,0 +1,94 @@
+/* The asset sticker: 62 x 29 mm (a common thermal label), QR on the left.
+   Always black on white, in both themes, because that's what gets printed. */
+.asset-label {
+  display: grid;
+  grid-template-columns: 25mm minmax(0, 1fr);
+  align-items: center;
+  gap: 3mm;
+  width: 62mm;
+  height: 29mm;
+  padding: 2mm 3mm;
+  overflow: hidden;
+  border-radius: 2mm;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #d6dae1;
+  color: #0b0d12;
+  font-family: var(--sans);
+  break-inside: avoid;
+}
+
+.asset-label__qr {
+  width: 25mm;
+  height: 25mm;
+}
+
+.asset-label__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.asset-label__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6mm;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.asset-label__brand {
+  font-size: 6pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5b6170;
+}
+
+.asset-label__no {
+  font-size: 11pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-label__product,
+.asset-label__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.asset-label__product {
+  font-size: 7pt;
+  font-weight: 500;
+}
+
+.asset-label__meta {
+  font-size: 6pt;
+  color: #5b6170;
+}
+
+.asset-label__code {
+  font-family: var(--mono);
+  letter-spacing: 0.02em;
+}
+
+/* Printing: only what's inside .print-area, nothing of the app around it. */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  .asset-label {
+    box-shadow: inset 0 0 0 0.2mm #999;
+  }
+}

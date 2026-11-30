@@ -5,7 +5,7 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { sessionQuery } from "../../queries/session";
 import { requestsQuery } from "../../queries/requests";
 import { guard } from "../../lib/guard";
-import { accessFor, canRaiseRequest, roleLabel } from "../../lib/access";
+import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/access";
 import { formatDate, formatINR } from "../../lib/format";
 import { StatusChip } from "../../features/requests/StatusChip";
 import "../../features/requests/requests.css";
@@ -47,7 +47,7 @@ function DashboardPage() {
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : <PlaceholderStats />}
 
       <div className="split">
-        {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user.role)} /> : <NoActivity />}
+        {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user.role)} prices={canSeePrices(user.role)} /> : <NoActivity />}
 
         <section className="panel">
           <div className="panel__head">
@@ -85,9 +85,9 @@ function RequestStats({ own }) {
   const count = (pred) => (isPending ? "—" : list.filter(pred).length);
   const stats = [
     { label: own ? "Your requests" : "All requests", Icon: ClipboardList, value: isPending ? "—" : list.length, hint: "Raised so far" },
-    { label: "Waiting for approval", Icon: Hourglass, value: count((r) => r.stage === "Waiting for Approval"), hint: "With the manager" },
-    { label: "In progress", Icon: Loader, value: count((r) => r.status === "In Progress"), hint: "Approved, being bought" },
-    { label: "Completed", Icon: CheckCircle2, value: count((r) => r.stage === "Completed"), hint: "Purchase order raised" },
+    { label: "Being reviewed", Icon: Hourglass, value: count((r) => r.status === "Submitted" || r.status === "In review"), hint: "With the admin or a manager" },
+    { label: "Awaiting stock", Icon: Loader, value: count((r) => r.status === "Awaiting stock"), hint: "With the asset manager" },
+    { label: "Fulfilled", Icon: CheckCircle2, value: count((r) => r.status === "Fulfilled"), hint: "Everything handed over" },
   ];
   return (
     <section className="stats" aria-label="Requests summary">
@@ -105,7 +105,7 @@ function RequestStats({ own }) {
   );
 }
 
-function RecentRequests({ own, canRaise }) {
+function RecentRequests({ own, canRaise, prices }) {
   const { data, isPending, isError, error } = useQuery(requestsQuery());
   const recent = (data ?? []).slice(0, 5);
   return (
@@ -140,7 +140,7 @@ function RecentRequests({ own, canRaise }) {
         </div>
       )}
       {recent.length > 0 && (
-        <ul className="recent">
+        <ul className="recent" data-no-price={!prices || undefined}>
           {recent.map((r) => (
             <li key={r.id}>
               <Link to="/requests/$requestId" params={{ requestId: String(r.id) }}>
@@ -151,7 +151,7 @@ function RecentRequests({ own, canRaise }) {
                     {r.itemCount === 1 ? "item" : "items"}
                   </span>
                 </span>
-                <span className="recent__amt">{formatINR(r.total)}</span>
+                {prices && <span className="recent__amt">{formatINR(r.total)}</span>}
                 <StatusChip status={r.status} />
               </Link>
             </li>

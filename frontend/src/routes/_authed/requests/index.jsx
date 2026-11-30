@@ -1,13 +1,11 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, Plus, Search, TriangleAlert } from "lucide-react";
 import { guard } from "../../../lib/guard";
-import { canRaiseRequest } from "../../../lib/access";
+import { canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { requestsQuery } from "../../../queries/requests";
-import { formatDate, formatINR } from "../../../lib/format";
-import { StatusChip } from "../../../features/requests/StatusChip";
-import { UserAvatar } from "../../../components/UserAvatar";
+import { RequestTable } from "../../../features/requests/RequestTable";
 import "../../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/requests/")({
@@ -21,19 +19,20 @@ const ICON = { size: 16, strokeWidth: 1.75 };
 // Filter tabs. Each one is a question the reader asks of the list.
 const TABS = [
   { id: "all", label: "All", test: () => true },
-  { id: "waiting", label: "Waiting for approval", test: (r) => r.stage === "Waiting for Approval" },
-  { id: "progress", label: "In progress", test: (r) => r.status === "In Progress" },
-  { id: "completed", label: "Completed", test: (r) => r.stage === "Completed" },
+  { id: "admin", label: "With admin", test: (r) => r.status === "Submitted" },
+  { id: "review", label: "In review", test: (r) => r.status === "In review" },
+  { id: "stock", label: "Awaiting stock", test: (r) => r.status === "Awaiting stock" },
+  { id: "done", label: "Fulfilled", test: (r) => r.status === "Fulfilled" },
   { id: "rejected", label: "Rejected", test: (r) => r.status === "Rejected" },
 ];
 
 function RequestsPage() {
   const { user, access } = Route.useRouteContext();
   const requests = useQuery(requestsQuery());
-  const navigate = useNavigate();
   const own = access === "own";
   const canRaise = canRaiseRequest(user.role);
   const isAdmin = user.role === "admin";
+  const prices = canSeePrices(user.role);
 
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
@@ -48,10 +47,8 @@ function RequestsPage() {
     );
   }, [all, tab, search]);
 
-  // Requests still waiting with nobody to approve them: the admin fixes this in Setup.
-  const noApprover = all.filter((r) => r.status === "Requested" && !r.reportingTo).length;
-
-  const open = (r) => navigate({ to: "/requests/$requestId", params: { requestId: String(r.id) } });
+  // New requests waiting for the admin to pick a manager.
+  const needManager = all.filter((r) => r.status === "Submitted").length;
 
   return (
     <>
@@ -68,17 +65,17 @@ function RequestsPage() {
         )}
       </div>
 
-      {isAdmin && noApprover > 0 && (
+      {isAdmin && needManager > 0 && (
         <div className="banner" role="status">
           <TriangleAlert {...ICON} />
           <p>
             <strong>
-              {noApprover} {noApprover === 1 ? "request has" : "requests have"} no approver.
+              {needManager} new {needManager === 1 ? "request needs" : "requests need"} a manager.
             </strong>{" "}
-            Set "Reports to" for {noApprover === 1 ? "that person" : "those people"} so a manager can approve.
+            Pick who reviews {needManager === 1 ? "it" : "them"} in Approvals.
           </p>
-          <Link to="/setup" className="btn btn--compact">
-            Open Setup
+          <Link to="/approvals" className="btn btn--compact">
+            Open Approvals
           </Link>
         </div>
       )}
@@ -135,56 +132,7 @@ function RequestsPage() {
           </div>
         )}
 
-        {shown.length > 0 && (
-          <div className="table-wrap table-wrap--flush">
-            <table className="table table--rows table--requests">
-              <thead>
-                <tr>
-                  <th className="fit">Request</th>
-                  {!own && <th>Requested by</th>}
-                  {!own && <th className="col-approver">Approver</th>}
-                  <th className="num fit">Items</th>
-                  <th className="num fit">Total</th>
-                  <th className="fit">Status</th>
-                  {own && <th>Stage</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((r) => (
-                  <tr key={r.id} onClick={() => open(r)}>
-                    <td className="fit">
-                      <span className="cell-2">
-                        {/* The link keeps each row reachable by keyboard. */}
-                        <Link to="/requests/$requestId" params={{ requestId: String(r.id) }} className="req-no" onClick={(e) => e.stopPropagation()}>
-                          {r.requestNo}
-                        </Link>
-                        <span>{formatDate(r.requestedDate)}</span>
-                      </span>
-                    </td>
-                    {!own && (
-                      <td>
-                        <span className="table__who">
-                          <UserAvatar user={r.requestedBy} size={28} />
-                          <span className="cell-2">
-                            <strong>{r.requestedBy.name}</strong>
-                            <span>{r.requestedBy.email}</span>
-                          </span>
-                        </span>
-                      </td>
-                    )}
-                    {!own && <td>{r.reportingTo ? r.reportingTo.name : <span className="text-warn">Not set</span>}</td>}
-                    <td className="num fit">{r.itemCount}</td>
-                    <td className="num fit">{formatINR(r.total)}</td>
-                    <td className="fit">
-                      <StatusChip status={r.status} />
-                    </td>
-                    {own && <td className="muted">{r.stage}</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        {shown.length > 0 && <RequestTable rows={shown} who={!own} prices={prices} />}
       </section>
     </>
   );

@@ -6,7 +6,8 @@
 //   licences: notes = "Demo data"      hardware: serial numbers start with "DEMO-"
 // The software and electronics catalogs themselves come from the migrations.
 import { prisma } from "../src/lib/prisma-client.js";
-import { invalidate, keys } from "../src/lib/cache.js";
+import { TAG as CACHE_TAG, bump } from "../src/lib/cache.js";
+import { newBarcode, recordHistory } from "../src/modules/assets/stock.js";
 
 const TAG = "Demo data";
 const DAY = 86_400_000;
@@ -78,6 +79,11 @@ export async function addDemo() {
     });
   }
 
+  // Who's who (assignments below, and "by" on history entries)
+  const people = await prisma.user.findMany({ where: { status: "Active" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true } });
+  const employees = people.filter((u) => u.role === "employee").slice(0, 3);
+  const admin = people.find((u) => u.role === "admin");
+
   // Hardware in stock
   const laptops = [];
   for (const [name, count, prefix, years] of HARDWARE) {
@@ -87,6 +93,7 @@ export async function addDemo() {
         data: {
           productId: p.id,
           serialNumber: `DEMO-${prefix}-${String(i).padStart(3, "0")}`,
+          barcode: newBarcode(),
           purchaseCost: p.unitPrice,
           purchasedOn: inDays(-60),
           warrantyTill: inDays(years * 365 - 60),
@@ -94,6 +101,7 @@ export async function addDemo() {
         select: { id: true },
       });
       await prisma.asset.update({ where: { id: asset.id }, data: { assetNo: `AST-${String(asset.id).padStart(5, "0")}` } });
+      await recordHistory(prisma, [asset.id], "Added to stock", { byId: admin?.id });
       if (name === "Latitude 5440") laptops.push(asset.id);
     }
   }
@@ -101,9 +109,6 @@ export async function addDemo() {
   // A few assignments so "my assets" isn't empty: up to 3 active employees get
   // Microsoft 365 + Zoho, the first one also a laptop; the 2-seat Creative
   // Cloud licence is filled so "no seats left" can be tried.
-  const people = await prisma.user.findMany({ where: { status: "Active" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true } });
-  const employees = people.filter((u) => u.role === "employee").slice(0, 3);
-  const admin = people.find((u) => u.role === "admin");
   for (const e of employees) {
     for (const lic of ["365 Business Standard", "Workplace Standard"]) {
       await prisma.licenseSeat.create({ data: { licenseId: made[lic].id, userId: e.id, assignedById: admin?.id } });
@@ -111,6 +116,7 @@ export async function addDemo() {
   }
   if (employees[0] && laptops[0]) {
     await prisma.asset.update({ where: { id: laptops[0] }, data: { assignedToId: employees[0].id, assignedOn: new Date(), status: "Assigned" } });
+    await recordHistory(prisma, [laptops[0]], `Assigned to ${employees[0].name}`, { byId: admin?.id });
   }
   for (const u of people.slice(0, 2)) {
     await prisma.licenseSeat.create({ data: { licenseId: made["Creative Cloud All Apps"].id, userId: u.id, assignedById: admin?.id } });
@@ -126,7 +132,7 @@ if (/[\\/]seed-demo\.js$/.test(process.argv[1] ?? "")) {
   try {
     if (process.argv.includes("--remove")) await removeDemo();
     else await addDemo();
-    await invalidate(keys.licenses(), keys.allHardware());
+    await bump(CACHE_TAG.INVENTORY, CACHE_TAG.REQUESTS);
   } catch (err) {
     console.error(err.message);
     process.exitCode = 1;

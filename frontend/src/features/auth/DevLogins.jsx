@@ -10,7 +10,7 @@ const ACCOUNTS = [
   { name: "Asha Admin", email: "admin@dev.local", role: "admin" },
   { name: "Esha Employee", email: "esha@dev.local", role: "employee", note: "reports to Manoj" },
   { name: "Ravi Employee", email: "ravi@dev.local", role: "employee", note: "reports to Manoj" },
-  { name: "Manoj Manager", email: "manager@dev.local", role: "employee", note: "Esha's & Ravi's manager" },
+  { name: "Manoj Manager", email: "manager@dev.local", role: "manager", note: "Esha's & Ravi's manager" },
   { name: "Priya Procurer", email: "procurer@dev.local", role: "procurer" },
   { name: "Tara Technician", email: "technician@dev.local", role: "technician" },
   { name: "Arjun Asset Manager", email: "assets@dev.local", role: "asset_manager" },

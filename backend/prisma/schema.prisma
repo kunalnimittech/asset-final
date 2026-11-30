@@ -43,6 +43,8 @@ model User {
   assets        Asset[]           @relation("AssetHolder")
   seats         LicenseSeat[]     @relation("SeatHolder")
   seatsGiven    LicenseSeat[]     @relation("SeatAssigner")
+  forwarded     RequestItem[]     @relation("ItemForwarder")
+  assetEvents   AssetHistory[]
 
   @@unique([email])
   @@index([role])
@@ -110,17 +112,23 @@ model AssetRequest {
   requestNo     String?           @unique // REQ-00001, set right after insert
   requestedById String
   requestedBy   User              @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
-  reportingToId String? // the approver: the employee's manager at the time of the request
+  reportingToId String? // the manager the admin sent it to (null until then)
   reportingTo   User?             @relation("RequestApprover", fields: [reportingToId], references: [id], onDelete: SetNull)
   requestedDate DateTime          @default(now())
   expectedDate  DateTime?
   remarks       String?
-  status        String            @default("Requested")
-  stage         String            @default("Waiting for Approval")
+  // Submitted -> In review -> (Awaiting stock) -> Fulfilled, or Rejected.
+  status        String            @default("Submitted")
+  // Who has it now, in words: With admin / With manager / With asset manager / Closed
+  stage         String            @default("With admin")
+  rejectReason  String?
+  routedAt      DateTime? // when the admin sent it to a manager
+  closedAt      DateTime? // fulfilled or rejected
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   items         RequestItem[]
   timeline      RequestTimeline[]
+  assetHistory  AssetHistory[]
 
   @@index([requestedById])
   @@index([reportingToId])
@@ -128,14 +136,21 @@ model AssetRequest {
 }
 
 model RequestItem {
-  id         Int          @id @default(autoincrement())
-  requestId  Int
-  request    AssetRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  productId  Int
-  product    Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
-  quantity   Int
-  price      Decimal      @db.Decimal(12, 2) // unit price when requested, INR
-  itemStatus String       @default("Requested")
+  id            Int           @id @default(autoincrement())
+  requestId     Int
+  request       AssetRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  price         Decimal       @db.Decimal(12, 2) // unit price when requested, INR
+  // Pending (manager to act) -> Assigned, or Awaiting stock (asked the asset manager)
+  itemStatus    String        @default("Pending")
+  forwardNote   String? // the manager's note to the asset manager
+  forwardedAt   DateTime?
+  forwardedById String?
+  forwardedBy   User?         @relation("ItemForwarder", fields: [forwardedById], references: [id], onDelete: SetNull)
+  assets        Asset[] // hardware handed out for this line
+  seats         LicenseSeat[] // software seats handed out for this line
 
   @@index([requestId])
   @@map("request_item")
@@ -222,21 +237,27 @@ model Verification {
 // ---- Hardware: one row per physical item ----
 
 model Asset {
-  id           Int       @id @default(autoincrement())
-  assetNo      String?   @unique // AST-00001, set right after insert
-  productId    Int
-  product      Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
-  serialNumber String?   @unique
+  id            Int            @id @default(autoincrement())
+  assetNo       String?        @unique // AST-00001, set right after insert
+  productId     Int
+  product       Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  serialNumber  String?        @unique
+  // Printed on the asset's QR label; scanning it opens the asset. Random, so
+  // labels can't be guessed from the asset number.
+  barcode       String?        @unique
   // In stock | Assigned | In repair | Retired
-  status       String    @default("In stock")
-  assignedToId String?
-  assignedTo   User?     @relation("AssetHolder", fields: [assignedToId], references: [id], onDelete: SetNull)
-  assignedOn   DateTime?
-  purchaseCost Decimal?  @db.Decimal(12, 2) // INR
-  purchasedOn  DateTime?
-  warrantyTill DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  status        String         @default("In stock")
+  assignedToId  String?
+  assignedTo    User?          @relation("AssetHolder", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedOn    DateTime?
+  purchaseCost  Decimal?       @db.Decimal(12, 2) // INR
+  purchasedOn   DateTime?
+  warrantyTill  DateTime?
+  requestItemId Int? // the request line this was handed out for
+  requestItem   RequestItem?   @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
+  history       AssetHistory[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@index([productId])
   @@index([assignedToId])
@@ -272,19 +293,38 @@ model License {
 }
 
 model LicenseSeat {
-  id           Int       @id @default(autoincrement())
-  licenseId    Int
-  license      License   @relation(fields: [licenseId], references: [id], onDelete: Cascade)
-  userId       String
-  user         User      @relation("SeatHolder", fields: [userId], references: [id], onDelete: Cascade)
-  assignedOn   DateTime  @default(now())
-  assignedById String?
-  assignedBy   User?     @relation("SeatAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
-  revokedOn    DateTime? // null = seat in use; kept after revoking for history
+  id            Int          @id @default(autoincrement())
+  licenseId     Int
+  license       License      @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User         @relation("SeatHolder", fields: [userId], references: [id], onDelete: Cascade)
+  assignedOn    DateTime     @default(now())
+  assignedById  String?
+  assignedBy    User?        @relation("SeatAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  revokedOn     DateTime? // null = seat in use; kept after revoking for history
+  requestItemId Int? // the request line this seat was given for
+  requestItem   RequestItem? @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
   // One active seat per person per license: a partial unique index in the
   // migration (WHERE "revokedOn" IS NULL), which Prisma can't express.
 
   @@index([licenseId])
   @@index([userId])
   @@map("license_seat")
+}
+
+// ASSET_HISTORY: everything that happened to one asset, oldest first.
+// "Added to stock", "Assigned to Esha (REQ-00004)", "Returned to stock"...
+model AssetHistory {
+  id        Int           @id @default(autoincrement())
+  assetId   Int
+  asset     Asset         @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  event     String
+  eventById String?
+  eventBy   User?         @relation(fields: [eventById], references: [id], onDelete: SetNull)
+  requestId Int?
+  request   AssetRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  eventTime DateTime      @default(now())
+
+  @@index([assetId])
+  @@map("asset_history")
 }

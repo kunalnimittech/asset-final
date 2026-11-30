@@ -12,17 +12,18 @@ export const formatDate = (value) => (value ? day.format(new Date(value)) : "—
 export const formatDateTime = (value) => (value ? dayTime.format(new Date(value)) : "—");
 
 /**
- * Colour family for a request status. Requested waits on someone (amber),
- * In Progress is moving (accent), Completed is done (green), Rejected is red.
+ * Colour family for a status. Waiting on someone (amber), being worked on
+ * (accent), done (green), refused or ended (red).
  */
 export function statusTone(status) {
   switch (status) {
-    case "Requested":
+    // Requests
+    case "Submitted":
+    case "Awaiting stock":
       return "wait";
-    case "In Progress":
+    case "In review":
       return "busy";
-    case "Completed":
-    case "Approved":
+    case "Fulfilled":
       return "ok";
     case "Rejected":
     case "Expired":
@@ -37,4 +38,9 @@ export function statusTone(status) {
     default:
       return "muted";
   }
+}
+
+/** A request line: still with the manager, waiting on stock, or handed over. */
+export function itemTone(status) {
+  return { Pending: "muted", "Awaiting stock": "wait", Assigned: "ok" }[status] ?? "muted";
 }

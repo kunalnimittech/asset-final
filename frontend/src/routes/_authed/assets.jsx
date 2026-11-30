@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, ChevronDown, Laptop, PackageCheck, PackageOpen, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
+import { AppWindow, ChevronDown, Laptop, PackageCheck, PackageOpen, Printer, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
 import { guard } from "../../lib/guard";
+import { accessFor } from "../../lib/access";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { hardwareQuery, licensesQuery, mySoftwareQuery, peopleQuery } from "../../queries/assets";
@@ -28,10 +29,11 @@ export const Route = createFileRoute("/_authed/assets")({
 const ICON = { size: 16, strokeWidth: 1.75 };
 
 function AssetsPage() {
-  const { access } = Route.useRouteContext();
+  const { access, user } = Route.useRouteContext();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   const own = access === "own";
+  const canScan = Boolean(accessFor(user?.role, "scan"));
   const manage = access === "full";
 
   const hardware = useQuery(hardwareQuery());
@@ -49,6 +51,7 @@ function AssetsPage() {
         <p>{own ? "The laptops, devices and software assigned to you." : "Hardware in stock and with people, and every software licence with its seats."}</p>
       </div>
 
+      <div className="asset-tabs-bar">
       <div className="chips asset-tabs" role="tablist" aria-label="Asset type">
         {tabs.map(({ id, label, Icon, count }) => (
           <button
@@ -65,15 +68,22 @@ function AssetsPage() {
           </button>
         ))}
       </div>
+      {!own && tab === "hardware" && (
+        <Link to="/labels" className="btn btn--compact">
+          <Printer {...ICON} />
+          Print labels
+        </Link>
+      )}
+      </div>
 
-      {tab === "hardware" ? <HardwareTab query={hardware} own={own} manage={manage} /> : own ? <MySoftware query={software} /> : <Licenses query={software} manage={manage} />}
+      {tab === "hardware" ? <HardwareTab query={hardware} own={own} manage={manage} canScan={canScan} /> : own ? <MySoftware query={software} /> : <Licenses query={software} manage={manage} />}
     </>
   );
 }
 
 // ---------------------------------------------------------------- Hardware
 
-function HardwareTab({ query, own, manage }) {
+function HardwareTab({ query, own, manage, canScan }) {
   const queryClient = useQueryClient();
   const people = useQuery({ ...peopleQuery(), enabled: manage });
   const assign = useMutation({
@@ -126,7 +136,14 @@ function HardwareTab({ query, own, manage }) {
                     <tr key={a.id}>
                       <td className="fit">
                         <span className="cell-2">
-                          <strong className="mono-num">{a.assetNo}</strong>
+                          {/* Opens the same page as scanning the asset's label. */}
+                          {a.barcode && canScan ? (
+                            <Link to="/asset/$code" params={{ code: a.barcode }} className="mono-num asset-link">
+                              <strong>{a.assetNo}</strong>
+                            </Link>
+                          ) : (
+                            <strong className="mono-num">{a.assetNo}</strong>
+                          )}
                           <span>{a.serialNumber ?? "No serial"}</span>
                         </span>
                       </td>

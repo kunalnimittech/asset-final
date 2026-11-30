@@ -3,6 +3,7 @@ import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { dash } from "@better-auth/infra";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma-client.js";
+import { TAG, bump, sessionStore } from "./cache.js";
 import { env, isDev } from "../config/env.js";
 import { APIError } from "better-auth/api";
 import { DEFAULT_ROLE, USER_STATUS } from "../constants/roles.js";
@@ -67,6 +68,11 @@ export const auth = betterAuth({
   baseURL: env.betterAuthUrl,
   secret: env.betterAuthSecret,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  // Sessions in Redis: the "who is signed in?" check on every API call is a
+  // Redis read. They're kept in Postgres too, so if Redis is down or empty,
+  // sign-in quietly falls back to the database.
+  secondaryStorage: sessionStore,
+  session: { storeSessionInDatabase: true },
   // In development, trust any localhost port so the app still signs in when
   // Vite picks 5174/5175 or the page is opened on 127.0.0.1.
   trustedOrigins: [...env.corsOrigins, ...(isDev ? ["http://localhost:*", "http://127.0.0.1:*"] : [])],
@@ -88,6 +94,13 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    // Names, photos and roles appear inside cached lists (requests, users,
+    // assets): any change made through better-auth (sign-up, profile edit,
+    // SSO photo) makes those lists stale.
+    user: {
+      create: { after: () => bump(TAG.USERS) },
+      update: { after: () => bump(TAG.USERS) },
+    },
     session: {
       create: {
         // Every way of signing in (password, Google, Microsoft, Zoho) creates

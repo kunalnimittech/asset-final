@@ -1,109 +1,103 @@
-# 08 — Redis cache (fast reads)
+# 08 — Redis cache (reads Redis se, likhna Postgres me)
 
-**Idea:** jo data baar-baar padha jaata hai par kam badalta hai, uski ek copy Redis (RAM wala store) me rakh do. Postgres se padhne se fast, aur DB pe load kam.
+**Rule #1:** Postgres sach hai. Redis copy hai. Redis gaya to app chalta rahega — bas Postgres se padhega.
 
-**Rule #1:** Postgres hi sach hai. Redis sirf copy hai. Redis gaya to app chalta rahega — bas thoda slow.
-
----
-
-## Pattern: cache-aside (lazy loading)
-
-```
-                 cached(key, ttl, load)
-                         |
-                         v
-                 Redis me key hai?
-                  /              \
-               HAAN              NAHI
-                |                  |
-           [HIT] wahi do      [MISS] load() --> Postgres
-                                   |
-                                   v
-                         Redis me rakh do (ttl seconds ke liye)
-                                   |
-                                   v
-                                wapas do
-```
-
-Code: `backend/src/lib/cache.js`
-
-```js
-const products = await cached(keys.products(), 600, () =>
-  prisma.product.findMany({ ... })   // sirf MISS pe chalega
-);
-```
-
-## Data badla to? → invalidation
-
-```
- Admin ne user banaya
-     |
-     v
- prisma.user.create(...)        <-- pehle DB (sach)
-     |
-     v
- invalidate(keys.users())       <-- fir purani copy mitao
-     |
-     v
- agla GET /api/users  --> MISS --> DB se fresh --> fir se cache
-```
+Do kaam Redis karta hai:
+1. **Read cache** — lists, detail pages, stock: sab Redis se
+2. **Sessions** — har API call pe "kaun login hai?" ab Redis se (pehle har baar Postgres query)
 
 ---
 
-## Kya cache hota hai
+## 1. Read cache: TAGS wala system
 
-| Key | Kya | TTL | Kab mitti hai |
-|---|---|---|---|
-| `assets:products` | electronics catalog | 10 min | expire pe |
-| `assets:roles` | roles list | 1 ghanta | expire pe |
-| `assets:users` | Setup ki users list | 1 min | user add/edit/deactivate/delete |
-| `assets:requests:v2:user:<id>` | ek employee ki requests | 2 min | wo banda nayi request banaye |
-| `assets:requests:v2:all` | sabki requests | 2 min | koi bhi nayi request |
+Pehle problem: har write ke baad yaad rakhna padta tha kaunsi keys delete karni hain. Bhool gaye = purana data (jaise user ka naam badla, par request list me purana naam).
 
-`v2` kyun? List ka shape badla tha (avatar, approver add hue). Version badal diya to purani shape wali copy kabhi serve nahi hogi. **Rule:** cache ki shape badlo to version bump karo.
+Ab har cached read bolta hai **kis data pe depend karta hai** (tags), aur har write bolta hai **kya badla**:
 
-**Kya cache NAHI hota:** login sessions (Postgres me hi), ek single request ka detail page, writes. Sessions DB me isliye ki deactivate pe `deleteMany` se turant logout ho.
+```
+ READ:   cached("requests:list:all", 600, load, { tags: [REQUESTS, USERS] })
+ WRITE:  await bump(REQUESTS)
+```
+
+Andar kya hota hai:
+
+```
+ Redis:  assets:tag:requests = 7      assets:tag:users = 3
+
+ key ban'ti hai:  assets:requests:list:all@requests.7,users.3
+                                                 ^ version tag ka
+
+ bump(REQUESTS)  -> assets:tag:requests = 8
+ agla read key:   assets:requests:list:all@requests.8,users.3   <- nayi key -> MISS -> Postgres -> fresh
+ purani key (...requests.7...) koi nahi padhega, TTL pe khud mar jaayegi
+```
+
+Ek `bump` = us tag pe depend karne wali **saari** keys ek saath stale. Bhoolne ka chance khatam.
+
+### Tags
+
+| Tag | Kab bump hota hai |
+|---|---|
+| `catalog` | products/categories badle |
+| `roles` | roles badle |
+| `users` | user banaya/edit/deactivate/delete, **profile edit (better-auth hook)**, signup |
+| `requests` | request raise, route, assign, ask-stock, restock, reject |
+| `inventory` | laptop assign/return, seat diya/wapas, stock add |
+
+### Kya cache hota hai (sab reads)
+
+| Key | Tags |
+|---|---|
+| products | catalog |
+| roles | roles |
+| users list (Setup), people list | users |
+| requests: all / meri / mujhe review ke liye | requests, users |
+| request detail (stock count ke saath) | requests, users, inventory |
+| asset manager queue | requests, users, inventory |
+| hardware: sab / mera | inventory (+users) |
+| licences, meri software | inventory (+users) |
+| stock levels | inventory, requests, catalog |
+
+TTL ab 10 min (safety net) — asli freshness tags se aati hai. Prices/licence key cache ke **baad** har user ke liye hataye jaate hain, to ek hi cached copy sabke kaam aati hai.
 
 ---
 
-## Do tarah se connect (`.env` me ek chuno)
+## 2. Sessions in Redis
 
 ```
- REDIS_URL=redis://localhost:6379        --> node-redis (TCP)   [local Docker]
- REDIS_URL=rediss://default:pw@host:6379 --> node-redis (TLS)   [Upstash TCP]
- UPSTASH_REDIS_REST_URL + _TOKEN         --> @upstash/redis (HTTPS) [serverless best]
- kuch nahi                               --> cache OFF, seedha Postgres
-```
-`REDIS_URL` set ho to wahi jeetta hai. Abhi tera `.env` → **Upstash REST**.
-
-Local Docker wala:
-```
- docker run -d --name assets-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+ login --> better-auth --> session Redis me (assets:auth:<token>) + Postgres me bhi
+ har API call --> getSession --> Redis HIT (Postgres ko chhuta bhi nahi)
+ Redis me nahi mila / Redis down --> Postgres se (storeSessionInDatabase: true)
 ```
 
-## Redis down ho gaya to?
-
-```
- cached() --> Redis call fail
-     |
-     +--> chup-chaap load() --> Postgres --> user ko pata bhi nahi chalta
-```
-TCP client me `disableOfflineQueue: true` hai — matlab disconnected ho to command queue me atak ke wait nahi karta, turant fail → turant Postgres. Koi hang nahi.
+Session ke andar user ki copy hoti hai (role, status). Isliye:
+- **Role badla** → `refreshUserSessions()` Redis wali copy turant update → agla click naye role se
+- **Deactivate** → `deleteUserSessions()` Redis + Postgres dono se session hata deta hai
+- **Redis down ho aur deactivate karo** → app mana kar deta hai (503 "try again") — warna Redis wapas aane pe purana session zinda ho sakta tha
 
 ---
 
-## Kaise dekhu ki chal raha hai?
+## Connect
 
-1. Backend start pe: `[cache] Upstash Redis (REST) at ...` ya `[cache] Redis connected (localhost)`
-2. Dev terminal me har read: `[cache] MISS assets:products` → refresh → `[cache] HIT  assets:products`
-3. `GET /api/health` → `"cache": { "enabled": true, "driver": "upstash", "ok": true }`
-4. Docker wale me keys dekho: `docker exec assets-redis redis-cli --scan --pattern "assets:*"`
+```
+ REDIS_URL=redis://localhost:6379        local Docker (abhi yahi)
+ UPSTASH_REDIS_REST_URL + _TOKEN         production (Vercel env)
+```
 
-> **Jargon — TTL (Time To Live):** kitne second baad key apne aap gaayab. Agar kahin
-> invalidate bhool gaye to bhi data zyada se zyada TTL jitna purana rahega. Safety net.
+## Dekhna ho ki chal raha hai
 
-> **Jargon — REST vs TCP:** TCP = lagaataar khula connection (fast, par serverless me
-> har function nayi connection kholta hai). REST = har command ek HTTPS call (serverless
-> friendly). Isliye Vercel pe Upstash REST.
+Backend terminal (dev):
+```
+ [cache] MISS assets:requests:list:all@requests.3,users.1
+ [cache] HIT  assets:requests:list:all@requests.3,users.1
+ [cache] BUMP requests
+```
+`GET /api/health` → `"cache": { "enabled": true, "driver": "redis", "ok": true }`
+Keys: `docker exec assets-redis redis-cli --scan --pattern "assets:*"`
+
+`npm run dev:seed -- --reset` local Redis bhi saaf karta hai (purane sessions/lists na bachein).
+
+> **Jargon — Cache invalidation:** "computer science ki do mushkil cheezein: cache invalidation aur naming."
+> Tags isi ka simple ilaaj hain: delete mat karo, version badha do.
 
 Aage → [09 — Frontend andar se](09-frontend-andar-se.md)

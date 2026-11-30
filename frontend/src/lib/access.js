@@ -3,6 +3,8 @@ import {
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
+  Inbox,
+  ScanQrCode,
   LayoutDashboard,
   Package,
   ShoppingCart,
@@ -18,6 +20,7 @@ import {
 export const ROLE_LABELS = {
   admin: "Admin",
   employee: "Employee",
+  manager: "Manager",
   procurer: "Procurer",
   technician: "Technician",
   asset_manager: "Asset manager",
@@ -51,7 +54,7 @@ export const MODULES = [
     label: "Dashboard",
     Icon: LayoutDashboard,
     summary: "Your overview: counts, recent activity and what needs attention.",
-    access: { admin: "full", employee: "own", procurer: "full", technician: "full", asset_manager: "full", vendor: "own" },
+    access: { admin: "full", manager: "own", employee: "own", procurer: "full", technician: "full", asset_manager: "full", vendor: "own" },
   },
   {
     key: "requests",
@@ -59,17 +62,24 @@ export const MODULES = [
     label: "Requests",
     Icon: ClipboardList,
     summary: "Raise an asset request with products and quantities, and track its status and timeline.",
-    plan: "Iteration 1 — request screens are next.",
-    access: { admin: "full", employee: "own", procurer: "full", asset_manager: "view" },
+    access: { admin: "full", manager: "own", employee: "own", procurer: "full", asset_manager: "view" },
   },
   {
     key: "approvals",
     path: "/approvals",
     label: "Approvals",
     Icon: ClipboardCheck,
-    summary: "Approve or reject asset requests, review complaints and asset returns.",
-    plan: "Iteration 2 — manager approval and admin review.",
+    summary: "New requests waiting for a manager: pick who reviews each one.",
     access: { admin: "full" },
+  },
+  {
+    // Managers only: requests the admin sent them.
+    key: "review",
+    path: "/review",
+    label: "To review",
+    Icon: Inbox,
+    summary: "Requests an admin sent you: assign what's in stock, ask the asset manager for the rest.",
+    access: { manager: "full" },
   },
   {
     key: "procurements",
@@ -87,16 +97,24 @@ export const MODULES = [
     Icon: Package,
     summary: "Every asset with its owner, status, warranty, work orders and history.",
     plan: "Iteration 1 — your own assets view; the full register follows.",
-    access: { admin: "full", employee: "own", procurer: "full", technician: "view", asset_manager: "full" },
+    access: { admin: "full", manager: "own", employee: "own", procurer: "full", technician: "view", asset_manager: "full" },
+  },
+  {
+    // Scan an asset's QR label (or type its code) -> everything about it.
+    key: "scan",
+    path: "/scan",
+    label: "Scan",
+    Icon: ScanQrCode,
+    summary: "Scan an asset's label to see what it is, who has it, its warranty and history.",
+    access: { admin: "full", manager: "full", procurer: "full", asset_manager: "full" },
   },
   {
     key: "inventory",
     path: "/inventory",
     label: "Inventory",
     Icon: Boxes,
-    summary: "Spare parts in stock and how many have been used.",
-    plan: "Phase 2 — inventory and work orders.",
-    access: { admin: "full", procurer: "full", technician: "full", asset_manager: "full" },
+    summary: "Stock levels, and the items managers asked for that aren't in stock yet.",
+    access: { admin: "full", procurer: "view", technician: "view", asset_manager: "full" },
   },
   {
     key: "work-orders",
@@ -137,8 +155,14 @@ export const MODULES = [
 
 export const moduleByKey = (key) => MODULES.find((m) => m.key === key);
 
+/**
+ * Who sees prices and costs (matches SEES_PRICES on the backend, which also
+ * removes them from its responses for everyone else).
+ */
+export const canSeePrices = (role) => ["admin", "procurer", "asset_manager"].includes(role);
+
 /** Who can raise a request (matches CAN_RAISE_REQUEST on the backend). */
-export const canRaiseRequest = (role) => ["employee", "admin", "procurer"].includes(role);
+export const canRaiseRequest = (role) => ["employee", "manager", "admin", "procurer"].includes(role);
 
 /** The access level a role has in a module, or null for none. */
 export const accessFor = (role, key) => moduleByKey(key)?.access[role] ?? null;
@@ -150,6 +174,8 @@ const TITLES = {
   ...Object.fromEntries(MODULES.map((m) => [m.path, m.label])),
   "/profile": "Profile",
   "/settings": "Settings",
+  "/asset": "Asset",
+  "/labels": "Asset labels",
 };
 
 /**
@@ -158,3 +184,6 @@ const TITLES = {
  */
 export const pageTitleFor = (pathname) =>
   TITLES[pathname] ?? Object.entries(TITLES).find(([path]) => pathname.startsWith(`${path}/`))?.[1] ?? "NimitTech Assets";
+
+/** People who can review requests and have people report to them. */
+export const isManager = (person) => person?.role === "manager";

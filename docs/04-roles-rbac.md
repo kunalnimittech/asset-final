@@ -3,7 +3,8 @@
 **RBAC = Role-Based Access Control.** Har user ka **ek role**. Role decide karta hai menu me kya dikhega aur API kya karne dega.
 
 ```
- 6 roles:   admin | employee | procurer | technician | asset_manager | vendor
+ 7 roles:   admin | employee | manager | procurer | technician | asset_manager | vendor
+            manager = jisko employees report karte hain; unki requests review karta hai
                           ^
                           |  naya signup = employee (default)
 ```
@@ -34,18 +35,20 @@ Role ka naam `user.role` column me string hai (jaise `"employee"`), aur wo `role
 ## Access table (`frontend/src/lib/access.js` ka MODULES)
 
 ```
- Module          admin  employee  procurer  technician  asset_mgr  vendor
- -------------   -----  --------  --------  ----------  ---------  ------
- Dashboard       full   own       full      full        full       own
- Requests        full   own       full       -          view        -
- Approvals       full    -         -         -           -          -
- Procurements    full    -        full       -           -          -
- Assets          full   own       full      view        full        -
- Inventory       full    -        full      full        full        -
- Work orders     full   raise      -        full        full        -
- Maintenance     full    -         -        full        full        -
- Setup           full    -         -         -           -          -
- App prefs       full    -         -         -           -          -
+ Module          admin  employee  manager  procurer  technician  asset_mgr  vendor
+ -------------   -----  --------  -------  --------  ----------  ---------  ------
+ Dashboard       full   own       own      full      full        full       own
+ Requests        full   own       own      full       -          view        -
+ Approvals       full    -         -        -         -           -          -
+ To review        -      -        full      -         -           -          -
+ Procurements    full    -         -       full       -           -          -
+ Assets          full   own       own      full      view        full        -
+ Scan            full    -        full     full       -          full        -
+ Inventory       full    -         -       view      view        full        -
+ Work orders     full   raise      -        -        full        full        -
+ Maintenance     full    -         -        -        full        full        -
+ Setup           full    -         -        -         -           -          -
+ App prefs       full    -         -        -         -           -          -
 ```
 `full` = sab · `own` = sirf apne records · `view` = sirf dekhna · `raise` = bana sakta, manage nahi · `-` = dikhega hi nahi
 
@@ -86,8 +89,9 @@ Role ka naam `user.role` column me string hai (jaise `"employee"`), aur wo `role
      /api/users     -> sirf admin (GET /me sabke liye)
      /api/roles     -> koi bhi logged-in
      /api/products  -> koi bhi logged-in
-     /api/requests  -> admin, employee, procurer, asset_manager
-                       POST sirf: employee, admin, procurer
+     /api/requests  -> admin, employee, manager, procurer, asset_manager
+                       POST sirf: employee, manager, admin, procurer
+     /api/assets/scan -> admin, manager, procurer, asset_manager
 ```
 
 **Frontend + backend dono me list same rakhni padti hai** (jaise `canRaiseRequest` aur `CAN_RAISE_REQUEST`). Ek jagah badla, doosri bhool gaye = bug. Isi problem ka ilaaj permission-based system hai → `permissions.pdf` dekh.
