@@ -17,23 +17,128 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String            @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean           @default(false)
   image         String?
   // One role per user (RBAC). Holds the role's key, e.g. "employee", and
   // points at ROLE.key. Kept as a string so better-auth can read it directly.
-  role          String    @default("employee")
-  roleRef       Role      @relation(fields: [role], references: [key], onUpdate: Cascade)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          String            @default("employee")
+  roleRef       Role              @relation(fields: [role], references: [key], onUpdate: Cascade)
+  // Active or Inactive. An inactive user can't sign in, and their sessions
+  // are ended the moment an admin deactivates them.
+  status        String            @default("Active")
+  // USER.reportingTo: the manager who approves this person's requests.
+  reportingToId String?
+  reportingTo   User?             @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
+  reports       User[]            @relation("ReportsTo")
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
   sessions      Session[]
   accounts      Account[]
+  requests      AssetRequest[]    @relation("RequestedBy")
+  toApprove     AssetRequest[]    @relation("RequestApprover")
+  timeline      RequestTimeline[]
 
   @@unique([email])
   @@index([role])
+  @@index([reportingToId])
   @@map("user")
+}
+
+// ---- Catalog (electronics only for now) ----
+
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String        @unique
+  subcategories Subcategory[]
+  products      Product[]
+
+  @@map("category")
+}
+
+model Subcategory {
+  id         Int       @id @default(autoincrement())
+  categoryId Int
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name       String
+  products   Product[]
+
+  @@unique([categoryId, name])
+  @@map("subcategory")
+}
+
+model Product {
+  id             Int           @id @default(autoincrement())
+  brand          String
+  productName    String
+  model          String?
+  categoryId     Int
+  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategoryId  Int
+  subcategory    Subcategory   @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
+  imageUrl       String?
+  unitPrice      Decimal       @db.Decimal(12, 2) // INR
+  specifications String?
+  status         String        @default("Active")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  requestItems   RequestItem[]
+
+  @@index([subcategoryId])
+  @@map("product")
+}
+
+// ---- Asset requests (employee flow, iteration 1) ----
+
+model AssetRequest {
+  id            Int               @id @default(autoincrement())
+  requestNo     String?           @unique // REQ-00001, set right after insert
+  requestedById String
+  requestedBy   User              @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  reportingToId String? // the approver: the employee's manager at the time of the request
+  reportingTo   User?             @relation("RequestApprover", fields: [reportingToId], references: [id], onDelete: SetNull)
+  requestedDate DateTime          @default(now())
+  expectedDate  DateTime?
+  remarks       String?
+  status        String            @default("Requested")
+  stage         String            @default("Waiting for Approval")
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  items         RequestItem[]
+  timeline      RequestTimeline[]
+
+  @@index([requestedById])
+  @@index([reportingToId])
+  @@map("asset_request")
+}
+
+model RequestItem {
+  id         Int          @id @default(autoincrement())
+  requestId  Int
+  request    AssetRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity   Int
+  price      Decimal      @db.Decimal(12, 2) // unit price when requested, INR
+  itemStatus String       @default("Requested")
+
+  @@index([requestId])
+  @@map("request_item")
+}
+
+model RequestTimeline {
+  id        Int          @id @default(autoincrement())
+  requestId Int
+  request   AssetRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  event     String
+  eventById String?
+  eventBy   User?        @relation(fields: [eventById], references: [id], onDelete: SetNull)
+  eventTime DateTime     @default(now())
+
+  @@index([requestId])
+  @@map("request_timeline")
 }
 
 // ROLE (Eraser schema): the six roles of Asset Management 2.0, and any added later.

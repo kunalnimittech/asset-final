@@ -492,27 +492,7 @@
   color: var(--ink-2);
 }
 
-/* ---- RBAC bits: access chip, users table, role picker ---- */
-
-.access-chip {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  height: 22px;
-  margin-top: 8px;
-  padding: 0 9px;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-text);
-  white-space: nowrap;
-}
-
-.acct__role {
-  align-self: flex-start;
-  margin-top: 6px;
-}
+/* ---- RBAC bits: users table, role picker (.access-chip lives in account-menu.css) ---- */
 
 .table__who .access-chip {
   margin-top: 0;
@@ -614,4 +594,42 @@
 .select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* ---- Setup: add user, status, compact row actions ---- */
+
+.access-chip--inline {
+  margin: 0 0 0 8px;
+  vertical-align: 1px;
+}
+
+.table tr[data-inactive] .table__who,
+.table tr[data-inactive] .select {
+  opacity: 0.55;
+}
+
+.btn--compact {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+/* A select inside a form field matches the text inputs' height and radius */
+.select--field {
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .form-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

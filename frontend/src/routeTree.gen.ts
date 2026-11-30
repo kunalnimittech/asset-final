@@ -19,7 +19,6 @@ import { Route as AuthedMaintenanceRouteImport } from './routes/_authed/maintena
 import { Route as AuthedPreferencesRouteImport } from './routes/_authed/preferences'
 import { Route as AuthedProcurementsRouteImport } from './routes/_authed/procurements'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
-import { Route as AuthedRequestsRouteImport } from './routes/_authed/requests'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedSetupRouteImport } from './routes/_authed/setup'
 import { Route as AuthedWorkOrdersRouteImport } from './routes/_authed/work-orders'
@@ -27,6 +26,9 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteHomeRouteImport } from './routes/_site/home'
 import { Route as SiteLoginRouteImport } from './routes/_site/login'
 import { Route as SiteSignupRouteImport } from './routes/_site/signup'
+import { Route as AuthedRequestsIndexRouteImport } from './routes/_authed/requests/index'
+import { Route as AuthedRequestsRequestIdRouteImport } from './routes/_authed/requests/$requestId'
+import { Route as AuthedRequestsNewRouteImport } from './routes/_authed/requests/new'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -76,11 +78,6 @@ const AuthedProfileRoute = AuthedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedRequestsRoute = AuthedRequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
-  getParentRoute: () => AuthedRoute,
-} as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -116,6 +113,21 @@ const SiteSignupRoute = SiteSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => SiteRoute,
 } as any)
+const AuthedRequestsIndexRoute = AuthedRequestsIndexRouteImport.update({
+  id: '/requests/',
+  path: '/requests/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedRequestsRequestIdRoute = AuthedRequestsRequestIdRouteImport.update({
+  id: '/requests/$requestId',
+  path: '/requests/$requestId',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedRequestsNewRoute = AuthedRequestsNewRouteImport.update({
+  id: '/requests/new',
+  path: '/requests/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -127,13 +139,15 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
-  '/requests': typeof AuthedRequestsRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
+  '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
+  '/requests/new': typeof AuthedRequestsNewRoute
+  '/requests/': typeof AuthedRequestsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
@@ -145,13 +159,15 @@ export interface FileRoutesByTo {
   '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
-  '/requests': typeof AuthedRequestsRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
+  '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
+  '/requests/new': typeof AuthedRequestsNewRoute
+  '/requests': typeof AuthedRequestsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -165,7 +181,6 @@ export interface FileRoutesById {
   '/_authed/preferences': typeof AuthedPreferencesRoute
   '/_authed/procurements': typeof AuthedProcurementsRoute
   '/_authed/profile': typeof AuthedProfileRoute
-  '/_authed/requests': typeof AuthedRequestsRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/setup': typeof AuthedSetupRoute
   '/_authed/work-orders': typeof AuthedWorkOrdersRoute
@@ -173,6 +188,9 @@ export interface FileRoutesById {
   '/_site/login': typeof SiteLoginRoute
   '/_site/signup': typeof SiteSignupRoute
   '/_site/': typeof SiteIndexRoute
+  '/_authed/requests/$requestId': typeof AuthedRequestsRequestIdRoute
+  '/_authed/requests/new': typeof AuthedRequestsNewRoute
+  '/_authed/requests/': typeof AuthedRequestsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -186,13 +204,15 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/procurements'
     | '/profile'
-    | '/requests'
     | '/settings'
     | '/setup'
     | '/work-orders'
     | '/home'
     | '/login'
     | '/signup'
+    | '/requests/$requestId'
+    | '/requests/new'
+    | '/requests/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -204,13 +224,15 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/procurements'
     | '/profile'
-    | '/requests'
     | '/settings'
     | '/setup'
     | '/work-orders'
     | '/home'
     | '/login'
     | '/signup'
+    | '/requests/$requestId'
+    | '/requests/new'
+    | '/requests'
   id:
     | '__root__'
     | '/_authed'
@@ -223,7 +245,6 @@ export interface FileRouteTypes {
     | '/_authed/preferences'
     | '/_authed/procurements'
     | '/_authed/profile'
-    | '/_authed/requests'
     | '/_authed/settings'
     | '/_authed/setup'
     | '/_authed/work-orders'
@@ -231,6 +252,9 @@ export interface FileRouteTypes {
     | '/_site/login'
     | '/_site/signup'
     | '/_site/'
+    | '/_authed/requests/$requestId'
+    | '/_authed/requests/new'
+    | '/_authed/requests/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -310,13 +334,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedProfileRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/requests': {
-      id: '/_authed/requests'
-      path: '/requests'
-      fullPath: '/requests'
-      preLoaderRoute: typeof AuthedRequestsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/settings': {
       id: '/_authed/settings'
       path: '/settings'
@@ -366,6 +383,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteSignupRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/_authed/requests/': {
+      id: '/_authed/requests/'
+      path: '/requests'
+      fullPath: '/requests/'
+      preLoaderRoute: typeof AuthedRequestsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/requests/$requestId': {
+      id: '/_authed/requests/$requestId'
+      path: '/requests/$requestId'
+      fullPath: '/requests/$requestId'
+      preLoaderRoute: typeof AuthedRequestsRequestIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/requests/new': {
+      id: '/_authed/requests/new'
+      path: '/requests/new'
+      fullPath: '/requests/new'
+      preLoaderRoute: typeof AuthedRequestsNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
@@ -378,10 +416,12 @@ interface AuthedRouteChildren {
   AuthedPreferencesRoute: typeof AuthedPreferencesRoute
   AuthedProcurementsRoute: typeof AuthedProcurementsRoute
   AuthedProfileRoute: typeof AuthedProfileRoute
-  AuthedRequestsRoute: typeof AuthedRequestsRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSetupRoute: typeof AuthedSetupRoute
   AuthedWorkOrdersRoute: typeof AuthedWorkOrdersRoute
+  AuthedRequestsRequestIdRoute: typeof AuthedRequestsRequestIdRoute
+  AuthedRequestsNewRoute: typeof AuthedRequestsNewRoute
+  AuthedRequestsIndexRoute: typeof AuthedRequestsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -393,10 +433,12 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPreferencesRoute: AuthedPreferencesRoute,
   AuthedProcurementsRoute: AuthedProcurementsRoute,
   AuthedProfileRoute: AuthedProfileRoute,
-  AuthedRequestsRoute: AuthedRequestsRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSetupRoute: AuthedSetupRoute,
   AuthedWorkOrdersRoute: AuthedWorkOrdersRoute,
+  AuthedRequestsRequestIdRoute: AuthedRequestsRequestIdRoute,
+  AuthedRequestsNewRoute: AuthedRequestsNewRoute,
+  AuthedRequestsIndexRoute: AuthedRequestsIndexRoute,
 }
 
 const AuthedRouteWithChildren =

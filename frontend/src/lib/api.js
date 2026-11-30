@@ -15,8 +15,10 @@ export async function api(path, { method = "GET", body } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const details = Array.isArray(data?.details) ? `: ${data.details.join(", ")}` : "";
-    throw new Error((data?.message || `Request failed (${res.status})`) + details);
+    // The backend's errorHandler sends { error: { message, details } }.
+    const err = data?.error ?? data;
+    const details = Array.isArray(err?.details) ? `: ${err.details.join(", ")}` : "";
+    throw new Error((err?.message || `Request failed (${res.status})`) + details);
   }
   return data;
 }

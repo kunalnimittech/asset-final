@@ -5,12 +5,12 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch-path=src --watch-path=generated src/server.js",
+    "dev": "node scripts/dev.mjs",
     "build": "npm run db:generate",
     "postinstall": "npm run db:generate",
     "create-admin": "node scripts/create-admin.js",
     "db:generate": "prisma generate && node scripts/compile-prisma-client.mjs",
-    "db:migrate": "prisma migrate dev",
+    "db:migrate": "prisma migrate dev && npm run db:generate",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio"
   },
@@ -23,13 +23,15 @@
     "@better-auth/prisma-adapter": "^1.7.28",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@upstash/redis": "^1.41.1",
     "better-auth": "^1.7.28",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "esbuild": "^0.28.2",
     "express": "^5.3.0",
     "pg": "^8.23.1",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "redis": "^5.12.4"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

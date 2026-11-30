@@ -137,6 +137,9 @@ export const MODULES = [
 
 export const moduleByKey = (key) => MODULES.find((m) => m.key === key);
 
+/** Who can raise a request (matches CAN_RAISE_REQUEST on the backend). */
+export const canRaiseRequest = (role) => ["employee", "admin", "procurer"].includes(role);
+
 /** The access level a role has in a module, or null for none. */
 export const accessFor = (role, key) => moduleByKey(key)?.access[role] ?? null;
 

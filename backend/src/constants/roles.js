@@ -14,3 +14,11 @@ export const ALL_ROLES = Object.values(ROLES);
 
 // New sign-ups start as Employee; an admin changes the role in Setup → Users.
 export const DEFAULT_ROLE = ROLES.EMPLOYEE;
+
+// USER.status. Inactive users can't sign in (see lib/auth.js).
+export const USER_STATUS = Object.freeze({ ACTIVE: "Active", INACTIVE: "Inactive" });
+
+// Who sees every request, not just their own (access.js "full"/"view" on Requests).
+export const SEES_ALL_REQUESTS = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER];
+// Who can raise a request.
+export const CAN_RAISE_REQUEST = [ROLES.EMPLOYEE, ROLES.ADMIN, ROLES.PROCURER];

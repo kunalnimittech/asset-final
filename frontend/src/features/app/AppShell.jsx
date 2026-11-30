@@ -21,6 +21,10 @@ const TITLES = {
   "/settings": "Settings",
 };
 
+// Exact match first, then the section a sub-page belongs to (/requests/new → Requests).
+const titleFor = (pathname) =>
+  TITLES[pathname] ?? Object.entries(TITLES).find(([path]) => pathname.startsWith(`${path}/`))?.[1] ?? "NimitTech Assets";
+
 /** The signed-in app: a sidebar of sections, a top bar, and the page. */
 export function AppShell() {
   const context = useRouteContext({ from: "/_authed" });
@@ -79,7 +83,7 @@ export function AppShell() {
           <button type="button" className="btn btn--icon btn--ghost app-top__menu" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu {...ICON} />
           </button>
-          <p className="app-top__title">{TITLES[pathname] ?? "NimitTech Assets"}</p>
+          <p className="app-top__title">{titleFor(pathname)}</p>
           <div className="app-top__end">
             <ThemeToggle />
           </div>

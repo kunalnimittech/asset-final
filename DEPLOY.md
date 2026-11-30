@@ -40,11 +40,12 @@ Re-run it whenever you add a migration.
    | `BETTER_AUTH_SECRET` | a new random 32+ character string (`npx @better-auth/cli secret`), not the dev one |
    | `BETTER_AUTH_URL` | the **frontend** URL, e.g. `https://nimittech-assets.vercel.app` |
    | `CORS_ORIGIN` | the **frontend** URL (comma-separate several, e.g. a custom domain too) |
+   | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | optional Redis read cache (Upstash console → your database → REST API). Leave out to run without a cache. **Don't** set `REDIS_URL=redis://localhost:6379` here: that's only for local Docker. |
    | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional SSO |
    | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` / `MICROSOFT_TENANT_ID` | optional SSO |
    | `ZOHO_CLIENT_ID` / `ZOHO_CLIENT_SECRET` / `ZOHO_ACCOUNTS_URL` | optional SSO |
 
-4. Deploy. Check `https://<backend>.vercel.app/health` returns `{"status":"OK"}`.
+4. Deploy. Check `https://<backend>.vercel.app/health` returns `{"status":"OK"}`, and `https://<backend>.vercel.app/api/health` shows `"cache": {"enabled": true, "driver": "upstash", "ok": true}` if you set the Upstash variables.
 
 How the build works: `npm install` runs `postinstall` → `prisma generate` and then `scripts/compile-prisma-client.mjs`, which turns Prisma's generated TypeScript client into plain JavaScript. The function therefore runs on any Node version without TypeScript support.
 
@@ -79,4 +80,5 @@ Keep the `http://localhost:5173/...` ones too if you still sign in locally.
 - **Custom domain:** add it to the frontend project, then update `BETTER_AUTH_URL`, `CORS_ORIGIN` and the SSO redirect URLs to the new domain.
 - **Preview deployments** get their own URLs. Sign-in on a preview only works if that URL is in `CORS_ORIGIN` and `BETTER_AUTH_URL` points at it. Simplest: test auth on production or on a fixed preview alias.
 - **Create the first admin** against the production database: `cd backend && DATABASE_URL="<prod>" npm run create-admin`.
-- **Local development is unchanged:** `npm run dev` in `backend` and in `frontend`.
+- **Local development is unchanged:** `npm run dev` in `backend` and in `frontend`. The backend's `dev` script (`scripts/dev.mjs`) also recompiles the Prisma client whenever something runs `prisma generate`; Vercel never uses it (its build runs `npm run build`).
+- **Migrations add seed data too:** `20261130090000_requests_catalog` creates the request tables and the 12 sample electronics products, so `npm run db:deploy` against production is all the setup the request flow needs.

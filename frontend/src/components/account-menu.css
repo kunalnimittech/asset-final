@@ -152,3 +152,25 @@
     animation: none;
   }
 }
+
+/* Role chip. Lives here, not in app-shell.css, because the account menu
+   also shows on the public site, where the app's stylesheet isn't loaded. */
+.access-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  height: 22px;
+  margin-top: 8px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.acct__role {
+  align-self: flex-start;
+  margin-top: 6px;
+}

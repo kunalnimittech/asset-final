@@ -20,6 +20,14 @@ export const env = {
   betterAuthSecret: required("BETTER_AUTH_SECRET"),
   // Better Auth Dash (dashboard / infra). Optional: without it the plugin stays off.
   betterAuthApiKey: process.env.BETTER_AUTH_API_KEY || "",
+  // Upstash Redis read cache (optional). The Vercel Marketplace integration
+  // names them KV_REST_API_URL / KV_REST_API_TOKEN, so those work too.
+  redis: {
+    // redis:// or rediss:// — local Redis, or Upstash / Redis Cloud over TCP. Wins if set.
+    tcpUrl: process.env.REDIS_URL || "",
+    url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "",
+    token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "",
+  },
   // Single sign-on. A provider is switched on only when both its ID and secret are set.
   sso: {
     google: {

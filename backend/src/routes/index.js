@@ -2,6 +2,8 @@ import { Router } from "express";
 import healthRoutes from "../modules/health/health.routes.js";
 import userRoutes from "../modules/users/user.routes.js";
 import roleRoutes from "../modules/roles/role.routes.js";
+import productRoutes from "../modules/products/product.routes.js";
+import requestRoutes from "../modules/requests/request.routes.js";
 
 // Register every module here. New module = one new line.
 const router = Router();
@@ -9,5 +11,7 @@ const router = Router();
 router.use("/health", healthRoutes);
 router.use("/users", userRoutes);
 router.use("/roles", roleRoutes);
+router.use("/products", productRoutes);
+router.use("/requests", requestRoutes);
 
 export default router;
