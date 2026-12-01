@@ -44,7 +44,8 @@ model User {
   seats         LicenseSeat[]     @relation("SeatHolder")
   seatsGiven    LicenseSeat[]     @relation("SeatAssigner")
   forwarded     RequestItem[]     @relation("ItemForwarder")
-  assetEvents   AssetHistory[]
+  assetEvents   AssetHistory[]    @relation("HistoryActor")
+  assetsGot     AssetHistory[]    @relation("HistoryRecipient")
 
   @@unique([email])
   @@index([role])
@@ -320,11 +321,17 @@ model AssetHistory {
   asset     Asset         @relation(fields: [assetId], references: [id], onDelete: Cascade)
   event     String
   eventById String?
-  eventBy   User?         @relation(fields: [eventById], references: [id], onDelete: SetNull)
+  eventBy   User?         @relation("HistoryActor", fields: [eventById], references: [id], onDelete: SetNull)
+  // Handouts only ("Assigned to …", "Moved from … to …"): who received it.
+  // Lets a manager list what they gave out, even after it comes back.
+  toUserId  String?
+  toUser    User?         @relation("HistoryRecipient", fields: [toUserId], references: [id], onDelete: SetNull)
   requestId Int?
   request   AssetRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
   eventTime DateTime      @default(now())
 
   @@index([assetId])
+  @@index([eventById])
+  @@index([toUserId])
   @@map("asset_history")
 }

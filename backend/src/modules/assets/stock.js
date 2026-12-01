@@ -26,9 +26,9 @@ export function newBarcode() {
   return code;
 }
 
-/** Write history entries for assets, e.g. "Assigned to Esha". */
-export function recordHistory(tx, assetIds, event, { byId = null, requestId = null } = {}) {
-  return tx.assetHistory.createMany({ data: assetIds.map((assetId) => ({ assetId, event, eventById: byId, requestId })) });
+/** Write history entries for assets, e.g. "Assigned to Esha". `toUserId` = who received it (handouts only). */
+export function recordHistory(tx, assetIds, event, { byId = null, requestId = null, toUserId = null } = {}) {
+  return tx.assetHistory.createMany({ data: assetIds.map((assetId) => ({ assetId, event, eventById: byId, requestId, toUserId })) });
 }
 
 const nameOf = async (tx, userId) => (await tx.user.findUnique({ where: { id: userId }, select: { name: true } }))?.name ?? "someone";
@@ -79,7 +79,7 @@ export async function takeHardware(tx, { productId, count, assetIds = null, user
     where: { id: { in: ids } },
     data: { status: HW_STATUS.ASSIGNED, assignedToId: userId, assignedOn: new Date(), requestItemId },
   });
-  await recordHistory(tx, ids, `Assigned to ${await nameOf(tx, userId)}`, { byId, requestId });
+  await recordHistory(tx, ids, `Assigned to ${await nameOf(tx, userId)}`, { byId, requestId, toUserId: userId });
   const assets = await tx.asset.findMany({ where: { id: { in: ids } }, select: { assetNo: true }, orderBy: { id: "asc" } });
   return assets.map((a) => a.assetNo);
 }
@@ -144,7 +144,7 @@ export async function addHardware(tx, { product, serialNumbers, userId, requestI
     const assetNo = `AST-${String(asset.id).padStart(5, "0")}`;
     await tx.asset.update({ where: { id: asset.id }, data: { assetNo } });
     await recordHistory(tx, [asset.id], "Added to stock", { byId, requestId });
-    await recordHistory(tx, [asset.id], `Assigned to ${holder}`, { byId, requestId });
+    await recordHistory(tx, [asset.id], `Assigned to ${holder}`, { byId, requestId, toUserId: userId });
     numbers.push(assetNo);
   }
   return numbers;

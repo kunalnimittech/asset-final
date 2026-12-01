@@ -104,7 +104,7 @@ export async function assignHardware(id, assignedToId, actor) {
       : was
         ? `Moved from ${was} to ${row.assignedTo.name}`
         : `Assigned to ${row.assignedTo.name}`;
-    await recordHistory(tx, [assetId], event, { byId: actor?.id ?? null });
+    await recordHistory(tx, [assetId], event, { byId: actor?.id ?? null, toUserId: assignedToId || null });
     return row;
   });
   await bump(TAG.INVENTORY);
@@ -250,6 +250,163 @@ export function stockLevels() {
         .filter((r) => r.available || r.inUse || r.waiting);
     },
     { tags: [TAG.INVENTORY, TAG.REQUESTS, TAG.CATALOG] },
+  );
+}
+
+// ---------------------------------------------------------------- Given out / my team
+
+/**
+ * Everything handed out, one row per asset or seat, newest first.
+ * A manager gets what they gave: handed out themselves, or given on a request
+ * that was sent to them (the asset manager filling it counts as theirs too).
+ * Asset staff get everyone's, with who gave it, and filter on screen.
+ * Returned items stay on the list; `state` says where they are now. No prices.
+ */
+export async function givenOut(user) {
+  const all = seesAll(user);
+  return cached(
+    all ? "inventory:given:all" : `inventory:given:user:${user.id}`,
+    TTL,
+    async () => {
+      const mine = all ? {} : { OR: [{ eventById: user.id }, { request: { reportingToId: user.id } }] };
+      const seatMine = all ? {} : { OR: [{ assignedById: user.id }, { requestItem: { request: { reportingToId: user.id } } }] };
+
+      const [handouts, seats] = await Promise.all([
+        prisma.assetHistory.findMany({
+          where: { toUserId: { not: null }, ...mine },
+          orderBy: [{ eventTime: "desc" }, { id: "desc" }],
+          select: {
+            id: true,
+            assetId: true,
+            eventTime: true,
+            toUser: person,
+            eventBy: { select: { id: true, name: true } },
+            request: { select: { id: true, requestNo: true } },
+            asset: {
+              select: { assetNo: true, barcode: true, serialNumber: true, status: true, assignedToId: true, assignedTo: { select: { name: true } }, product: productBrief },
+            },
+          },
+        }),
+        prisma.licenseSeat.findMany({
+          where: seatMine,
+          orderBy: { assignedOn: "desc" },
+          select: {
+            id: true,
+            assignedOn: true,
+            revokedOn: true,
+            user: person,
+            assignedBy: { select: { id: true, name: true } },
+            requestItem: { select: { request: { select: { id: true, requestNo: true } } } },
+            license: { select: { id: true, type: true, product: productBrief } },
+          },
+        }),
+      ]);
+
+      // Is a handout still current? Only if it's the asset's latest handout
+      // and that person still has it.
+      const assetIds = [...new Set(handouts.map((h) => h.assetId))];
+      const latest = assetIds.length
+        ? await prisma.assetHistory.groupBy({ by: ["assetId"], where: { assetId: { in: assetIds }, toUserId: { not: null } }, _max: { id: true } })
+        : [];
+      const latestOf = new Map(latest.map((l) => [l.assetId, l._max.id]));
+
+      const rows = [];
+      const seen = new Set();
+      for (const h of handouts) {
+        if (seen.has(h.assetId)) continue; // given twice: keep the newest
+        seen.add(h.assetId);
+        const a = h.asset;
+        const current = latestOf.get(h.assetId) === h.id && a.assignedToId === h.toUser?.id;
+        const state = current
+          ? "With them"
+          : a.status === HW_STATUS.ASSIGNED
+            ? `Now with ${a.assignedTo?.name ?? "someone else"}`
+            : a.status === HW_STATUS.IN_STOCK
+              ? "Back in stock"
+              : a.status;
+        rows.push({
+          key: `hw-${h.assetId}`,
+          kind: "HARDWARE",
+          assetNo: a.assetNo,
+          barcode: a.barcode,
+          serialNumber: a.serialNumber,
+          product: a.product,
+          to: h.toUser,
+          by: h.eventBy,
+          on: h.eventTime,
+          request: h.request,
+          current,
+          state,
+        });
+      }
+      for (const s of seats) {
+        rows.push({
+          key: `sw-${s.id}`,
+          kind: "SOFTWARE",
+          assetNo: null,
+          barcode: null,
+          serialNumber: null,
+          licenseType: s.license.type,
+          product: s.license.product,
+          to: s.user,
+          by: s.assignedBy,
+          on: s.assignedOn,
+          request: s.requestItem?.request ?? null,
+          current: !s.revokedOn,
+          state: s.revokedOn ? "Taken back" : "With them",
+        });
+      }
+      return rows.sort((x, y) => new Date(y.on) - new Date(x.on));
+    },
+    { tags: [TAG.INVENTORY, TAG.REQUESTS, TAG.USERS] },
+  );
+}
+
+/** What the people who report to you hold right now: hardware and software seats. */
+export function teamHoldings(user) {
+  return cached(
+    `inventory:team:${user.id}`,
+    TTL,
+    async () => {
+      const [hardware, seats] = await Promise.all([
+        prisma.asset.findMany({
+          where: { assignedTo: { reportingToId: user.id } },
+          orderBy: [{ assignedOn: "desc" }, { id: "desc" }],
+          select: { id: true, assetNo: true, barcode: true, serialNumber: true, status: true, assignedOn: true, assignedTo: person, product: productBrief },
+        }),
+        prisma.licenseSeat.findMany({
+          where: { revokedOn: null, user: { reportingToId: user.id } },
+          orderBy: { assignedOn: "desc" },
+          select: { id: true, assignedOn: true, user: person, license: { select: { type: true, expiresOn: true, product: productBrief } } },
+        }),
+      ]);
+      return [
+        ...hardware.map((a) => ({
+          key: `hw-${a.id}`,
+          kind: "HARDWARE",
+          assetNo: a.assetNo,
+          barcode: a.barcode,
+          serialNumber: a.serialNumber,
+          status: a.status,
+          product: a.product,
+          holder: a.assignedTo,
+          since: a.assignedOn,
+        })),
+        ...seats.map((s) => ({
+          key: `sw-${s.id}`,
+          kind: "SOFTWARE",
+          assetNo: null,
+          barcode: null,
+          serialNumber: null,
+          licenseType: s.license.type,
+          status: "Active",
+          product: s.license.product,
+          holder: s.user,
+          since: s.assignedOn,
+        })),
+      ].sort((x, y) => new Date(y.since) - new Date(x.since));
+    },
+    { tags: [TAG.INVENTORY, TAG.USERS] },
   );
 }
 

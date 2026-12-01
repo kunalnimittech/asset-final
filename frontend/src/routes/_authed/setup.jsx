@@ -55,7 +55,8 @@ function SetupPage() {
 
       {adding && ready && <AddUser roles={roles.data} managers={active.filter(isManager)} onDone={() => setAdding(false)} />}
 
-      <section className="stats stats--roles" aria-label="Active people per role">
+      {/* One column per role, so adding a role never wraps the row. */}
+      <section className="stats stats--roles" aria-label="Active people per role" style={{ "--cols": roles.data?.length || 6 }}>
         {(roles.data ?? []).map((r) => (
           <div key={r.key} className="stat">
             <span className="stat__label">{r.name}</span>

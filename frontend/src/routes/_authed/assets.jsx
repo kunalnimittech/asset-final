@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, ChevronDown, Laptop, PackageCheck, PackageOpen, Printer, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
+import { AppWindow, ChevronDown, HandHelping, Laptop, PackageCheck, PackageOpen, Printer, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { accessFor } from "../../lib/access";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
-import { hardwareQuery, licensesQuery, mySoftwareQuery, peopleQuery } from "../../queries/assets";
+import { givenQuery, hardwareQuery, licensesQuery, mySoftwareQuery, peopleQuery, teamQuery } from "../../queries/assets";
 import { StatusChip } from "../../features/requests/StatusChip";
+import { GivenOutTab, TeamTab } from "../../features/assets/HandoutTabs";
 import { UserAvatar } from "../../components/UserAvatar";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
-const TABS = ["hardware", "software"];
+// given: what you handed out (manager; asset staff see everyone's).
+// team: what the people who report to you hold right now (manager only).
+const TABS = ["hardware", "software", "given", "team"];
 
 export const Route = createFileRoute("/_authed/assets")({
   // ?tab=software opens the software tab directly (shareable link).
@@ -35,20 +38,35 @@ function AssetsPage() {
   const own = access === "own";
   const canScan = Boolean(accessFor(user?.role, "scan"));
   const manage = access === "full";
+  const isManager = user?.role === "manager";
+  const showGiven = isManager || !own;
+  const showTeam = isManager;
+  // A link to a tab this role doesn't have falls back to Hardware.
+  const active = (tab === "given" && !showGiven) || (tab === "team" && !showTeam) ? "hardware" : tab;
 
   const hardware = useQuery(hardwareQuery());
   const software = useQuery(own ? mySoftwareQuery() : licensesQuery());
+  const given = useQuery({ ...givenQuery(), enabled: showGiven });
+  const team = useQuery({ ...teamQuery(), enabled: showTeam });
 
   const tabs = [
-    { id: "hardware", label: "Hardware", Icon: Laptop, count: hardware.data?.length },
-    { id: "software", label: "Software", Icon: AppWindow, count: software.data?.length },
-  ];
+    { id: "hardware", label: isManager ? "My hardware" : "Hardware", Icon: Laptop, count: hardware.data?.length },
+    { id: "software", label: isManager ? "My software" : "Software", Icon: AppWindow, count: software.data?.length },
+    showGiven && { id: "given", label: own ? "Given by me" : "Given out", Icon: HandHelping, count: given.data?.filter((r) => r.current).length },
+    showTeam && { id: "team", label: "My team", Icon: Users, count: team.data?.length },
+  ].filter(Boolean);
 
   return (
     <>
       <div className="page-head">
         <h1>Assets</h1>
-        <p>{own ? "The laptops, devices and software assigned to you." : "Hardware in stock and with people, and every software licence with its seats."}</p>
+        <p>
+          {isManager
+            ? "What you hold, what you've given out, and what your team has. Open any asset ID for its full history."
+            : own
+              ? "The laptops, devices and software assigned to you."
+              : "Hardware in stock and with people, and every software licence with its seats."}
+        </p>
       </div>
 
       <div className="asset-tabs-bar">
@@ -58,7 +76,7 @@ function AssetsPage() {
             key={id}
             type="button"
             role="tab"
-            aria-selected={tab === id}
+            aria-selected={active === id}
             className="chip"
             onClick={() => navigate({ search: { tab: id }, replace: true })}
           >
@@ -68,7 +86,7 @@ function AssetsPage() {
           </button>
         ))}
       </div>
-      {!own && tab === "hardware" && (
+      {!own && active === "hardware" && (
         <Link to="/labels" className="btn btn--compact">
           <Printer {...ICON} />
           Print labels
@@ -76,7 +94,17 @@ function AssetsPage() {
       )}
       </div>
 
-      {tab === "hardware" ? <HardwareTab query={hardware} own={own} manage={manage} canScan={canScan} /> : own ? <MySoftware query={software} /> : <Licenses query={software} manage={manage} />}
+      {active === "given" ? (
+        <GivenOutTab staff={!own} canScan={canScan} />
+      ) : active === "team" ? (
+        <TeamTab canScan={canScan} />
+      ) : active === "hardware" ? (
+        <HardwareTab query={hardware} own={own} manage={manage} canScan={canScan} />
+      ) : own ? (
+        <MySoftware query={software} />
+      ) : (
+        <Licenses query={software} manage={manage} />
+      )}
     </>
   );
 }

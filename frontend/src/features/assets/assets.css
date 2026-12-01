@@ -291,3 +291,47 @@
 .asset-tabs-bar .asset-tabs {
   margin-bottom: 0;
 }
+
+/* ---- Given out / My team tabs (HandoutTabs.jsx) ---- */
+.picker-bar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.picker-bar__tools .select {
+  width: auto;
+  height: 34px;
+}
+
+.picker-bar__note {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+/* Item name with a small hardware / software icon on its first line */
+.item-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.item-cell__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+/* "Seat" in the Asset ID column for software (seats have no asset number) */
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.kind-tag svg {
+  color: var(--ink-3);
+}
