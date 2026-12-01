@@ -58,9 +58,13 @@ function tcpDriver(url) {
     warned = false;
     console.log(`[cache] Redis connected (${new URL(url).hostname})`);
   });
-  client.connect().catch(() => {});
+  const ready = client.connect().then(
+    () => true,
+    () => false,
+  );
   return {
     name: "redis",
+    ready,
     get: (key) => client.get(key),
     mget: (keyList) => client.mGet(keyList),
     set: (key, value, ttl) => (ttl ? client.set(key, value, { EX: ttl }) : client.set(key, value)),
@@ -78,6 +82,7 @@ function upstashDriver(url, token) {
   console.log(`[cache] Upstash Redis (REST) at ${new URL(url).hostname}`);
   return {
     name: "upstash",
+    ready: Promise.resolve(true), // HTTP: nothing to connect
     get: (key) => client.get(key),
     mget: (keyList) => client.mget(...keyList),
     set: (key, value, ttl) => (ttl ? client.set(key, value, { ex: ttl }) : client.set(key, value)),
@@ -147,6 +152,12 @@ export async function bump(...tags) {
     // Redis unreachable: its entries can't be read either, and TTLs end them.
   }
 }
+
+// Migrations write roles and catalog rows straight in SQL (e.g. the Manager
+// role), so no app write bumps their tags, and their long TTLs would keep
+// serving the old list. Every deploy runs migrations and then restarts the
+// server, so a bump on start clears whatever a migration changed.
+driver?.ready.then((ok) => ok && bump(TAG.ROLES, TAG.CATALOG));
 
 // ---------------------------------------------------------------- sessions
 
