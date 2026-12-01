@@ -9,7 +9,7 @@ import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/a
 import { formatDate, formatINR } from "../../lib/format";
 import { StatusChip } from "../../features/requests/StatusChip";
 import "../../features/requests/requests.css";
-import { BlueprintList } from "../../components/Blueprint";
+import { SkeletonList } from "../../components/Skeleton";
 
 export const Route = createFileRoute("/_authed/dashboard")({
   beforeLoad: guard("dashboard"),
@@ -120,7 +120,7 @@ function RecentRequests({ own, canRaise, prices }) {
           View all
         </Link>
       </div>
-      {isPending && <BlueprintList what="requests" rows={5} />}
+      {isPending && <SkeletonList what="requests" rows={5} />}
       {isError && (
         <div className="panel__body">
           <p className="form-error">{error.message}</p>

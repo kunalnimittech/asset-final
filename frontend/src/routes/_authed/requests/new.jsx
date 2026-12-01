@@ -8,7 +8,7 @@ import { api } from "../../../lib/api";
 import { productsQuery } from "../../../queries/requests";
 import { Pager } from "../../../components/Pager";
 import { usePage } from "../../../lib/use-page";
-import { BlueprintList } from "../../../components/Blueprint";
+import { SkeletonList } from "../../../components/Skeleton";
 import { formatINR } from "../../../lib/format";
 import "../../../features/requests/requests.css";
 
@@ -140,7 +140,7 @@ function NewRequestPage() {
             </label>
           </div>
 
-          {products.isPending && <BlueprintList what="products" trail="button" />}
+          {products.isPending && <SkeletonList what="products" trail="button" />}
           {products.isError && (
             <div className="panel__body">
               <p className="form-error">{products.error.message}</p>

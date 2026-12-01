@@ -8,7 +8,7 @@ import { StatusChip } from "../requests/StatusChip";
 import { UserAvatar } from "../../components/UserAvatar";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
-import { BlueprintTable } from "../../components/Blueprint";
+import { SkeletonTable } from "../../components/Skeleton";
 
 // Two Assets tabs for managers (and asset staff):
 //   Given out  - every asset / seat you handed out, returned ones included,
@@ -91,7 +91,7 @@ export function GivenOutTab({ staff, canScan }) {
       <Loading
         query={query}
         loading={
-          <BlueprintTable
+          <SkeletonTable
             what="handouts"
             className="table table--assets"
             cols={[
@@ -184,7 +184,7 @@ export function TeamTab({ canScan }) {
       <Loading
         query={query}
         loading={
-          <BlueprintTable
+          <SkeletonTable
             what="team assets"
             className="table table--assets"
             cols={[

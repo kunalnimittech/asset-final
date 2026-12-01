@@ -5,7 +5,7 @@ import { ClipboardList, Plus, Search, TriangleAlert } from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { requestsQuery } from "../../../queries/requests";
-import { RequestTable, RequestTableLoading } from "../../../features/requests/RequestTable";
+import { RequestTable, RequestTableSkeleton } from "../../../features/requests/RequestTable";
 import { Pager } from "../../../components/Pager";
 import { usePage } from "../../../lib/use-page";
 import "../../../features/requests/requests.css";
@@ -104,7 +104,7 @@ function RequestsPage() {
           </div>
         )}
 
-        {requests.isPending && <RequestTableLoading who={!own} prices={prices} />}
+        {requests.isPending && <RequestTableSkeleton who={!own} prices={prices} />}
         {requests.isError && (
           <div className="panel__body">
             <p className="form-error">{requests.error.message}</p>

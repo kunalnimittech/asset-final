@@ -8,7 +8,7 @@ import { stockLevelsQuery } from "../../queries/assets";
 import { UserAvatar } from "../../components/UserAvatar";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
-import { BlueprintList, BlueprintTable } from "../../components/Blueprint";
+import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
@@ -65,7 +65,7 @@ function InventoryPage() {
           <h2>Waiting on stock</h2>
           <p>Items a manager couldn't hand out because there were none left.</p>
         </div>
-        {queue.isPending && <BlueprintList what="the queue" lead trail="button" rows={3} />}
+        {queue.isPending && <SkeletonList what="the queue" lead trail="button" rows={3} />}
         {queue.isError && (
           <div className="panel__body">
             <p className="form-error">{queue.error.message}</p>
@@ -115,7 +115,7 @@ function InventoryPage() {
           <p>Hardware in stock and free licence seats. Amber = can't cover what's waiting, or none left.</p>
         </div>
         {levels.isPending && (
-          <BlueprintTable
+          <SkeletonTable
             what="stock levels"
             className="table table--assets"
             cols={[

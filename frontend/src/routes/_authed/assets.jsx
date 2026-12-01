@@ -12,7 +12,7 @@ import { GivenOutTab, TeamTab } from "../../features/assets/HandoutTabs";
 import { UserAvatar } from "../../components/UserAvatar";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
-import { BlueprintList, BlueprintTable } from "../../components/Blueprint";
+import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
@@ -141,7 +141,7 @@ function HardwareTab({ query, own, manage, canScan }) {
         <Loading
           query={query}
           loading={
-            <BlueprintTable
+            <SkeletonTable
               what="hardware"
               className="table table--assets"
               cols={[
@@ -259,7 +259,7 @@ function MySoftware({ query }) {
       <Loading
         query={query}
         loading={
-          <BlueprintTable
+          <SkeletonTable
             what="software"
             className="table table--assets"
             cols={[
@@ -334,7 +334,7 @@ function Licenses({ query, manage }) {
       </section>
 
       <section className="panel" style={{ marginTop: 20 }}>
-        <Loading query={query} loading={<BlueprintList what="licences" trail="num" />} />
+        <Loading query={query} loading={<SkeletonList what="licences" trail="num" />} />
         {query.data && list.length === 0 && (
           <Empty Icon={KeyRound} title="No licences yet">
             Software licences appear here once they're bought.

@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { formatDate, formatINR } from "../../lib/format";
 import { UserAvatar } from "../../components/UserAvatar";
 import { StatusChip } from "./StatusChip";
-import { BlueprintTable } from "../../components/Blueprint";
+import { SkeletonTable } from "../../components/Skeleton";
 
 /**
  * Requests as a table. Each row opens the request. Columns switch on and off:
@@ -77,7 +77,7 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
 }
 
 /** The same table as a blueprint while the list loads (same columns, same widths). */
-export function RequestTableLoading({ who = true, manager = true, prices = false, action = false, what = "requests" }) {
+export function RequestTableSkeleton({ who = true, manager = true, prices = false, action = false, what = "requests" }) {
   const cols = [
     { label: "Request", className: "fit", kind: "two" },
     who && { label: "Requested by", kind: "who" },
@@ -87,5 +87,5 @@ export function RequestTableLoading({ who = true, manager = true, prices = false
     { label: "Status", className: "fit", kind: "chip" },
     action && { label: "", className: "fit", kind: "control" },
   ].filter(Boolean);
-  return <BlueprintTable what={what} className="table table--rows table--requests" cols={cols} />;
+  return <SkeletonTable what={what} className="table table--rows table--requests" cols={cols} />;
 }

@@ -5,7 +5,7 @@ import { Inbox } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { canSeePrices } from "../../lib/access";
 import { reviewQuery } from "../../queries/requests";
-import { RequestTable, RequestTableLoading } from "../../features/requests/RequestTable";
+import { RequestTable, RequestTableSkeleton } from "../../features/requests/RequestTable";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import "../../features/requests/requests.css";
@@ -50,7 +50,7 @@ function ReviewPage() {
             ))}
           </div>
         </div>
-        {review.isPending && <RequestTableLoading manager={false} prices={prices} what="your queue" />}
+        {review.isPending && <RequestTableSkeleton manager={false} prices={prices} what="your queue" />}
         {review.isError && (
           <div className="panel__body">
             <p className="form-error">{review.error.message}</p>

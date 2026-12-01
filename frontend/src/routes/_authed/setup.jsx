@@ -8,7 +8,7 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { isManager } from "../../lib/access";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
-import { BlueprintTable } from "../../components/Blueprint";
+import { SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/setup")({
@@ -76,7 +76,7 @@ function SetupPage() {
         </div>
         <div className="panel__body">
           {(users.isPending || roles.isPending) && (
-            <BlueprintTable
+            <SkeletonTable
               what="users"
               flush={false}
               cols={[

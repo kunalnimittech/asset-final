@@ -6,7 +6,7 @@ import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { requestsQuery } from "../../queries/requests";
 import { peopleQuery } from "../../queries/assets";
-import { RequestTable, RequestTableLoading } from "../../features/requests/RequestTable";
+import { RequestTable, RequestTableSkeleton } from "../../features/requests/RequestTable";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { isManager } from "../../lib/access";
@@ -53,7 +53,7 @@ function ApprovalsPage() {
             ))}
           </div>
         </div>
-        {requests.isPending && <RequestTableLoading manager={tab === "open"} prices action={tab === "new"} />}
+        {requests.isPending && <RequestTableSkeleton manager={tab === "open"} prices action={tab === "new"} />}
         {requests.isError && (
           <div className="panel__body">
             <p className="form-error">{requests.error.message}</p>
