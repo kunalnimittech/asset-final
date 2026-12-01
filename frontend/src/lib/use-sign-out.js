@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { authClient } from "./auth-client";
 import { sessionQuery } from "../queries/session";
 
 /**
@@ -16,6 +15,7 @@ export function useSignOut() {
 
   return useMutation({
     mutationFn: async () => {
+      const { authClient } = await import("./auth-client");
       const { error } = await authClient.signOut();
       if (error) throw new Error(error.message || "Could not sign out");
     },

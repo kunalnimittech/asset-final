@@ -26,13 +26,26 @@ const router = createRouter({
 // browser would keep showing the static one, so it goes once the app starts.
 document.querySelector("title[data-static]")?.remove();
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+const rootEl = document.getElementById("root");
+const render = () =>
+  createRoot(rootEl).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+
+// On "/", index.html already holds the home page as plain HTML (the
+// pre-rendered shell), so it paints before any JavaScript runs. Load the
+// route's code first, then render: React's first paint is the finished page
+// and the shell never blinks to an empty screen in between.
+if (rootEl.hasAttribute("data-shell")) {
+  rootEl.removeAttribute("data-shell");
+  router.load().then(render, render);
+} else {
+  render();
+}
 
 // PWA: offline shell and installability. Production only, so development is
 // never served from a cache. Registered after load so it never competes with

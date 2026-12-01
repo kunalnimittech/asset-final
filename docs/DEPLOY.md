@@ -27,6 +27,8 @@ DATABASE_URL="<production connection string>" npm run db:deploy
 
 Re-run it whenever you add a migration.
 
+> **Known issue (fresh databases):** migration `20261130124219_y` drops the index `asset_productId_status_idx`, which is only created later by `20261202090000_request_workflow`. Against an **empty** database, `db:deploy` fails at that step. Databases that already ran every migration are fine. Fix before setting up a new database: move that drop into a new, last migration using `DROP INDEX IF EXISTS`. See `docs/16-bottlenecks-aur-spof.md` (S7).
+
 ## 2. Backend project
 
 1. Vercel → **Add New… → Project** → import this repo.
@@ -75,6 +77,10 @@ Keep the `http://localhost:5173/...` ones too if you still sign in locally.
 1. Open the frontend URL and create an account or sign in. You should land on `/dashboard`.
 2. Reload the page; you should still be signed in (the cookie was set on the frontend domain).
 3. Try Google / Zoho sign-in.
+
+## What a failure takes down
+
+Postgres, the backend function, the frontend proxy and the `BACKEND_URL` / `BETTER_AUTH_*` settings are each a single point of failure: if one goes, the whole app is down. Redis is optional for reads (Postgres takes over), but while Redis is unreachable deactivation is refused (503) and login rate limiting is off. Full list and priorities: `docs/16-bottlenecks-aur-spof.md`. Put an uptime check on `https://<frontend>/api/health`; it exercises the proxy, the backend and Redis in one call.
 
 ## Notes
 

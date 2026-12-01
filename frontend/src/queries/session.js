@@ -1,5 +1,4 @@
 import { queryOptions } from "@tanstack/react-query";
-import { authClient } from "../lib/auth-client";
 
 // The signed-in user lives in the React Query cache under ["session"].
 // Value: { user, session } when signed in, null when signed out.
@@ -7,6 +6,9 @@ export const sessionQuery = () =>
   queryOptions({
     queryKey: ["session"],
     queryFn: async () => {
+      // better-auth loads on first use, not with the page: it isn't needed to
+      // paint anything, and leaving it out keeps the first download smaller.
+      const { authClient } = await import("../lib/auth-client");
       const { data, error } = await authClient.getSession();
       if (error) throw new Error(authErrorMessage(error, "Could not check your session"));
       return data ?? null;

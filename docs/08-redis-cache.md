@@ -2,9 +2,10 @@
 
 **Rule #1:** Postgres sach hai. Redis copy hai. Redis gaya to app chalta rahega — bas Postgres se padhega.
 
-Do kaam Redis karta hai:
+Teen kaam Redis karta hai:
 1. **Read cache** — lists, detail pages, stock: sab Redis se
 2. **Sessions** — har API call pe "kaun login hai?" ab Redis se (pehle har baar Postgres query)
+3. **Rate limit** — login try ke counters (`assets:auth:rl:*`), better-auth production me use karta hai
 
 ---
 
@@ -58,7 +59,7 @@ Ek `bump` = us tag pe depend karne wali **saari** keys ek saath stale. Bhoolne k
 | licences, meri software | inventory (+users) |
 | stock levels | inventory, requests, catalog |
 
-TTL ab 10 min (safety net) — asli freshness tags se aati hai. Prices/licence key cache ke **baad** har user ke liye hataye jaate hain, to ek hi cached copy sabke kaam aati hai.
+TTL 10 min (safety net) — products aur roles 1 ghanta. Asli freshness tags se aati hai. Prices/licence key cache ke **baad** har user ke liye hataye jaate hain, to ek hi cached copy sabke kaam aati hai.
 
 ---
 
@@ -76,6 +77,28 @@ Session ke andar user ki copy hoti hai (role, status). Isliye:
 - **Redis down ho aur deactivate karo** → app mana kar deta hai (503 "try again") — warna Redis wapas aane pe purana session zinda ho sakta tha
 
 ---
+
+## 3. Rate limit
+
+```
+ login try --> sessionStore.increment("assets:auth:rl:<key>", window)
+                 INCR, pehli baar EXPIRE window
+                 count > limit --> 429
+ Redis down --> 0 return --> request jaane do  (fail-open: lock-out se behtar, par limit band)
+```
+
+## Redis down ho to kya (summary)
+
+| Kaam | Redis down |
+|---|---|
+| Read cache | Postgres se padho (dheema, par chalega) |
+| Sessions | Postgres copy se (config ke hisaab se — verify karna hai, file 16 S10) |
+| Rate limit | Band (fail-open) |
+| Deactivate | 503, mana (jaan-boojh ke) |
+| Role change / delete | Chal jaata hai, par Redis wali session copy purani reh sakti hai (**gap**, file 16 S13) |
+
+Upstash dheema ho (down nahi) to koi timeout nahi — har call utni dheemi (file 16 S14).
+Ek bump se kitna kuch stale hota hai (stampede) → file 16 B3.
 
 ## Connect
 

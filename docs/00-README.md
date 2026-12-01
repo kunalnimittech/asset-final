@@ -1,39 +1,45 @@
 # NimitTech Assets — Docs (padhne ka order yahi hai)
 
 Bhai, ye folder poore app ka "andar kya chal raha hai" wala guide hai.
-Files number se hain — **01 se shuru karo, 14 tak jao**. Har file pichli wali pe build karti hai.
+Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali pe build karti hai.
+
+> Last updated: **1 Dec 2026** (code ke saath mila ke). Code badle to yahan bhi badlo.
 
 ```
    START
      |
      v
- [01] Big picture ............ app hai kya, pieces kaun se
+ [01] Big picture ............ app hai kya, pieces kaun se, folder map
      |
  [02] Request ka safar ........ ek click browser se DB tak kaise jaata hai
      |
- [03] Login + session ......... cookie, better-auth, Google/Zoho, deactivate
+ [03] Login + session ......... cookie, better-auth, Redis sessions, SSO, deactivate
      |
- [04] Roles (RBAC) ............ kaun kya dekh sakta hai, aur kyun
+ [04] Roles (RBAC) ............ 7 roles, kaun kya dekh sakta hai, aur kyun
      |
- [05] Database ................ tables, Prisma, migrations, wo .js wala jugaad
+ [05] Database ................ saari tables, rishte, migrations, .js wala jugaad
      |
- [06] Employee request flow ... "New request" button se REQ-00001 tak
+ [06] Request workflow ........ employee -> admin -> manager -> asset manager
      |
- [07] Admin setup ............. user banana, role badalna, deactivate
+ [07] Admin setup ............. user banana, role/manager badalna, deactivate
      |
- [08] Redis cache ............. fast reads, HIT/MISS, invalidation
+ [08] Redis cache ............. tags, HIT/MISS, sessions, rate limit
      |
- [09] Frontend andar se ....... TanStack Router, React Query, folders
+ [09] Frontend andar se ....... TanStack Router, React Query, saare pages
      |
  [10] SEO + PWA + speed ....... Google, install, lazy load
      |
- [11] Local dev + deploy ...... npm run dev, .env, Vercel
+ [11] Local dev + deploy ...... Docker, npm run dev, test accounts, Vercel
      |
  [12] Jab kuch toote .......... common errors aur unka ilaaj
      |
  [13] Aage kya ................ kya bana, kya baaki
      |
- [14] Hardware vs Software .... laptops (assets) aur licences (seats)
+ [14] Hardware vs Software .... laptops (assets), licences (seats), QR scan
+     |
+ [15] Saare flows ............. stick diagrams: har flow start se end tak
+     |
+ [16] Bottlenecks + SPOF ...... kahan atkega, kahan tootega, kya pehle theek karein
      |
      v
    DONE  (ab tu expert hai)
@@ -42,22 +48,26 @@ Files number se hain — **01 se shuru karo, 14 tak jao**. Har file pichli wali 
 | # | File | Ek line me |
 |---|---|---|
 | 01 | [01-big-picture.md](01-big-picture.md) | Poora system ek nazar me |
-| 02 | [02-request-ka-safar.md](02-request-ka-safar.md) | Browser → proxy → Express → Prisma → Postgres |
-| 03 | [03-login-aur-session.md](03-login-aur-session.md) | Sign in, cookie, SSO, deactivated user |
-| 04 | [04-roles-rbac.md](04-roles-rbac.md) | 6 roles, menu, guards, backend checks |
-| 05 | [05-database.md](05-database.md) | Tables aur unke rishte |
-| 06 | [06-employee-request-flow.md](06-employee-request-flow.md) | Request banane ka poora flow |
+| 02 | [02-request-ka-safar.md](02-request-ka-safar.md) | Browser → proxy → Express → Redis/Prisma → Postgres |
+| 03 | [03-login-aur-session.md](03-login-aur-session.md) | Sign in, cookie, Redis session, SSO, deactivated user |
+| 04 | [04-roles-rbac.md](04-roles-rbac.md) | 7 roles, menu, guards, backend checks |
+| 05 | [05-database.md](05-database.md) | Saari tables aur unke rishte |
+| 06 | [06-employee-request-flow.md](06-employee-request-flow.md) | Request ka poora workflow |
 | 07 | [07-admin-setup.md](07-admin-setup.md) | Users manage karna |
-| 08 | [08-redis-cache.md](08-redis-cache.md) | Cache kaise kaam karta hai |
-| 09 | [09-frontend-andar-se.md](09-frontend-andar-se.md) | React app ka structure |
+| 08 | [08-redis-cache.md](08-redis-cache.md) | Cache + sessions kaise kaam karte hain |
+| 09 | [09-frontend-andar-se.md](09-frontend-andar-se.md) | React app ka structure, saare routes |
 | 10 | [10-seo-pwa-speed.md](10-seo-pwa-speed.md) | SEO, PWA, performance |
 | 11 | [11-local-dev-aur-deploy.md](11-local-dev-aur-deploy.md) | Chalana aur deploy karna |
 | 12 | [12-jab-kuch-toote.md](12-jab-kuch-toote.md) | Debugging guide |
 | 13 | [13-aage-kya.md](13-aage-kya.md) | Roadmap |
-| 14 | [14-hardware-software.md](14-hardware-software.md) | Assets, licences, seats, demo data |
+| 14 | [14-hardware-software.md](14-hardware-software.md) | Assets, licences, seats, barcode/QR |
+| 15 | [15-flows-stick-diagrams.md](15-flows-stick-diagrams.md) | **Saare flows ke diagrams** |
+| 16 | [16-bottlenecks-aur-spof.md](16-bottlenecks-aur-spof.md) | **Bottlenecks, SPOF, priority list** |
+| 17 | [17-checklist.md](17-checklist.md) | **Ab tak kya kiya — dates ke saath** |
+| — | [DEPLOY.md](DEPLOY.md) | Vercel deploy steps (English) |
 
-**Extra PDFs (pehle bane the, approval ke liye):**
-- `overview.pdf` — poora flow ek PDF me
-- `permissions.pdf` — permission-based access ka plan (abhi bana nahi, approve karna hai)
+**PDFs (approval ke liye bane the — ab purane hain):**
+- `overview.pdf` — iteration 1 ki snapshot (30 Nov). **Outdated:** usme "Requested / Waiting for Approval" wala purana flow hai, sessions Redis me nahi likha hai, Manager role nahi hai. Aaj ka flow → file 06 + 15.
+- `permissions.pdf` — permission-based access ka plan, **abhi bana nahi, approval pending**. Dhyan: isme 6 roles hain (Manager column nahi); "Manager alag role?" wala sawaal ab decide ho chuka hai — haan, alag role hai (migration `20261204090000_manager_role`).
 
-> Tip: diagrams me `-->` matlab "data/call is taraf jaata hai", `[ ]` matlab ek cheez (server, file, table), `( )` matlab koi action.
+> Tip: diagrams me `-->` matlab "data/call is taraf jaata hai", `[ ]` matlab ek cheez (server, file, table), `( )` matlab koi action, `!!` matlab yahan toot sakta hai (file 16).

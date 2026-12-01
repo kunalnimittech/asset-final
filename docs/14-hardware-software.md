@@ -57,6 +57,7 @@ Do admin ek saath last seat dein to? `assignSeat` transaction me pehle `SELECT .
  role            hardware                 software
  -------------   ----------------------   ------------------------------------
  employee        sirf apna dekhe          sirf apni seats dekhe
+ manager         sirf apna dekhe          sirf apni seats dekhe  (+ Scan: koi bhi asset)
  technician      sab dekhe                sab licences dekhe (key NAHI dikhti)
  procurer        sab + assign/return      sab + seat do/wapas lo + key dikhe
  asset_manager   sab + assign/return      sab + seat do/wapas lo + key dikhe
@@ -154,9 +155,11 @@ Purane assets ke liye migration ne history bhar di (jo pata tha: kab aaya, kiske
 - **Type / USB barcode scanner**: code daalo + Enter
 
 ## Abhi kya nahi hua (aage)
-- Request approve hone pe **apne aap** asset/seat assign hona (iteration 2 ke saath)
 - User deactivate karne pe uski seats/laptop apne aap wapas — abhi admin ko haath se karna hai
-- Licence/asset add/edit karne ki screen (abhi seed se ya DB se)
-- Asset history (kisne kab kisko diya) — `license_seat` me seats ki history hai, hardware ki nahi
+- Licence/asset add/edit karne ki screen (abhi seed se, ya request ke restock se hi naya aata hai)
+- Asset ko "In repair" / "Retired" karne ka button (status hai, screen nahi)
+- Seat wapas lene (Take back) pe kisne liya, wo record nahi hota (sirf `revokedOn`)
 
-Wapas index → [00-README.md](00-README.md)
+(Ho chuka: request flow me manager / asset manager seedha assign karte hain — file 06; hardware ki poori history `asset_history` me.)
+
+Aage → [15 — Saare flows (stick diagrams)](15-flows-stick-diagrams.md)

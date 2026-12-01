@@ -105,7 +105,54 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Pre-rendered home page: plain HTML of what React renders at "/", so the
+         hero paints as soon as the CSS arrives instead of after the JavaScript.
+         Keep it in step with src/routes/_site/index.jsx and SiteChrome.jsx.
+         React replaces it on start (src/main.jsx); on other pages it's removed
+         straight away by the script below. -->
+    <div id="root" data-shell>
+      <div class="site">
+        <header class="app-header">
+          <a href="/" class="brand">NimitTech <span>Assets</span></a>
+          <div class="app-header__end">
+            <button type="button" class="btn btn--icon" aria-label="Switch theme"></button>
+            <a href="/login" class="btn btn--ghost app-header__wide">Sign in</a>
+            <a href="/signup" class="btn btn--primary app-header__wide">Get started</a>
+            <button type="button" class="btn btn--ghost btn--icon app-header__burger" aria-label="Open menu"></button>
+          </div>
+        </header>
+        <main class="app-main">
+          <div class="page">
+            <section class="section hero">
+              <p class="eyebrow">NimitTech Assets</p>
+              <h1 class="display">Know where every<br />asset is.</h1>
+              <p class="lede">
+                Track laptops, licences and equipment from purchase to retirement — who has it, where it is, and when it's
+                due for service.
+              </p>
+              <div class="hero-actions">
+                <a href="/signup" class="btn btn--primary btn--lg">Get started</a>
+                <a href="/login" class="btn btn--lg">Sign in</a>
+              </div>
+            </section>
+            <div class="band" aria-hidden="true"></div>
+            <section class="section-head">
+              <p class="eyebrow">Features</p>
+              <h2 class="title">Built for the people who keep track.</h2>
+            </section>
+            <div class="feature-grid-placeholder" aria-hidden="true"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      // The shell is the home page only: anywhere else, start from empty.
+      if (location.pathname !== "/") {
+        var r = document.getElementById("root");
+        r.removeAttribute("data-shell");
+        r.textContent = "";
+      }
+    </script>
     <noscript>
       <h1>NimitTech Assets</h1>
       <p>Track laptops, licences and equipment from purchase to retirement. Please turn on JavaScript to use the app.</p>

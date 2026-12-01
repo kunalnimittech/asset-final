@@ -15,11 +15,13 @@ Login ka saara kaam **better-auth** library karti hai. Hum bas usko config dete 
       |
       v
  [better-auth]
+      |-- rate limit: Redis counter (bahut galat try = 429; Redis down = limit band)
       |-- user dhoondo (table: user)
       |-- password hash match? (table: account.password)
       |-- databaseHooks.session.create.before  <-- HAMARA CHECK
       |       user.status == "Active" ?  nahi to --> 403 "Your account is deactivated"
       |-- session row banao (table: session, token)
+      |-- + Redis me copy: assets:auth:<token>  (user ki copy ke saath: role, status)
       v
  Set-Cookie: better-auth.session_token=xyz   (httpOnly, browser JS isse padh nahi sakta)
       |
@@ -34,11 +36,12 @@ Login ka saara kaam **better-auth** library karti hai. Hum bas usko config dete 
       |
  _authed.jsx  beforeLoad
       |-- getSessionSafe()  --> GET /api/auth/get-session  (cookie ke saath)
+      |        |                  backend: Redis se session (HIT) / nahi mila to Postgres
       |        |
       |        +-- null?  --> redirect /login?redirect=/requests
       |        +-- user?  --> context.user = { id, name, role, status, ... }
       v
- Page render. Har API call pe backend fir se check karta hai (requireAuth).
+ Page render. Har API call pe backend fir se check karta hai (requireAuth) — Redis se, Postgres ko chhue bina.
 ```
 
 **React Query** session ko 60 second yaad rakhta hai (`staleTime: 60_000`), to har click pe naya call nahi jaata.
@@ -80,9 +83,11 @@ Login ka saara kaam **better-auth** library karti hai. Hum bas usko config dete 
  Admin: Deactivate (Esha)
       |
       v
- user.service.update()  (ek transaction me)
+ user.service.update()
+      |-- Redis configured hai par pahunch nahi rahe? --> 503 "try again" (warna Redis
+      |      wala session zinda reh jaata)
       |-- user.status = "Inactive"
-      |-- session.deleteMany(userId = Esha)    <-- TAALA 1: saare login khatam
+      |-- deleteUserSessions(Esha)  Redis + Postgres dono se   <-- TAALA 1: saare login khatam
       v
  Esha ka agla click:
       |-- get-session --> null --> /login pe bheji gayi
@@ -93,6 +98,21 @@ Login ka saara kaam **better-auth** library karti hai. Hum bas usko config dete 
  Aur agar kahin purana session bacha ho:
       |-- requireAuth: user.status != Active --> 403                       <-- bonus taala
 ```
+
+## Role badla to kya hota hai?
+
+```
+ Admin: Esha -> Manager
+      |
+ user.service.update
+      |-- user.role = "manager"  (Postgres)
+      |-- refreshUserSessions()  -> Redis wali session copy me naya role
+      v
+ Esha ka agla API call: backend naye role se check karta hai
+ Esha ka menu: frontend session 60s cache -> max ~1 min me naya menu
+```
+**Gap (file 16, S13):** agar us waqt Redis pahunch se bahar tha, to Redis copy update nahi hoti aur
+Redis wapas aane pe purana role dikhta hai (session expire hone tak). Deactivate me ye check hai, role change me nahi.
 
 **Example:** Esha ne Google se login kiya tha. Admin ne deactivate kiya → Esha ka tab refresh hote hi login page. Google dabaye → "Your account is deactivated. Ask an admin to turn it back on."
 
@@ -106,7 +126,10 @@ Login ka saara kaam **better-auth** library karti hai. Hum bas usko config dete 
 > Koi XSS attack ho bhi jaaye to token chura nahi sakta.
 
 > **Jargon — Session vs JWT:** Yahan **database session** hai: token ek random string hai,
-> asli info `session` table me. Fayda: delete kiya to turant logout. (JWT me ye mushkil hota.)
+> asli info `session` table me (aur fast copy Redis me). Fayda: delete kiya to turant logout. (JWT me ye mushkil hota.)
+
+> **Jargon — Rate limit:** ek IP se ek minute me itne hi login try. Counter Redis me (`assets:auth:rl:*`).
+> Better-auth production me khud on karta hai.
 
 > **Jargon — Hash:** password kabhi seedha save nahi hota. Ek one-way formula se
 > "kachra string" banta hai. Login pe wahi formula chala ke compare karte hain.

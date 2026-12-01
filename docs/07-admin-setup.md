@@ -9,7 +9,8 @@ Page: `/setup` (sirf admin). Code: `frontend/src/routes/_authed/setup.jsx` + `ba
  | Admin 1 | Employee 4 | Procurer 0 | Technician 0 | Asset mgr | ... |   <- active log role-wise
  |--------------------------------------------------------------------|
  | Name            Role        Reports to    Status    Joined         |
- | (o) Asha  You   [Admin v]   [No manager]  Active    27 Nov         |
+ | (o) Asha  You   [Admin v]   —             Active    27 Nov         |
+ | (o) Manoj       [Manager v] —             Active    30 Nov [Deact.]|
  | (o) Esha        [Employee]  [Manoj v]     Active    30 Nov [Deact.]|
  | (o) Ravi        [Employee]  [No manager]  Inactive  30 Nov [Activ.]|
  +--------------------------------------------------------------------+
@@ -27,7 +28,7 @@ Page: `/setup` (sirf admin). Code: `frontend/src/routes/_authed/setup.jsx` + `ba
  user.service.create
    - validate: naam, email format, password >= 8, role valid
    - email lowercase + pehle se to nahi? (409 "Email already in use")
-   - manager exist karta hai aur Active hai?
+   - manager exist karta hai, **Manager role** ka hai aur Active hai?
    - password ko better-auth ke hasher se hash
    - user + account(providerId "credential") ek saath banao
    - Redis: users list cache mitao
@@ -42,15 +43,23 @@ Dropdown change → `PATCH /api/users/:id { role }` ya `{ reportingToId }`.
 - Apna role? → 400 "You can't change your own role"
 - Khud ko apna manager? → 400 "A person can't report to themselves"
 - Inactive banda manager? → 400 "The chosen manager is deactivated"
+- Manager role nahi hai? → 400 "X isn't a manager. Give them the Manager role first."
+- Admin aur Manager ki row me "Reports to" nahi dikhta (—)
+- **Manager ko kuch aur banana:** jab tak koi use report karta hai ya koi open request (In review / Awaiting stock) uske paas hai → 409 "still a manager... Move those to another manager first"
 
-Naya role kab lagega? **Us user ke agle page load pe** — kyunki uska browser session 60s cache karta hai, aur backend har request pe DB se fresh role padhta hai.
+Naya role kab lagega?
+- **Backend (asli check):** turant — `refreshUserSessions()` Redis wali session copy me naya role likh deta hai
+- **Menu (frontend):** uska browser session 60s cache karta hai → max ~1 min, ya agla page load
+- Redis us waqt down tha to stale role ka risk → file 03 "Role badla to", file 16 S13
 
 ## 3. Deactivate / Activate
 
 ```
  [Deactivate] --> confirm() popup --> PATCH { status: "Inactive" }
        |
- transaction: status = Inactive + us user ki saari sessions delete
+ Redis configured par pahunch nahi? -> 503 "try again" (sessions khatam nahi ho paate)
+       |
+ status = Inactive + us user ki saari sessions delete (Redis + Postgres)
        |
  Wo user: turant logout, dobara login blocked (dekho file 03)
        |
@@ -60,7 +69,8 @@ Naya role kab lagega? **Us user ke agle page load pe** — kyunki uska browser s
 ## 4. Delete (sirf UI me nahi, API me hai)
 
 - Khud ko? Nahi.
-- Jiski requests hain? **409 "Deactivate them instead of deleting"** — kyunki request ka record (kisne maanga) bachana zaroori hai. Audit ke liye ye bahut kaam ka hai.
+- Jiski requests hain? **409 "Deactivate them instead of deleting"**
+- Dhyan: delete me Redis-down wala check nahi hai (file 16, S13) — kyunki request ka record (kisne maanga) bachana zaroori hai. Audit ke liye ye bahut kaam ka hai.
 
 ---
 

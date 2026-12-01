@@ -26,20 +26,23 @@ Maan le tu **Requests** page kholta hai. Screen pe list aane tak kya-kya hota ha
     |-- routes/index.js        -> "/requests" --> request.routes.js
     v
  [request.routes.js]
-    |-- requireAuth            -> cookie se session nikala, req.user set
-    |-- requireRole(...)       -> role allowed hai?
+    |-- requireAuth            -> cookie se session nikala (Redis, warna Postgres), req.user set
+    |-- requireRole(...)       -> role allowed hai? (admin, employee, manager, procurer, asset_manager)
     |-- requestService.list(req.user)
     v
  [request.service.js]
-    |-- cached(key, 120s, () => prisma.assetRequest.findMany(...))
+    |-- cached("requests:list:all", 600s, load, { tags: [requests, users] })
     |        |                         |
     |        | HIT? Redis se lo        | MISS? Postgres se lo, Redis me rakho
+    |-- prices hatao (agar role SEES_PRICES me nahi)
     v        v                         v
  [Redis]                          [Postgres]
     |
     v
  JSON wapas same raste se --> proxy --> browser --> React Query cache --> screen
 ```
+
+Har hop pe kitne Redis round trips, kahan cold start → [15 — Flow 2](15-flows-stick-diagrams.md). Ye raasta kahan dheema/toot sakta hai → [16](16-bottlenecks-aur-spof.md) (B1, B2, S3, S4).
 
 ### Proxy kyun? Seedha backend ko call kyun nahi?
 

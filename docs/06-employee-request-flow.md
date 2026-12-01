@@ -39,6 +39,9 @@ Esha ka "Reports to" = Manoj (admin ne Setup me set kiya).
  Kahin bhi (kuch hand-over hone se pehle): Manager/Admin -> [Reject] + reason -> [Rejected]
 ```
 
+Andar ke transactions (lock, settle, bump) ke stick diagrams → [15 — Flow 5, 6, 7, 12](15-flows-stick-diagrams.md).
+Is workflow me insaan kahan atakte hain (admin har request route karta hai) → [16 — section 3](16-bottlenecks-aur-spof.md).
+
 ## Unit pick kyun?
 
 Shelf pe 4 laptop hain, par sab ek jaise nahi: kisi ka warranty khatam, koi 3 logon ke paas reh chuka.

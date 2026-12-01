@@ -61,7 +61,7 @@ Role ka naam `user.role` column me string hai (jaise `"employee"`), aur wo `role
      menu: haan dikhta hai (access = own)
      guard: pass, context.access = "own"
      GET /api/requests
-        requireRole(admin, employee, procurer, asset_manager)  --> pass
+        requireRole(admin, employee, manager, procurer, asset_manager)  --> pass
         service.list(): role employee hai --> WHERE requestedById = Ravi
      result: sirf Ravi ki requests
 
@@ -79,19 +79,36 @@ Role ka naam `user.role` column me string hai (jaise `"employee"`), aur wo `role
 
 ```
  backend/src/constants/roles.js
-     ROLES, DEFAULT_ROLE, SEES_ALL_REQUESTS, CAN_RAISE_REQUEST, USER_STATUS
+     ROLES, ALL_ROLES, DEFAULT_ROLE (employee), USER_STATUS
+     SEES_ALL_REQUESTS   admin, procurer, asset_manager
+     CAN_RAISE_REQUEST   employee, manager, admin, procurer
+     MANAGES_ASSETS      admin, procurer, asset_manager
+     SEES_ALL_ASSETS     + technician
+     ASSETS_ROLES        + employee, manager          (vendor nahi)
+     CAN_SCAN            admin, manager, procurer, asset_manager
+     SEES_PRICES         admin, procurer, asset_manager
 
  backend/src/middleware/auth.js
      requireAuth   -> session check + status Active?
      requireRole() -> role list me hai?
 
- routes:
-     /api/users     -> sirf admin (GET /me sabke liye)
-     /api/roles     -> koi bhi logged-in
-     /api/products  -> koi bhi logged-in
-     /api/requests  -> admin, employee, manager, procurer, asset_manager
-                       POST sirf: employee, manager, admin, procurer
-     /api/assets/scan -> admin, manager, procurer, asset_manager
+ routes (route pe role check  +  service me "kiska record hai" check):
+     /api/users                 -> sirf admin (GET /me sabke liye)
+     /api/roles                 -> koi bhi logged-in
+     /api/products              -> koi bhi logged-in (price sirf SEES_PRICES ko)
+     /api/requests      GET     -> admin, employee, manager, procurer, asset_manager (employee/manager: apni)
+     /api/requests      POST    -> CAN_RAISE_REQUEST
+     /requests/review           -> manager
+     /requests/stock-queue      -> admin, asset_manager, procurer, technician
+     /requests/:id              -> koi bhi logged-in; service: apni / jiska manager / staff, warna 404
+     /requests/:id/route        -> admin
+     /requests/:id/reject       -> service: request ka manager ya admin
+     /requests/items/:id/assign -> service: manager / admin / (asset mgr jab line Awaiting stock)
+     /requests/items/:id/ask-stock -> service: manager / admin
+     /requests/items/:id/restock   -> admin, asset_manager
+     /api/assets/*              -> ASSETS_ROLES; manage wale (PATCH, seats) -> MANAGES_ASSETS
+     /api/assets/scan/:code     -> CAN_SCAN
+     /api/assets/stock          -> SEES_ALL_ASSETS
 ```
 
 **Frontend + backend dono me list same rakhni padti hai** (jaise `canRaiseRequest` aur `CAN_RAISE_REQUEST`). Ek jagah badla, doosri bhool gaye = bug. Isi problem ka ilaaj permission-based system hai → `permissions.pdf` dekh.

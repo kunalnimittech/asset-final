@@ -18,6 +18,15 @@
 ```
 **Ilaaj:** `cd backend && npm run db:generate`. Aage se `npm run dev` (dev.mjs) ye khud theek kar dega.
 
+### `db:deploy` fail: `index "asset_productId_status_idx" does not exist` (ya `relation "asset" does not exist`)
+```
+ Fresh DB --> migrations naam ke order me --> 20261130124219_y pehle chalti hai
+          --> wo index drop karti hai jo 20261202... me banta hai --> fail
+```
+**Ilaaj (abhi ke liye, sirf local):** `npx prisma migrate resolve --applied 20261130124219_y`, phir `npm run db:deploy`,
+phir index haath se drop: `DROP INDEX IF EXISTS "asset_productId_status_idx";` (Prisma Studio / psql).
+**Asli ilaaj:** migration ko naye (sabse last) timestamp pe `DROP INDEX IF EXISTS` ke saath — file 16 S7.
+
 ### Requests / Setup page pe error, baaki chal raha
 Migration nahi chali. `cd backend && npx prisma migrate status` → "pending" dikhe to `npm run db:deploy`.
 
@@ -26,10 +35,17 @@ Backend band hai ya `BACKEND_URL` galat. Terminal 1 dekho.
 
 ### `/api/health` me `"cache": { "enabled": false }`
 - `.env` me Redis vars nahi, **ya**
-- `.env` baad me badla aur server restart nahi kiya → Ctrl+C, `npm run dev`
+- Production pe: Vercel env me Upstash vars nahi / redeploy nahi kiya (local `npm run dev` `.env` badalte hi khud restart karta hai)
 
 ### `"cache": { "ok": false, "error": "The client is offline" }`
 Redis tak nahi pahunch pa rahe. Docker wala: `docker ps` me `assets-redis` hai? Docker Desktop chalu hai? App fir bhi chalega (Postgres se).
+
+### Deactivate dabaya → 503 "Can't reach Redis right now"
+Jaan-boojh ke hai: Redis tak pahunch nahi to session khatam nahi ho sakte. Redis theek karo (`docker ps`, Upstash console), phir dobara.
+
+### Role badla par user ko abhi bhi purana menu / purani permission
+- Menu: frontend session 60s cache — page reload karo
+- Backend bhi purana role maan raha: role badalte waqt Redis down tha → Redis me purani session copy. Us user ko Settings → Sign out karwao, ya `assets:auth:*` keys saaf (file 16 S13)
 
 ### Login ke baad wapas /login pe aa jaata hai
 - Cookie set nahi hui: `BETTER_AUTH_URL` aur `CORS_ORIGIN` frontend ka URL hona chahiye
@@ -39,10 +55,14 @@ Redis tak nahi pahunch pa rahe. Docker wala: `docker ps` me `assets-redis` hai? 
 Admin ne deactivate kiya hai. Setup → Activate.
 
 ### Request bani par list me nahi dikhi
-Max 2 min (cache TTL). Par create pe invalidate hota hai, to turant aana chahiye. Na aaye to: Redis me `assets:requests:*` keys delete karo aur bug report karo.
+Har write `bump(REQUESTS)` karta hai, to turant aana chahiye (TTL 10 min sirf safety net). Frontend list 30s fresh rehti hai — page refresh karo.
+Phir bhi na aaye: `docker exec assets-redis redis-cli --scan --pattern "assets:requests:*"` dekho, `INCR assets:tag:requests` se sab stale karo, aur bug report karo.
 
 ### Sidebar ke neeche gap / edge dikhta hai
 Fix ho chuka (`100dvh`). Phir bhi dikhe to hard refresh (Ctrl+Shift+R).
+
+### Assign / restock pe "Transaction already closed" / timeout
+Bahut saare units ek saath (jaise 50 serials) → ek transaction me ~200 queries → Prisma ka 5s limit. Chhote batch me karo. File 16 B6.
 
 ### Production me purana UI dikh raha (PWA)
 Service worker purana shell de raha. Ek baar refresh karo (naya SW activate hota hai). Zid kare to DevTools → Application → Service Workers → Unregister.

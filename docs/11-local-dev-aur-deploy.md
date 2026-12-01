@@ -16,19 +16,23 @@ Pehli baar setup:
  docker compose up -d          # repo root se: assets-postgres + assets-redis
  cd backend
  npm run db:deploy             # tables + catalog (LOCAL DB pe, kyunki .env local hai)
- npm run dev:seed              # 8 test accounts + licences + hardware + 3 requests
+ npm run dev:seed              # 8 test accounts + licences + hardware + 5 requests (har stage ka ek)
  npm run dev
 ```
 `npm run dev:seed -- --reset` = local data saaf karke dobara seed (catalog + roles bache rehte hain).
 `npm run dev:fresh` = wahi saaf-safai, par **khaali shuruaat**: accounts + stock, koi request nahi, kisi ke paas kuch nahi (flow khud se chalane ke liye — file 06).
 `docker compose down -v` = local DB poora delete.
+`npm run dev:db` = backend folder se hi Docker up (`--wait`, healthy hone tak ruko).
+
+**Dhyan (fresh DB):** `down -v` ke baad `db:deploy` abhi migration `20261130124219_y` pe fail hogi
+(wo ek index drop karti hai jo baad me banta hai). Ilaaj file 12 me.
 
 **Test accounts (password sabka `password123`):**
 | Email | Role |
 |---|---|
 | admin@dev.local | Admin |
 | esha@dev.local, ravi@dev.local | Employee (manager: Manoj) |
-| manager@dev.local | Employee (Esha + Ravi ka manager) |
+| manager@dev.local | **Manager** (Esha + Ravi ka manager, "To review") |
 | procurer@dev.local | Procurer |
 | technician@dev.local | Technician |
 | assets@dev.local | Asset manager |
@@ -63,10 +67,10 @@ Login page pe neeche dashed box me har role ka button — ek click me us role se
    |-- Prisma client compile (.ts -> .js)
    |-- generated/prisma pe nazar (fs.watch)
    |       .ts badli?  --> 0.4s ruko --> fir compile
-   |-- spawn: node --watch-path=src --watch-path=generated src/server.js
-           src me kuch badla --> server restart
+   |-- spawn: node --watch-path=src --watch-path=generated --watch-path=.env src/server.js
+           src / generated / .env me kuch badla --> server restart
 ```
-**Dhyan:** `.env` badalne pe server khud restart **nahi** hota. Ctrl+C karke `npm run dev` dobara.
+`.env` badla (DB ya Redis switch) → server khud restart ho jaata hai. (Frontend ka `.env` badla → Vite restart karo.)
 
 ### Backend scripts
 | Command | Kab |
@@ -77,6 +81,10 @@ Login page pe neeche dashed box me har role ka button — ek click me us role se
 | `npm run db:deploy` | pending migrations chalana (prod ke liye bhi) |
 | `npm run db:studio` | DB ko browser me dekhna (Prisma Studio) |
 | `npm run create-admin -- email pass "Naam"` | admin banana |
+| `npm run dev:db` | local Docker Postgres + Redis up |
+| `npm run dev:seed` / `-- --reset` | test accounts + demo data (sirf localhost DB) |
+| `npm run dev:fresh` | saaf shuruaat: accounts + stock, koi request nahi |
+| `npm run db:seed-demo` / `-- --remove` | sirf demo licences + hardware |
 
 **Galti mat karna:** `npx prisma generate` akela mat chalao — `npm run db:generate` chalao.
 
@@ -122,7 +130,7 @@ Login page pe neeche dashed box me har role ka button — ek click me us role se
 6. Check: frontend kholo → login → dashboard
 7. Pehla admin: `DATABASE_URL="<prod>" npm run create-admin -- ...`
 
-Poori detail: root ki `DEPLOY.md`.
+Poori detail: `docs/DEPLOY.md`. Deploy ka diagram → file 15 (Flow 11). Kya-kya ek jagah toot sakta hai → file 16.
 
 > **Jargon — Serverless function:** server hamesha chalu nahi rehta. Request aayi to
 > Vercel function jagata hai, kaam karke so jaata hai. Isliye "lagaataar connection"
