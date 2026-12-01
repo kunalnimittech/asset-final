@@ -5,7 +5,9 @@ import { ClipboardList, Plus, Search, TriangleAlert } from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { requestsQuery } from "../../../queries/requests";
-import { RequestTable } from "../../../features/requests/RequestTable";
+import { RequestTable, RequestTableLoading } from "../../../features/requests/RequestTable";
+import { Pager } from "../../../components/Pager";
+import { usePage } from "../../../lib/use-page";
 import "../../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/requests/")({
@@ -46,6 +48,8 @@ function RequestsPage() {
       (r) => test(r) && (!q || `${r.requestNo} ${r.requestedBy.name} ${r.requestedBy.email ?? ""}`.toLowerCase().includes(q)),
     );
   }, [all, tab, search]);
+
+  const page = usePage(shown, { reset: `${tab}|${search}` });
 
   // New requests waiting for the admin to pick a manager.
   const needManager = all.filter((r) => r.status === "Submitted").length;
@@ -100,7 +104,7 @@ function RequestsPage() {
           </div>
         )}
 
-        {requests.isPending && <p className="panel__body muted">Loading requests…</p>}
+        {requests.isPending && <RequestTableLoading who={!own} prices={prices} />}
         {requests.isError && (
           <div className="panel__body">
             <p className="form-error">{requests.error.message}</p>
@@ -132,7 +136,12 @@ function RequestsPage() {
           </div>
         )}
 
-        {shown.length > 0 && <RequestTable rows={shown} who={!own} prices={prices} />}
+        {shown.length > 0 && (
+          <>
+            <RequestTable rows={page.rows} who={!own} prices={prices} />
+            <Pager page={page} noun="requests" />
+          </>
+        )}
       </section>
     </>
   );

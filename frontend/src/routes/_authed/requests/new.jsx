@@ -6,6 +6,9 @@ import { guard } from "../../../lib/guard";
 import { canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { api } from "../../../lib/api";
 import { productsQuery } from "../../../queries/requests";
+import { Pager } from "../../../components/Pager";
+import { usePage } from "../../../lib/use-page";
+import { BlueprintList } from "../../../components/Blueprint";
 import { formatINR } from "../../../lib/format";
 import "../../../features/requests/requests.css";
 
@@ -55,6 +58,8 @@ function NewRequestPage() {
         (!q || `${p.brand} ${p.productName} ${p.model ?? ""} ${p.specifications ?? ""}`.toLowerCase().includes(q)),
     );
   }, [ofKind, type, search]);
+
+  const page = usePage(shown, { size: 12, reset: `${kind}|${type}|${search}` });
 
   const byId = useMemo(() => new Map(all.map((p) => [p.id, p])), [all]);
   const lines = [...cart].map(([id, quantity]) => ({ product: byId.get(id), quantity })).filter((l) => l.product);
@@ -135,7 +140,7 @@ function NewRequestPage() {
             </label>
           </div>
 
-          {products.isPending && <p className="panel__body muted">Loading products…</p>}
+          {products.isPending && <BlueprintList what="products" trail="button" />}
           {products.isError && (
             <div className="panel__body">
               <p className="form-error">{products.error.message}</p>
@@ -151,8 +156,8 @@ function NewRequestPage() {
             </div>
           )}
 
-          <ul className="product-list">
-            {shown.map((p) => {
+          <ul className="product-list arrive">
+            {page.rows.map((p) => {
               const qty = cart.get(p.id) ?? 0;
               return (
                 <li key={p.id} className="product-row" data-picked={qty > 0 || undefined} data-no-price={!prices || undefined}>
@@ -175,6 +180,7 @@ function NewRequestPage() {
               );
             })}
           </ul>
+          <Pager page={page} noun="products" />
         </section>
 
         <section className="panel cart">

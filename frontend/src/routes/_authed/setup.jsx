@@ -6,6 +6,9 @@ import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { UserAvatar } from "../../components/UserAvatar";
 import { isManager } from "../../lib/access";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
+import { BlueprintTable } from "../../components/Blueprint";
 import "../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/setup")({
@@ -37,6 +40,7 @@ function SetupPage() {
   const active = all.filter((u) => u.status !== "Inactive");
   const counts = active.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] ?? 0) + 1 }), {});
   const ready = users.data && roles.data;
+  const page = usePage(all);
 
   return (
     <>
@@ -71,7 +75,20 @@ function SetupPage() {
           <p>Role and manager changes apply the next time that person loads a page. Deactivating signs them out at once.</p>
         </div>
         <div className="panel__body">
-          {(users.isPending || roles.isPending) && <p className="muted">Loading users…</p>}
+          {(users.isPending || roles.isPending) && (
+            <BlueprintTable
+              what="users"
+              flush={false}
+              cols={[
+                { label: "Name", kind: "who" },
+                { label: "Role", kind: "control" },
+                { label: "Reports to", kind: "control" },
+                { label: "Status", kind: "chip" },
+                { label: "Joined", kind: "one" },
+                { label: "", className: "num", kind: "button" },
+              ]}
+            />
+          )}
           {users.isError && <p className="form-error">{users.error.message}</p>}
           {change.isError && (
             <p className="form-error" style={{ marginBottom: 12 }}>
@@ -80,7 +97,7 @@ function SetupPage() {
           )}
           {ready && (
             <div className="table-wrap">
-              <table className="table">
+              <table className="table arrive">
                 <thead>
                   <tr>
                     <th>Name</th>
@@ -92,7 +109,7 @@ function SetupPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {all.map((u) => {
+                  {page.rows.map((u) => {
                     const self = u.id === me.id;
                     const inactive = u.status === "Inactive";
                     const busy = change.isPending && change.variables?.id === u.id;
@@ -182,6 +199,7 @@ function SetupPage() {
             </div>
           )}
         </div>
+        <Pager page={page} noun="people" />
       </section>
     </>
   );

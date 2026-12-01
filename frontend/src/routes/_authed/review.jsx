@@ -5,7 +5,9 @@ import { Inbox } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { canSeePrices } from "../../lib/access";
 import { reviewQuery } from "../../queries/requests";
-import { RequestTable } from "../../features/requests/RequestTable";
+import { RequestTable, RequestTableLoading } from "../../features/requests/RequestTable";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
 import "../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/review")({
@@ -27,6 +29,8 @@ function ReviewPage() {
   const [tab, setTab] = useState("you");
   const all = review.data ?? [];
   const shown = all.filter(TABS.find((t) => t.id === tab).test);
+  const page = usePage(shown, { reset: tab });
+  const prices = canSeePrices(user.role);
 
   return (
     <>
@@ -46,7 +50,7 @@ function ReviewPage() {
             ))}
           </div>
         </div>
-        {review.isPending && <p className="panel__body muted">Loading…</p>}
+        {review.isPending && <RequestTableLoading manager={false} prices={prices} what="your queue" />}
         {review.isError && (
           <div className="panel__body">
             <p className="form-error">{review.error.message}</p>
@@ -61,7 +65,12 @@ function ReviewPage() {
             <span>{tab === "you" ? "When an admin sends you a request, it shows up here." : "Requests move here as they progress."}</span>
           </div>
         )}
-        {shown.length > 0 && <RequestTable rows={shown} manager={false} prices={canSeePrices(user.role)} />}
+        {shown.length > 0 && (
+          <>
+            <RequestTable rows={page.rows} manager={false} prices={prices} />
+            <Pager page={page} noun="requests" />
+          </>
+        )}
       </section>
     </>
   );

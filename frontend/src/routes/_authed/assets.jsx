@@ -10,6 +10,9 @@ import { givenQuery, hardwareQuery, licensesQuery, mySoftwareQuery, peopleQuery,
 import { StatusChip } from "../../features/requests/StatusChip";
 import { GivenOutTab, TeamTab } from "../../features/assets/HandoutTabs";
 import { UserAvatar } from "../../components/UserAvatar";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
+import { BlueprintList, BlueprintTable } from "../../components/Blueprint";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
@@ -121,6 +124,7 @@ function HardwareTab({ query, own, manage, canScan }) {
 
   const list = query.data ?? [];
   const count = (status) => list.filter((a) => a.status === status).length;
+  const page = usePage(list);
 
   return (
     <>
@@ -134,7 +138,22 @@ function HardwareTab({ query, own, manage, canScan }) {
       )}
 
       <section className="panel" style={{ marginTop: own ? 0 : 20 }}>
-        <Loading query={query} what="hardware" />
+        <Loading
+          query={query}
+          loading={
+            <BlueprintTable
+              what="hardware"
+              className="table table--assets"
+              cols={[
+                { label: "Asset", className: "fit", kind: "two" },
+                { label: "Product", kind: "two" },
+                { label: "Status", className: "fit", kind: "chip" },
+                !own && { label: "Assigned to", className: "col-holder", kind: manage ? "control" : "who" },
+                { label: own ? "Since" : "Warranty", className: "fit", kind: "one" },
+              ].filter(Boolean)}
+            />
+          }
+        />
         {assign.isError && (
           <div className="panel__body">
             <p className="form-error">{assign.error.message}</p>
@@ -147,7 +166,7 @@ function HardwareTab({ query, own, manage, canScan }) {
         )}
         {list.length > 0 && (
           <div className="table-wrap table-wrap--flush">
-            <table className="table table--assets">
+            <table className="table table--assets arrive">
               <thead>
                 <tr>
                   <th className="fit">Asset</th>
@@ -158,7 +177,7 @@ function HardwareTab({ query, own, manage, canScan }) {
                 </tr>
               </thead>
               <tbody>
-                {list.map((a) => {
+                {page.rows.map((a) => {
                   const warrantyOver = a.warrantyTill && new Date(a.warrantyTill) < new Date();
                   return (
                     <tr key={a.id}>
@@ -224,6 +243,7 @@ function HardwareTab({ query, own, manage, canScan }) {
             </table>
           </div>
         )}
+        <Pager page={page} noun="assets" />
       </section>
     </>
   );
@@ -233,9 +253,24 @@ function HardwareTab({ query, own, manage, canScan }) {
 
 function MySoftware({ query }) {
   const list = query.data ?? [];
+  const page = usePage(list);
   return (
     <section className="panel">
-      <Loading query={query} what="software" />
+      <Loading
+        query={query}
+        loading={
+          <BlueprintTable
+            what="software"
+            className="table table--assets"
+            cols={[
+              { label: "Software", kind: "two" },
+              { label: "Licence", className: "fit", kind: "one" },
+              { label: "Renews", className: "fit", kind: "one" },
+              { label: "Since", className: "fit", kind: "one" },
+            ]}
+          />
+        }
+      />
       {query.data && list.length === 0 && (
         <Empty Icon={AppWindow} title="No software assigned to you">
           Need Microsoft 365, Adobe or Zoom? Raise a request and pick it under Software.
@@ -243,7 +278,7 @@ function MySoftware({ query }) {
       )}
       {list.length > 0 && (
         <div className="table-wrap table-wrap--flush">
-          <table className="table table--assets">
+          <table className="table table--assets arrive">
             <thead>
               <tr>
                 <th>Software</th>
@@ -253,7 +288,7 @@ function MySoftware({ query }) {
               </tr>
             </thead>
             <tbody>
-              {list.map((s) => (
+              {page.rows.map((s) => (
                 <tr key={s.id}>
                   <td>
                     <span className="cell-2">
@@ -274,6 +309,7 @@ function MySoftware({ query }) {
           </table>
         </div>
       )}
+      <Pager page={page} noun="licences" />
     </section>
   );
 }
@@ -286,6 +322,7 @@ function Licenses({ query, manage }) {
   const used = list.reduce((n, l) => n + l.seatsUsed, 0);
   const total = list.reduce((n, l) => n + l.totalSeats, 0);
   const expiring = list.filter((l) => l.daysLeft !== null && l.daysLeft <= 30).length;
+  const page = usePage(list);
 
   return (
     <>
@@ -297,19 +334,20 @@ function Licenses({ query, manage }) {
       </section>
 
       <section className="panel" style={{ marginTop: 20 }}>
-        <Loading query={query} what="licences" />
+        <Loading query={query} loading={<BlueprintList what="licences" trail="num" />} />
         {query.data && list.length === 0 && (
           <Empty Icon={KeyRound} title="No licences yet">
             Software licences appear here once they're bought.
           </Empty>
         )}
         {list.length > 0 && (
-          <ul className="licences">
-            {list.map((l) => (
+          <ul className="licences arrive">
+            {page.rows.map((l) => (
               <LicenseRow key={l.id} license={l} manage={manage} open={open === l.id} onToggle={() => setOpen(open === l.id ? null : l.id)} />
             ))}
           </ul>
         )}
+        <Pager page={page} noun="licences" />
       </section>
     </>
   );
@@ -456,8 +494,9 @@ function Expiry({ date, daysLeft }) {
   return <span className="muted">{formatDate(date)}</span>;
 }
 
-function Loading({ query, what }) {
-  if (query.isPending) return <p className="panel__body muted">Loading {what}…</p>;
+/** While loading: the list's blueprint. On failure: the error. */
+function Loading({ query, loading }) {
+  if (query.isPending) return loading;
   if (query.isError)
     return (
       <div className="panel__body">

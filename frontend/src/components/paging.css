@@ -1,0 +1,323 @@
+/* ---- Lists: blueprint loading state (Blueprint.jsx) and pages (Pager.jsx) ---- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bp {
+  --bp-ink: color-mix(in srgb, var(--accent) 42%, transparent);
+  --bp-fill: color-mix(in srgb, var(--accent) 6%, transparent);
+  --bp-minor: color-mix(in srgb, var(--accent) 6%, transparent);
+  --bp-major: color-mix(in srgb, var(--accent) 11%, transparent);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0 0 14px 14px;
+}
+
+/* Inside .panel__body: reach the panel's edges like .table-wrap does */
+.bp--bleed {
+  margin: 0 -24px;
+  border-radius: 0;
+}
+
+/* The drafting grid: 12px squares, a stronger line every 60px, fading out
+   toward the foot so the sheet has no hard edge. */
+.bp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--bp-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-major) 1px, transparent 1px),
+    linear-gradient(var(--bp-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-minor) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+/* One slow scan line crossing the sheet, its leading edge a fine rule */
+.bp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0,
+    color-mix(in srgb, var(--accent) 7%, transparent) 158px,
+    color-mix(in srgb, var(--accent) 45%, transparent) 159px,
+    transparent 160px
+  );
+  background-size: 160px 100%;
+  background-repeat: no-repeat;
+  background-position: -160px 0;
+  animation: bp-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes bp-scan {
+  to {
+    background-position: calc(100% + 160px) 0;
+  }
+}
+
+/* The real column heads sit on paper, above the grid */
+.bp-table thead th {
+  position: relative;
+  background: var(--surface);
+}
+
+.bp-table tbody td {
+  vertical-align: middle;
+}
+
+/* Placeholders: outlines in dashed blueprint ink, at the words' size */
+.bp-bar {
+  display: inline-block;
+  vertical-align: middle;
+  height: 9px;
+  border: 1px dashed var(--bp-ink);
+  border-radius: 5px;
+  background: var(--bp-fill);
+}
+
+.bp-bar--sub {
+  height: 7px;
+  opacity: 0.75;
+}
+
+.bp-bar--dot {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.bp-bar--square {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.bp-bar--pill {
+  height: 22px;
+  border-radius: 11px;
+}
+
+.bp-bar--control {
+  width: 148px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.bp-bar--button {
+  width: 88px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+/* Two lines at the real cell's line heights (14px name, 12.5px sub line) */
+.bp-two {
+  display: inline-grid;
+  grid-template-rows: 21px 19px;
+  row-gap: 2px;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.bp-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bp-list {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.bp-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+}
+
+.bp-list__row:has(.bp-bar--square) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* The drawing's title block */
+.bp-title {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border: 1px dashed var(--bp-ink);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 500 10.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.bp-title__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bp-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes bp-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Real rows arriving: top to bottom, each whole, a beat apart */
+.arrive > tbody > tr,
+.arrive > li {
+  animation: bp-in 0.32s ease both;
+}
+
+.arrive > tbody > tr:nth-child(2),
+.arrive > li:nth-child(2) { animation-delay: 35ms; }
+.arrive > tbody > tr:nth-child(3),
+.arrive > li:nth-child(3) { animation-delay: 70ms; }
+.arrive > tbody > tr:nth-child(4),
+.arrive > li:nth-child(4) { animation-delay: 105ms; }
+.arrive > tbody > tr:nth-child(5),
+.arrive > li:nth-child(5) { animation-delay: 140ms; }
+.arrive > tbody > tr:nth-child(n + 6),
+.arrive > li:nth-child(n + 6) { animation-delay: 175ms; }
+
+@keyframes bp-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp::after,
+  .bp-title__dot,
+  .arrive > tbody > tr,
+  .arrive > li {
+    animation: none;
+  }
+}
+
+/* ---- Pager: "21–40 of 132 users" and the page buttons ---- */
+
+.panel {
+  scroll-margin-top: 16px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.pager__note {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.pager__range {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pager__pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pager__btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 500 13.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.pager__btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.pager__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pager__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pager__num[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.pager__gap {
+  min-width: 20px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* Phones: "Page 2 of 7" between the arrows instead of every number */
+.pager__of {
+  display: none;
+  padding: 0 6px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .pager__note {
+    display: none;
+  }
+  .pager {
+    justify-content: center;
+  }
+  .pager__num,
+  .pager__gap {
+    display: none;
+  }
+  .pager__of {
+    display: inline;
+  }
+}

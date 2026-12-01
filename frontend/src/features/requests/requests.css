@@ -1020,11 +1020,13 @@
   text-overflow: ellipsis;
 }
 
+/* Select and Send on one line: the cell is a `fit` column (width: 1%), so
+   a wrapping flex row would fold to its narrowest and stack them. */
 .send-to {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(150px, auto) auto;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: end;
   gap: 6px;
 }
 
@@ -1034,7 +1036,9 @@
 }
 
 .send-to__error {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
+  max-width: 260px;
+  justify-self: end;
   padding: 4px 8px;
   font-size: 12.5px;
   white-space: normal;

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { formatDate, formatINR } from "../../lib/format";
 import { UserAvatar } from "../../components/UserAvatar";
 import { StatusChip } from "./StatusChip";
+import { BlueprintTable } from "../../components/Blueprint";
 
 /**
  * Requests as a table. Each row opens the request. Columns switch on and off:
@@ -16,7 +17,7 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
 
   return (
     <div className="table-wrap table-wrap--flush">
-      <table className="table table--rows table--requests">
+      <table className="table table--rows table--requests arrive">
         <thead>
           <tr>
             <th className="fit">Request</th>
@@ -73,4 +74,18 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
       </table>
     </div>
   );
+}
+
+/** The same table as a blueprint while the list loads (same columns, same widths). */
+export function RequestTableLoading({ who = true, manager = true, prices = false, action = false, what = "requests" }) {
+  const cols = [
+    { label: "Request", className: "fit", kind: "two" },
+    who && { label: "Requested by", kind: "who" },
+    { label: "Items", kind: "two" },
+    manager && { label: "Manager", className: "col-approver", kind: "one" },
+    prices && { label: "Total", className: "num fit", kind: "num" },
+    { label: "Status", className: "fit", kind: "chip" },
+    action && { label: "", className: "fit", kind: "control" },
+  ].filter(Boolean);
+  return <BlueprintTable what={what} className="table table--rows table--requests" cols={cols} />;
 }

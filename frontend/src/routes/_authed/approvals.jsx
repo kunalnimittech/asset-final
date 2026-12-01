@@ -6,7 +6,9 @@ import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { requestsQuery } from "../../queries/requests";
 import { peopleQuery } from "../../queries/assets";
-import { RequestTable } from "../../features/requests/RequestTable";
+import { RequestTable, RequestTableLoading } from "../../features/requests/RequestTable";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
 import { isManager } from "../../lib/access";
 import "../../features/requests/requests.css";
 
@@ -31,6 +33,7 @@ function ApprovalsPage() {
   const [tab, setTab] = useState("new");
   const all = requests.data ?? [];
   const shown = all.filter(TABS.find((t) => t.id === tab).test);
+  const page = usePage(shown, { reset: tab });
 
   return (
     <>
@@ -50,7 +53,7 @@ function ApprovalsPage() {
             ))}
           </div>
         </div>
-        {requests.isPending && <p className="panel__body muted">Loading…</p>}
+        {requests.isPending && <RequestTableLoading manager={tab === "open"} prices action={tab === "new"} />}
         {requests.isError && (
           <div className="panel__body">
             <p className="form-error">{requests.error.message}</p>
@@ -65,7 +68,12 @@ function ApprovalsPage() {
             <span>{tab === "new" ? "New requests show up here as soon as someone raises one." : "Requests you've sent to managers show up here until they're done."}</span>
           </div>
         )}
-        {shown.length > 0 && <RequestTable rows={shown} manager={tab === "open"} prices action={tab === "new" ? (r) => <SendTo request={r} /> : undefined} />}
+        {shown.length > 0 && (
+          <>
+            <RequestTable rows={page.rows} manager={tab === "open"} prices action={tab === "new" ? (r) => <SendTo key={r.id} request={r} /> : undefined} />
+            <Pager page={page} noun="requests" />
+          </>
+        )}
       </section>
     </>
   );

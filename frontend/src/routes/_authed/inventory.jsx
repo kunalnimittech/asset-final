@@ -6,6 +6,9 @@ import { formatDate } from "../../lib/format";
 import { stockQueueQuery } from "../../queries/requests";
 import { stockLevelsQuery } from "../../queries/assets";
 import { UserAvatar } from "../../components/UserAvatar";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
+import { BlueprintList, BlueprintTable } from "../../components/Blueprint";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
@@ -29,6 +32,8 @@ function InventoryPage() {
   const queue = useQuery(stockQueueQuery());
   const levels = useQuery(stockLevelsQuery());
   const lows = (levels.data ?? []).filter((l) => l.low);
+  const queuePage = usePage(queue.data ?? []);
+  const levelsPage = usePage(levels.data ?? []);
 
   return (
     <>
@@ -60,7 +65,7 @@ function InventoryPage() {
           <h2>Waiting on stock</h2>
           <p>Items a manager couldn't hand out because there were none left.</p>
         </div>
-        {queue.isPending && <p className="panel__body muted">Loading…</p>}
+        {queue.isPending && <BlueprintList what="the queue" lead trail="button" rows={3} />}
         {queue.isError && (
           <div className="panel__body">
             <p className="form-error">{queue.error.message}</p>
@@ -76,8 +81,8 @@ function InventoryPage() {
           </div>
         )}
         {queue.data?.length > 0 && (
-          <ul className="queue">
-            {queue.data.map((q) => (
+          <ul className="queue arrive">
+            {queuePage.rows.map((q) => (
               <li key={q.id} className="queue__item">
                 <span className="line__icon" aria-hidden>
                   {q.product.category.kind === "SOFTWARE" ? <AppWindow {...ICON} /> : <Laptop {...ICON} />}
@@ -101,6 +106,7 @@ function InventoryPage() {
             ))}
           </ul>
         )}
+        <Pager page={queuePage} noun="waiting" />
       </section>
 
       <section className="panel">
@@ -108,6 +114,23 @@ function InventoryPage() {
           <h2>Stock levels</h2>
           <p>Hardware in stock and free licence seats. Amber = can't cover what's waiting, or none left.</p>
         </div>
+        {levels.isPending && (
+          <BlueprintTable
+            what="stock levels"
+            className="table table--assets"
+            cols={[
+              { label: "Product", kind: "two" },
+              { label: "Available", className: "num fit", kind: "num" },
+              { label: "In use", className: "num fit", kind: "num" },
+              { label: "Waiting", className: "num fit", kind: "num" },
+            ]}
+          />
+        )}
+        {levels.isError && (
+          <div className="panel__body">
+            <p className="form-error">{levels.error.message}</p>
+          </div>
+        )}
         {levels.data?.length === 0 && (
           <div className="empty">
             <span className="empty__icon">
@@ -119,7 +142,7 @@ function InventoryPage() {
         )}
         {levels.data?.length > 0 && (
           <div className="table-wrap table-wrap--flush">
-            <table className="table table--assets">
+            <table className="table table--assets arrive">
               <thead>
                 <tr>
                   <th>Product</th>
@@ -129,7 +152,7 @@ function InventoryPage() {
                 </tr>
               </thead>
               <tbody>
-                {levels.data.map((l) => (
+                {levelsPage.rows.map((l) => (
                   <tr key={l.product.id} data-low={l.low || undefined}>
                     <td>
                       <span className="cell-2">
@@ -152,6 +175,7 @@ function InventoryPage() {
             </table>
           </div>
         )}
+        <Pager page={levelsPage} noun="products" />
       </section>
     </>
   );

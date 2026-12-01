@@ -9,6 +9,7 @@ import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/a
 import { formatDate, formatINR } from "../../lib/format";
 import { StatusChip } from "../../features/requests/StatusChip";
 import "../../features/requests/requests.css";
+import { BlueprintList } from "../../components/Blueprint";
 
 export const Route = createFileRoute("/_authed/dashboard")({
   beforeLoad: guard("dashboard"),
@@ -119,7 +120,7 @@ function RecentRequests({ own, canRaise, prices }) {
           View all
         </Link>
       </div>
-      {isPending && <p className="panel__body muted">Loading…</p>}
+      {isPending && <BlueprintList what="requests" rows={5} />}
       {isError && (
         <div className="panel__body">
           <p className="form-error">{error.message}</p>
@@ -140,7 +141,7 @@ function RecentRequests({ own, canRaise, prices }) {
         </div>
       )}
       {recent.length > 0 && (
-        <ul className="recent" data-no-price={!prices || undefined}>
+        <ul className="recent arrive" data-no-price={!prices || undefined}>
           {recent.map((r) => (
             <li key={r.id}>
               <Link to="/requests/$requestId" params={{ requestId: String(r.id) }}>

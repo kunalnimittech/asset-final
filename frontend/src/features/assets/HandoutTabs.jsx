@@ -6,6 +6,9 @@ import { formatDate } from "../../lib/format";
 import { givenQuery, teamQuery } from "../../queries/assets";
 import { StatusChip } from "../requests/StatusChip";
 import { UserAvatar } from "../../components/UserAvatar";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
+import { BlueprintTable } from "../../components/Blueprint";
 
 // Two Assets tabs for managers (and asset staff):
 //   Given out  - every asset / seat you handed out, returned ones included,
@@ -52,6 +55,7 @@ export function GivenOutTab({ staff, canScan }) {
     all: byGiver.length,
   };
   const shown = byGiver.filter((r) => (state === "all" || (state === "current") === r.current) && matches(r, q, r.to));
+  const page = usePage(shown, { reset: `${state}|${by}|${q}` });
 
   return (
     <section className="panel">
@@ -84,7 +88,24 @@ export function GivenOutTab({ staff, canScan }) {
         </div>
       )}
 
-      <Loading query={query} what="handouts" />
+      <Loading
+        query={query}
+        loading={
+          <BlueprintTable
+            what="handouts"
+            className="table table--assets"
+            cols={[
+              { label: "Asset ID", className: "fit", kind: "two" },
+              { label: "Item", kind: "two" },
+              { label: "Given to", className: "col-holder", kind: "who" },
+              staff && { label: "Given by", className: "col-holder", kind: "one" },
+              { label: "Given on", className: "fit", kind: "one" },
+              { label: "Request", className: "fit", kind: "one" },
+              { label: "Status", className: "fit", kind: "chip" },
+            ].filter(Boolean)}
+          />
+        }
+      />
       {query.data && rows.length === 0 && (
         <Empty Icon={PackageOpen} title={staff ? "Nothing handed out yet" : "You haven't given out any assets yet"}>
           {staff
@@ -96,7 +117,7 @@ export function GivenOutTab({ staff, canScan }) {
 
       {shown.length > 0 && (
         <div className="table-wrap table-wrap--flush">
-          <table className="table table--assets">
+          <table className="table table--assets arrive">
             <thead>
               <tr>
                 <th className="fit">Asset ID</th>
@@ -109,7 +130,7 @@ export function GivenOutTab({ staff, canScan }) {
               </tr>
             </thead>
             <tbody>
-              {shown.map((r) => (
+              {page.rows.map((r) => (
                 <tr key={r.key}>
                   <td className="fit">
                     <AssetId row={r} canScan={canScan} />
@@ -132,6 +153,7 @@ export function GivenOutTab({ staff, canScan }) {
           </table>
         </div>
       )}
+      <Pager page={page} noun="handouts" />
     </section>
   );
 }
@@ -143,6 +165,7 @@ export function TeamTab({ canScan }) {
   const q = text(search.trim());
   const shown = rows.filter((r) => matches(r, q, r.holder));
   const people = new Set(rows.map((r) => r.holder.id)).size;
+  const page = usePage(shown, { reset: q });
 
   return (
     <section className="panel">
@@ -158,7 +181,22 @@ export function TeamTab({ canScan }) {
         </div>
       )}
 
-      <Loading query={query} what="your team's assets" />
+      <Loading
+        query={query}
+        loading={
+          <BlueprintTable
+            what="team assets"
+            className="table table--assets"
+            cols={[
+              { label: "Asset ID", className: "fit", kind: "two" },
+              { label: "Item", kind: "two" },
+              { label: "With", className: "col-holder", kind: "who" },
+              { label: "Since", className: "fit", kind: "one" },
+              { label: "Status", className: "fit", kind: "chip" },
+            ]}
+          />
+        }
+      />
       {query.data && rows.length === 0 && (
         <Empty Icon={Users} title="Your team has no assets yet">
           Laptops and software held by the people who report to you show up here.
@@ -168,7 +206,7 @@ export function TeamTab({ canScan }) {
 
       {shown.length > 0 && (
         <div className="table-wrap table-wrap--flush">
-          <table className="table table--assets">
+          <table className="table table--assets arrive">
             <thead>
               <tr>
                 <th className="fit">Asset ID</th>
@@ -179,7 +217,7 @@ export function TeamTab({ canScan }) {
               </tr>
             </thead>
             <tbody>
-              {shown.map((r) => (
+              {page.rows.map((r) => (
                 <tr key={r.key}>
                   <td className="fit">
                     <AssetId row={r} canScan={canScan} />
@@ -200,6 +238,7 @@ export function TeamTab({ canScan }) {
           </table>
         </div>
       )}
+      <Pager page={page} noun="items" />
     </section>
   );
 }
@@ -266,8 +305,9 @@ function Holder({ user }) {
   );
 }
 
-function Loading({ query, what }) {
-  if (query.isPending) return <p className="panel__body muted">Loading {what}…</p>;
+/** While loading: the list's blueprint. On failure: the error. */
+function Loading({ query, loading }) {
+  if (query.isPending) return loading;
   if (query.isError)
     return (
       <div className="panel__body">
