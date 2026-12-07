@@ -14,9 +14,11 @@ import {
   Wrench,
 } from "lucide-react";
 
-// Role-based access (RBAC): one role per user, checked on every page.
-// Source: SOW "Roles and access" table and the build guide, Part 5.
-// Keys match ROLE.key in the database (backend/src/constants/roles.js).
+// Access: one role per user, and the permissions that role gives (plus
+// whatever an admin gave or took away for that one person, in Setup → Users).
+// The server sends the final list as user.permissions; every check here reads
+// it. Keys match backend/src/constants/permissions.js. The backend checks
+// again on every call: hiding a page is not security.
 
 export const ROLE_LABELS = {
   admin: "Admin",
@@ -42,11 +44,13 @@ export const LEVEL_LABELS = {
   raise: "Raise only",
 };
 
+/** May this person do it? (Admins may do everything.) */
+export const can = (user, key) => user?.role === "admin" || Boolean(user?.permissions?.includes(key));
+const any = (user, ...keys) => keys.some((k) => can(user, k));
+
 /**
- * The menu, in SOW order. `access` per role comes straight from the SOW table
- * for Admin, Employee, Procurer and Technician.
- * Asset manager and Vendor are in the employee-flow doc but not in the SOW
- * table yet; their rows below are a starting assumption, pending decision.
+ * The menu, in SOW order. `level(user)` says how much of a module someone
+ * gets, or null for none. Pages not built yet (`plan`) still go by role.
  */
 export const MODULES = [
   {
@@ -55,7 +59,7 @@ export const MODULES = [
     label: "Dashboard",
     Icon: LayoutDashboard,
     summary: "Your overview: counts, recent activity and what needs attention.",
-    access: { admin: "full", manager: "own", employee: "own", procurer: "full", technician: "full", asset_manager: "full", vendor: "own" },
+    level: () => "own",
   },
   {
     key: "requests",
@@ -63,7 +67,7 @@ export const MODULES = [
     label: "Requests",
     Icon: ClipboardList,
     summary: "Raise an asset request with products and quantities, and track its status and timeline.",
-    access: { admin: "full", manager: "own", employee: "own", procurer: "full", asset_manager: "view" },
+    level: (u) => (any(u, "requests.view_all", "requests.route", "requests.review") ? (can(u, "requests.create") ? "full" : "view") : can(u, "requests.create") ? "own" : null),
   },
   {
     key: "approvals",
@@ -71,7 +75,7 @@ export const MODULES = [
     label: "Approvals",
     Icon: ClipboardCheck,
     summary: "New requests waiting for a manager: pick who reviews each one.",
-    access: { admin: "full" },
+    level: (u) => (can(u, "requests.route") ? "full" : null),
   },
   {
     // Managers only: requests the admin sent them.
@@ -80,7 +84,7 @@ export const MODULES = [
     label: "To review",
     Icon: Inbox,
     summary: "Requests an admin sent you: assign what's in stock, ask the asset manager for the rest.",
-    access: { manager: "full" },
+    level: (u) => (u?.role === "manager" ? "full" : null),
   },
   {
     // A problem with your laptop or software, with photos. Manager: their own
@@ -90,7 +94,7 @@ export const MODULES = [
     label: "Complaints",
     Icon: MessageSquareWarning,
     summary: "Report a problem with your laptop or software, with photos, and follow it until it's fixed.",
-    access: { admin: "full", manager: "own", employee: "own" },
+    level: (u) => (can(u, "complaints.manage") ? "full" : can(u, "complaints.view_all") ? "view" : can(u, "complaints.create") ? "own" : null),
   },
   {
     key: "procurements",
@@ -108,7 +112,7 @@ export const MODULES = [
     Icon: Package,
     summary: "Every asset with its owner, status, warranty, work orders and history.",
     plan: "Iteration 1 — your own assets view; the full register follows.",
-    access: { admin: "full", manager: "own", employee: "own", procurer: "full", technician: "view", asset_manager: "full" },
+    level: (u) => (can(u, "assets.manage") ? "full" : any(u, "assets.view_all", "assets.labels") ? "view" : u?.role === "vendor" ? null : "own"),
   },
   {
     // Scan an asset's QR label (or type its code) -> everything about it.
@@ -117,7 +121,7 @@ export const MODULES = [
     label: "Scan",
     Icon: ScanQrCode,
     summary: "Scan an asset's label to see what it is, who has it, its warranty and history.",
-    access: { admin: "full", manager: "full", procurer: "full", asset_manager: "full" },
+    level: (u) => (can(u, "assets.scan") ? "full" : null),
   },
   {
     key: "inventory",
@@ -125,7 +129,7 @@ export const MODULES = [
     label: "Inventory",
     Icon: Boxes,
     summary: "Stock levels, and the items managers asked for that aren't in stock yet.",
-    access: { admin: "full", procurer: "view", technician: "view", asset_manager: "full" },
+    level: (u) => (can(u, "requests.restock") ? "full" : can(u, "inventory.view") ? "view" : null),
   },
   {
     key: "work-orders",
@@ -151,7 +155,7 @@ export const MODULES = [
     label: "Setup",
     Icon: UsersRound,
     summary: "Users and roles, departments, job titles, categories, products and vendors.",
-    access: { admin: "full" },
+    level: (u) => (can(u, "users.manage") ? "full" : can(u, "permissions.manage") ? "view" : null),
   },
   {
     key: "preferences",
@@ -166,20 +170,21 @@ export const MODULES = [
 
 export const moduleByKey = (key) => MODULES.find((m) => m.key === key);
 
-/**
- * Who sees prices and costs (matches SEES_PRICES on the backend, which also
- * removes them from its responses for everyone else).
- */
-export const canSeePrices = (role) => ["admin", "procurer", "asset_manager"].includes(role);
+/** Prices and costs (the API also removes them for everyone else). */
+export const canSeePrices = (user) => can(user, "prices.view");
 
-/** Who can raise a request (matches CAN_RAISE_REQUEST on the backend). */
-export const canRaiseRequest = (role) => ["employee", "manager", "admin", "procurer"].includes(role);
+/** Can raise a request. */
+export const canRaiseRequest = (user) => can(user, "requests.create");
 
-/** The access level a role has in a module, or null for none. */
-export const accessFor = (role, key) => moduleByKey(key)?.access[role] ?? null;
+/** How much of a module this person gets, or null for none. */
+export function accessFor(user, key) {
+  const m = moduleByKey(key);
+  if (!m || !user) return null;
+  return m.level ? m.level(user) : (m.access?.[user.role] ?? null);
+}
 
-/** The modules a role can open, in menu order. */
-export const modulesFor = (role) => MODULES.filter((m) => m.access[role]);
+/** The modules this person can open, in menu order. */
+export const modulesFor = (user) => MODULES.filter((m) => accessFor(user, m.key));
 
 const TITLES = {
   ...Object.fromEntries(MODULES.map((m) => [m.path, m.label])),

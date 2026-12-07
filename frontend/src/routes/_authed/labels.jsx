@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { guard } from "../../lib/guard";
+import { can } from "../../lib/access";
 import { hardwareQuery } from "../../queries/assets";
 import { AssetLabel } from "../../features/assets/AssetLabel";
 import "../../features/requests/requests.css";
@@ -13,7 +14,7 @@ import "../../features/assets/assets.css";
 export const Route = createFileRoute("/_authed/labels")({
   beforeLoad: (ctx) => {
     const result = guard("assets")(ctx);
-    if (result.access === "own") throw redirect({ to: "/assets", replace: true });
+    if (!can(ctx.context.user, "assets.labels")) throw redirect({ to: "/assets", replace: true });
     return result;
   },
   loader: ({ context }) => context.queryClient.prefetchQuery(hardwareQuery()),

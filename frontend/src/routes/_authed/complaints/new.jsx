@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppWindow, ArrowLeft, Laptop } from "lucide-react";
 import { guard } from "../../../lib/guard";
+import { can } from "../../../lib/access";
 import { api, uploadFile } from "../../../lib/api";
 import { myItemsQuery, PRIORITIES } from "../../../queries/complaints";
 import { MediaPicker } from "../../../features/complaints/MediaPicker";
@@ -10,7 +11,11 @@ import "../../../features/requests/requests.css";
 import "../../../features/complaints/complaints.css";
 
 export const Route = createFileRoute("/_authed/complaints/new")({
-  beforeLoad: guard("complaints"),
+  beforeLoad: (ctx) => {
+    const result = guard("complaints")(ctx);
+    if (!can(ctx.context.user, "complaints.create")) throw redirect({ to: "/complaints", replace: true });
+    return result;
+  },
   loader: ({ context }) => context.queryClient.prefetchQuery(myItemsQuery()),
   component: NewComplaintPage,
 });

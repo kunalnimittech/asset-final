@@ -107,7 +107,7 @@ function RequestPage() {
           </div>
           <ul className="lines">
             {r.items.map((item) => (
-              <Line key={item.id} item={item} request={r} onDone={refresh} canScan={Boolean(accessFor(user.role, "scan"))} />
+              <Line key={item.id} item={item} request={r} onDone={refresh} canScan={Boolean(accessFor(user, "scan"))} />
             ))}
           </ul>
           {r.total !== undefined && (

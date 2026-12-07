@@ -30,7 +30,7 @@ function ReviewPage() {
   const all = review.data ?? [];
   const shown = all.filter(TABS.find((t) => t.id === tab).test);
   const page = usePage(shown, { reset: tab });
-  const prices = canSeePrices(user.role);
+  const prices = canSeePrices(user);
 
   return (
     <>

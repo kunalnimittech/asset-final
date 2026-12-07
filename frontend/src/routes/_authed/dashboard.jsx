@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authed/dashboard")({
   beforeLoad: guard("dashboard"),
   loader: ({ context }) => {
     // Only roles that can open Requests ask the server for them.
-    if (accessFor(context.user.role, "requests")) context.queryClient.prefetchQuery(requestsQuery());
+    if (accessFor(context.user, "requests")) context.queryClient.prefetchQuery(requestsQuery());
   },
   component: DashboardPage,
 });
@@ -36,7 +36,7 @@ function DashboardPage() {
   const { data: session } = useQuery(sessionQuery());
   const user = session?.user ?? contextUser;
   const first = (user.name || "").split(" ")[0] || "there";
-  const requestAccess = accessFor(user.role, "requests");
+  const requestAccess = accessFor(user, "requests");
 
   return (
     <>
@@ -48,7 +48,7 @@ function DashboardPage() {
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : <PlaceholderStats />}
 
       <div className="split">
-        {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user.role)} prices={canSeePrices(user.role)} /> : <NoActivity />}
+        {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user)} prices={canSeePrices(user)} /> : <NoActivity />}
 
         <section className="panel">
           <div className="panel__head">

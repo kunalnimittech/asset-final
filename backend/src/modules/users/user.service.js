@@ -4,6 +4,7 @@ import { auth } from "../../lib/auth.js";
 import { TAG, bump, cacheEnabled, cacheStatus, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
+import { can } from "../../lib/permissions.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
 const publicFields = {
@@ -26,10 +27,26 @@ const USERS_TTL = 600; // seconds; a safety net, every write bumps the users tag
 
 // The admin's Setup → Users list. Cached in Redis: it's read on every visit
 // to Setup and changes only when an admin edits someone.
+// Each person's own permission changes come along, so Setup can show "+2".
 export const findAll = () =>
-  cached("users:all", USERS_TTL, () => prisma.user.findMany({ select: publicFields, orderBy: { createdAt: "asc" } }), {
-    tags: [TAG.USERS],
-  });
+  cached(
+    "users:all:v2",
+    USERS_TTL,
+    () =>
+      prisma.user.findMany({
+        select: { ...publicFields, permissions: { select: { permission: true, effect: true, expiresAt: true } } },
+        orderBy: { createdAt: "asc" },
+      }),
+    { tags: [TAG.USERS, TAG.PERMISSIONS] },
+  );
+
+// Making someone an admin (or changing an admin) hands out every permission,
+// so it takes "permissions.manage", not just "users.manage".
+function assertMayTouchAdmins(actor, { from, to }) {
+  if (!actor || can(actor, "permissions.manage")) return;
+  if (to === ROLES.ADMIN) throw ApiError.forbidden("Only someone who manages permissions can make a person an admin");
+  if (from === ROLES.ADMIN) throw ApiError.forbidden("Only someone who manages permissions can change an admin");
+}
 
 export async function getById(id) {
   const user = await prisma.user.findUnique({ where: { id }, select: publicFields });
@@ -76,8 +93,9 @@ async function assertManager(reportingToId, userId) {
 }
 
 // Creates a user who can sign in with email + password (same format better-auth uses).
-export async function create(data = {}) {
+export async function create(data = {}, actor) {
   validate(data);
+  assertMayTouchAdmins(actor, { to: data.role });
   const email = data.email.toLowerCase();
   await assertEmailFree(email);
   await assertManager(data.reportingToId);
@@ -101,9 +119,11 @@ export async function create(data = {}) {
   return user;
 }
 
-export async function update(id, data = {}, currentUserId) {
+export async function update(id, data = {}, actor) {
+  const currentUserId = actor?.id;
   const current = await getById(id);
   validate(data, { partial: true });
+  assertMayTouchAdmins(actor, { from: current.role, to: data.role });
   const self = id === currentUserId;
   // An admin can't take away their own admin role or switch themselves off:
   // either would lock them out.

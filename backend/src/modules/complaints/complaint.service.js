@@ -3,6 +3,7 @@ import { TAG, bump, cached } from "../../lib/cache.js";
 import { deleteFile, folderPath, imagekitEnabled, slug, uploadFile } from "../../lib/imagekit.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ROLES } from "../../constants/roles.js";
+import { can } from "../../lib/permissions.js";
 import { VIDEO_TYPES } from "../../middleware/upload.js";
 
 // Complaints: someone reports a problem with their hardware or software.
@@ -23,7 +24,9 @@ const MAX_ATTACHMENTS = 6;
 const TTL = 300;
 const TAGS = [TAG.COMPLAINTS, TAG.USERS];
 
-const isAdmin = (user) => user.role === ROLES.ADMIN;
+// Handles complaints (status, priority, note): admin, or someone given "complaints.manage".
+const handles = (user) => can(user, "complaints.manage");
+const seesAll = (user) => handles(user) || can(user, "complaints.view_all");
 const person = { select: { id: true, name: true, email: true, image: true } };
 const productBrief = { select: { brand: true, productName: true, subcategory: { select: { name: true } } } };
 
@@ -33,8 +36,8 @@ function toId(value, what) {
   return id;
 }
 
-/** Admin: everything. The person who raised it. Their manager. */
-const canSee = (c, user) => isAdmin(user) || c.raisedBy.id === user.id || (user.role === ROLES.MANAGER && c.raisedBy.reportingToId === user.id);
+/** Everything (see-all / handlers). The person who raised it. Their manager. */
+const canSee = (c, user) => seesAll(user) || c.raisedBy.id === user.id || (user.role === ROLES.MANAGER && c.raisedBy.reportingToId === user.id);
 
 // ---------------------------------------------------------------- reads
 
@@ -58,9 +61,9 @@ const findRows = (where) =>
     .findMany({ where, select: listSelect, orderBy: { id: "desc" } })
     .then((rows) => rows.map(({ _count, ...r }) => ({ ...r, attachmentCount: _count.attachments })));
 
-/** Admin: every complaint. Manager: their own + their team's. Anyone else: their own. */
+/** See-all / handlers: every complaint. Manager: their own + their team's. Anyone else: their own. */
 export async function list(user) {
-  if (isAdmin(user)) return cached("complaints:list:all", TTL, () => findRows({}), { tags: TAGS });
+  if (seesAll(user)) return cached("complaints:list:all", TTL, () => findRows({}), { tags: TAGS });
   if (user.role === ROLES.MANAGER) {
     return cached(`complaints:list:manager:${user.id}`, TTL, () => findRows({ OR: [{ raisedById: user.id }, { raisedBy: { reportingToId: user.id } }] }), {
       tags: TAGS,
@@ -125,9 +128,9 @@ export async function getById(idParam, user) {
   return {
     ...c,
     can: {
-      manage: isAdmin(user),
-      attach: imagekitEnabled && (mine || isAdmin(user)) && c.status !== STATUS.CLOSED && c.attachments.length < MAX_ATTACHMENTS,
-      removeAttachment: isAdmin(user) || (mine && c.status === STATUS.OPEN),
+      manage: handles(user),
+      attach: imagekitEnabled && (mine || handles(user)) && c.status !== STATUS.CLOSED && c.attachments.length < MAX_ATTACHMENTS,
+      removeAttachment: handles(user) || (mine && c.status === STATUS.OPEN),
       confirm: mine && c.status === STATUS.RESOLVED,
       reopen: mine && (c.status === STATUS.RESOLVED || c.status === STATUS.CLOSED),
     },
@@ -231,7 +234,7 @@ export async function addAttachment(idParam, user, file) {
     },
   });
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
-  if (c.raisedBy.id !== user.id && !isAdmin(user)) throw ApiError.forbidden("Only the person who raised it (or an admin) can add photos");
+  if (c.raisedBy.id !== user.id && !handles(user)) throw ApiError.forbidden("Only the person who raised it (or whoever handles complaints) can add photos");
   if (c.status === STATUS.CLOSED) throw ApiError.conflict("This complaint is closed");
   if (c._count.attachments >= MAX_ATTACHMENTS) throw ApiError.conflict(`Up to ${MAX_ATTACHMENTS} photos and videos per complaint`);
 
@@ -290,8 +293,8 @@ export async function removeAttachment(idParam, attachmentParam, user) {
   });
   if (!a || !canSee(a.complaint, user)) throw ApiError.notFound("Attachment not found");
   const mine = a.complaint.raisedBy.id === user.id;
-  if (!isAdmin(user) && !(mine && a.complaint.status === STATUS.OPEN)) {
-    throw ApiError.forbidden("Photos can be removed only while the complaint is open (or by an admin)");
+  if (!handles(user) && !(mine && a.complaint.status === STATUS.OPEN)) {
+    throw ApiError.forbidden("Photos can be removed only while the complaint is open (or by whoever handles complaints)");
   }
   await deleteFile(a.fileId);
   await prisma.$transaction([
@@ -323,7 +326,7 @@ export async function update(idParam, user, body = {}) {
   if (!PRIORITIES.includes(priority)) throw ApiError.badRequest(`Priority must be one of: ${PRIORITIES.join(", ")}`);
 
   const events = [];
-  if (isAdmin(user)) {
+  if (handles(user)) {
     if (status === STATUS.RESOLVED && status !== c.status && !(note ?? c.resolutionNote)) {
       throw ApiError.badRequest("Say what was done before marking it resolved");
     }
@@ -333,12 +336,12 @@ export async function update(idParam, user, body = {}) {
     const mine = c.raisedBy.id === user.id;
     const confirm = mine && c.status === STATUS.RESOLVED && status === STATUS.CLOSED;
     const reopen = mine && (c.status === STATUS.RESOLVED || c.status === STATUS.CLOSED) && status === STATUS.OPEN;
-    if (!confirm && !reopen) throw ApiError.forbidden("Only an admin can change this complaint");
-    if (priority !== c.priority || note !== undefined) throw ApiError.forbidden("Only an admin can change the priority or the note");
+    if (!confirm && !reopen) throw ApiError.forbidden("Only whoever handles complaints can change this");
+    if (priority !== c.priority || note !== undefined) throw ApiError.forbidden("Only whoever handles complaints can change the priority or the note");
     events.push(confirm ? "Confirmed fixed, closed" : "Reopened: still not fixed");
   }
-  if (isAdmin(user) && status !== c.status) events.push(status === STATUS.RESOLVED ? `Resolved: ${note ?? c.resolutionNote}` : `Status ${c.status} → ${status}`);
-  else if (isAdmin(user) && note !== undefined && note !== (c.resolutionNote ?? "")) events.push(`Note: ${note}`);
+  if (handles(user) && status !== c.status) events.push(status === STATUS.RESOLVED ? `Resolved: ${note ?? c.resolutionNote}` : `Status ${c.status} → ${status}`);
+  else if (handles(user) && note !== undefined && note !== (c.resolutionNote ?? "")) events.push(`Note: ${note}`);
   if (!events.length) return getById(id, user);
 
   const reopened = status === STATUS.OPEN || status === STATUS.IN_PROGRESS;

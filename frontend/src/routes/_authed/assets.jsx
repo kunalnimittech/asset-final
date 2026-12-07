@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppWindow, ChevronDown, HandHelping, Laptop, PackageCheck, PackageOpen, Printer, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
 import { guard } from "../../lib/guard";
-import { accessFor } from "../../lib/access";
+import { accessFor, can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { givenQuery, hardwareQuery, licensesQuery, mySoftwareQuery, peopleQuery, teamQuery } from "../../queries/assets";
@@ -39,7 +39,7 @@ function AssetsPage() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   const own = access === "own";
-  const canScan = Boolean(accessFor(user?.role, "scan"));
+  const canScan = Boolean(accessFor(user, "scan"));
   const manage = access === "full";
   const isManager = user?.role === "manager";
   const showGiven = isManager || !own;
@@ -89,7 +89,7 @@ function AssetsPage() {
           </button>
         ))}
       </div>
-      {!own && active === "hardware" && (
+      {can(user, "assets.labels") && active === "hardware" && (
         <Link to="/labels" className="btn btn--compact">
           <Printer {...ICON} />
           Print labels

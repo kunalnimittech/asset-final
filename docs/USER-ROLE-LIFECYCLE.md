@@ -167,3 +167,42 @@ Frontend menu chhupana security nahi hai — backend har route pe `requireRole(.
 
 - **Vendor** aur **Asset manager** ka access SOW table mein nahi hai — abhi ka setup ek "starting assumption" hai (`access.js` mein likha hai). Confirm karna hai.
 - Procurements, Work orders, Maintenance, App preferences — pages abhi placeholder hain.
+
+---
+
+## Permissions (har user ke liye alag)
+
+Role ab ek **default set of permissions** deta hai. Admin Setup → Users me kisi bhi user ke aage **Permissions** kholke:
+
+- role ke bahar ki permission **de** sakta hai (green "+1"),
+- role ki koi permission **hata** sakta hai (red "−1"),
+- chahe to **"Changes last until"** date daal sakta hai (chhutti cover jaisa),
+- **Back to role** se sab wapas role ke default pe.
+
+```
+ asli permissions = role ke default + is user ko di gayi − is user se hatayi gayi
+```
+
+| Permission | Kaam | Risk |
+| --- | --- | --- |
+| `requests.create` | Request raise | Low |
+| `requests.view_all` | Sabki requests dekhna | Medium |
+| `requests.route` | Approvals (manager chunna, managers ki request) | High |
+| `requests.review` | Kisi bhi open request pe assign / ask stock / reject | High |
+| `requests.restock` | Stock aaya → serial daal ke assign | Medium |
+| `assets.view_all` | Saare assets dekhna | Low |
+| `assets.manage` | Laptop / seat dena, wapas lena | High |
+| `assets.scan` | QR scan | Low |
+| `assets.labels` | Labels print | Low |
+| `inventory.view` | Inventory dekhna | Low |
+| `prices.view` | Price / cost dikhna | Medium |
+| `complaints.create` | Complaint daalna | Low |
+| `complaints.view_all` | Sabki complaints | Low |
+| `complaints.manage` | Status / priority / resolve | Medium |
+| `users.manage` | Users add / role / deactivate | High |
+| `permissions.manage` | Permissions dena / hatana (sirf Admin) | High |
+
+**Rules:** Admin ke paas hamesha sab. Koi apni permissions nahi badal sakta. `permissions.manage` kisi ek user ko nahi di ja sakti. Jiske paas sirf `users.manage` hai wo kisi ko Admin nahi bana sakta. Deactivated user ke paas kuch nahi. Har badlaav `permission_log` me (kisne, kab). Manager ka "To review" aur "My team" role se hi chalta hai.
+
+Code: `backend/src/constants/permissions.js` (list + role defaults), `backend/src/lib/permissions.js` (`can`, `requirePermission`), `frontend/src/lib/access.js`, `frontend/src/features/setup/PermissionPanel.jsx`.
+

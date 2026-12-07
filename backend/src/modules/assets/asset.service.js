@@ -1,7 +1,8 @@
 import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { CAN_SCAN, MANAGES_ASSETS, SEES_ALL_ASSETS, USER_STATUS, seesPrices } from "../../constants/roles.js";
+import { USER_STATUS } from "../../constants/roles.js";
+import { can } from "../../lib/permissions.js";
 import { HW_STATUS, availability, recordHistory } from "./stock.js";
 
 export { HW_STATUS };
@@ -13,8 +14,10 @@ export { HW_STATUS };
 // stale the moment stock (INVENTORY) or a person's name/role (USERS) changes.
 
 const TTL = 600;
-const seesAll = (user) => SEES_ALL_ASSETS.includes(user.role);
-const manages = (user) => MANAGES_ASSETS.includes(user.role);
+// Everyone's assets: see-all, hand-out and label printing all need the full list.
+const seesAll = (user) => can(user, "assets.view_all") || can(user, "assets.manage") || can(user, "assets.labels");
+const manages = (user) => can(user, "assets.manage");
+const seesPrices = (user) => can(user, "prices.view");
 const person = { select: { id: true, name: true, email: true, image: true } };
 const productBrief = {
   select: { id: true, brand: true, productName: true, subcategory: { select: { name: true } }, category: { select: { kind: true } } },
@@ -416,7 +419,7 @@ const WARRANTY_SOON = 60; // days: "ends soon" from here
 
 /**
  * Everything about one asset, found by what's printed on its label: the
- * barcode (NT-…) or the asset number (AST-…). Only CAN_SCAN roles (the route
+ * barcode (NT-…) or the asset number (AST-…). Only people with "assets.scan" (the route
  * checks too); they can open any asset.
  */
 export async function scan(code, user) {
@@ -462,7 +465,7 @@ export async function scan(code, user) {
       }),
     { tags: [TAG.INVENTORY, TAG.USERS, TAG.REQUESTS] },
   );
-  if (!card || !CAN_SCAN.includes(user.role)) throw ApiError.notFound("No asset with that code");
+  if (!card || !can(user, "assets.scan")) throw ApiError.notFound("No asset with that code");
 
   const days = card.warrantyTill ? Math.ceil((new Date(card.warrantyTill).getTime() - Date.now()) / 86_400_000) : null;
   const { purchaseCost, requestItem, ...rest } = card;

@@ -18,7 +18,7 @@ const ICON = { size: 16, strokeWidth: 1.75 };
 export const Route = createFileRoute("/_authed/requests/new")({
   beforeLoad: (ctx) => {
     const result = guard("requests")(ctx);
-    if (!canRaiseRequest(ctx.context.user.role)) throw redirect({ to: "/requests", replace: true });
+    if (!canRaiseRequest(ctx.context.user)) throw redirect({ to: "/requests", replace: true });
     return result;
   },
   loader: ({ context }) => context.queryClient.prefetchQuery(productsQuery()),
@@ -33,7 +33,7 @@ const today = () => {
 
 function NewRequestPage() {
   const { user } = Route.useRouteContext();
-  const prices = canSeePrices(user.role);
+  const prices = canSeePrices(user);
   const products = useQuery(productsQuery());
   const queryClient = useQueryClient();
   const navigate = useNavigate();

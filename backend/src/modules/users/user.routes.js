@@ -1,19 +1,19 @@
 import { Router } from "express";
 import * as ctrl from "./user.controller.js";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
-import { ROLES } from "../../constants/roles.js";
+import { requireAuth } from "../../middleware/auth.js";
+import { requirePermission } from "../../lib/permissions.js";
 
 const router = Router();
 
 // Any signed-in user
 router.get("/me", requireAuth, ctrl.me);
 
-// Admins only
-router.use(requireAuth, requireRole(ROLES.ADMIN));
-router.get("/", ctrl.list);
-router.get("/:id", ctrl.getOne);
-router.post("/", ctrl.create);
-router.patch("/:id", ctrl.update);
-router.delete("/:id", ctrl.remove);
+// Setup → Users. Reading the list also serves whoever manages permissions.
+router.use(requireAuth);
+router.get("/", requirePermission("users.manage", "permissions.manage"), ctrl.list);
+router.get("/:id", requirePermission("users.manage", "permissions.manage"), ctrl.getOne);
+router.post("/", requirePermission("users.manage"), ctrl.create);
+router.patch("/:id", requirePermission("users.manage"), ctrl.update);
+router.delete("/:id", requirePermission("users.manage"), ctrl.remove);
 
 export default router;

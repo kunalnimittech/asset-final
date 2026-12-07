@@ -21,17 +21,17 @@ export function AppShell() {
   const context = useRouteContext({ from: "/_authed" });
   // Prefer the live session so a renamed user shows up at once.
   const { data: session } = useQuery(sessionQuery());
-  const user = session?.user ?? context.user;
+  const user = session?.user ? { ...session.user, permissions: context.user.permissions } : context.user;
 
   // Managers: how many requests are waiting on them, shown on "To review".
   const review = useQuery({ ...reviewQuery(), enabled: user.role === "manager" });
   const waitingOnMe = (review.data ?? []).filter((r) => r.status === "In review").length;
 
-  // The menu is built from the user's role (RBAC, see lib/access.js).
+  // The menu is built from what they may do (permissions, see lib/access.js).
   const nav = [
     {
       label: roleLabel(user.role),
-      items: modulesFor(user.role).map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: m.key === "review" ? waitingOnMe : 0 })),
+      items: modulesFor(user).map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: m.key === "review" ? waitingOnMe : 0 })),
     },
     { label: "Account", items: ACCOUNT_NAV },
   ];

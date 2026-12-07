@@ -6,6 +6,7 @@ import productRoutes from "../modules/products/product.routes.js";
 import requestRoutes from "../modules/requests/request.routes.js";
 import assetRoutes from "../modules/assets/asset.routes.js";
 import complaintRoutes from "../modules/complaints/complaint.routes.js";
+import permissionRoutes from "../modules/permissions/permission.routes.js";
 
 // Register every module here. New module = one new line.
 const router = Router();
@@ -17,5 +18,6 @@ router.use("/products", productRoutes);
 router.use("/requests", requestRoutes);
 router.use("/assets", assetRoutes);
 router.use("/complaints", complaintRoutes);
+router.use("/permissions", permissionRoutes);
 
 export default router;

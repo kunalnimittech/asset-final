@@ -18,6 +18,23 @@ export const sessionQuery = () =>
   });
 
 /**
+ * What the signed-in person may do: their role's permissions plus whatever an
+ * admin gave or took away. Refreshed every minute, so a change made in Setup
+ * reaches them on their next page.
+ */
+export const permissionsQuery = () =>
+  queryOptions({
+    queryKey: ["session", "permissions"],
+    queryFn: async () => {
+      const { api } = await import("../lib/api");
+      const me = await api("/users/me");
+      return me?.permissions ?? [];
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+
+/**
  * Read the session in a route guard. If the server can't be reached the
  * visitor is treated as signed out, so public pages (login, signup) still load
  * instead of crashing on a session error.

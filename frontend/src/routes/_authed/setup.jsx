@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { UserPlus, X } from "lucide-react";
+import { ChevronDown, UserPlus, X } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { UserAvatar } from "../../components/UserAvatar";
-import { isManager } from "../../lib/access";
+import { can, isManager } from "../../lib/access";
+import { PermissionPanel } from "../../features/setup/PermissionPanel";
+import { overrideCounts, permissionCatalogQuery } from "../../queries/permissions";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { SkeletonTable } from "../../components/Skeleton";
@@ -19,7 +21,11 @@ export const Route = createFileRoute("/_authed/setup")({
 const ICON = { size: 16, strokeWidth: 1.75 };
 const MIN_PASSWORD = 8;
 const usersQuery = { queryKey: ["users"], queryFn: () => api("/users") };
-const rolesQuery = { queryKey: ["roles"], queryFn: () => api("/roles"), staleTime: 5 * 60_000 };
+const rolesQuery = {
+  queryKey: ["roles"],
+  queryFn: () => api("/roles"),
+  staleTime: 5 * 60_000,
+};
 
 function SetupPage() {
   const { user: me } = Route.useRouteContext();
@@ -27,12 +33,17 @@ function SetupPage() {
   const roles = useQuery(rolesQuery);
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState(null); // whose permissions are open
+  const managesUsers = can(me, "users.manage");
+  const managesPerms = can(me, "permissions.manage");
+  // Warm the permission list so the first dropdown opens at once.
+  useQuery({ ...permissionCatalogQuery, enabled: managesPerms });
 
   // One mutation for every inline change (role, manager, status).
   const change = useMutation({
     mutationFn: ({ id, ...body }) => api(`/users/${id}`, { method: "PATCH", body }),
     onSuccess: (updated) => {
-      queryClient.setQueryData(["users"], (list) => list?.map((u) => (u.id === updated.id ? updated : u)));
+      queryClient.setQueryData(["users"], (list) => list?.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)));
     },
   });
 
@@ -47,9 +58,9 @@ function SetupPage() {
       <div className="page-head page-head--action">
         <div>
           <h1>Setup</h1>
-          <p>People and their roles. Each person has one role, and it decides what they can open.</p>
+          <p>People and their roles. A role gives a set of permissions; open Permissions on anyone to give them more, or take some away.</p>
         </div>
-        {!adding && (
+        {!adding && managesUsers && (
           <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
             <UserPlus {...ICON} />
             Add user
@@ -85,8 +96,9 @@ function SetupPage() {
                 { label: "Reports to", kind: "control" },
                 { label: "Status", kind: "chip" },
                 { label: "Joined", kind: "one" },
+                managesPerms && { label: "Permissions", kind: "button" },
                 { label: "", className: "num", kind: "button" },
-              ]}
+              ].filter(Boolean)}
             />
           )}
           {users.isError && <p className="form-error">{users.error.message}</p>}
@@ -105,6 +117,7 @@ function SetupPage() {
                     <th>Reports to</th>
                     <th>Status</th>
                     <th>Joined</th>
+                    {managesPerms && <th>Permissions</th>}
                     <th aria-label="Actions" />
                   </tr>
                 </thead>
@@ -113,85 +126,142 @@ function SetupPage() {
                     const self = u.id === me.id;
                     const inactive = u.status === "Inactive";
                     const busy = change.isPending && change.variables?.id === u.id;
+                    const open = openId === u.id;
+                    const counts = overrideCounts(u);
                     return (
-                      <tr key={u.id} data-inactive={inactive || undefined}>
-                        <td>
-                          <span className="table__who">
-                            <UserAvatar user={u} size={28} />
-                            <span className="cell-2">
-                              <strong>
-                                {u.name}
-                                {self && <span className="access-chip access-chip--inline">You</span>}
-                              </strong>
-                              <span>{u.email}</span>
+                      <Fragment key={u.id}>
+                        <tr data-inactive={inactive || undefined}>
+                          <td>
+                            <span className="table__who">
+                              <UserAvatar user={u} size={28} />
+                              <span className="cell-2">
+                                <strong>
+                                  {u.name}
+                                  {self && <span className="access-chip access-chip--inline">You</span>}
+                                </strong>
+                                <span>{u.email}</span>
+                              </span>
                             </span>
-                          </span>
-                        </td>
-                        <td>
-                          <select
-                            className="select"
-                            value={u.role}
-                            disabled={self || busy || inactive}
-                            title={self ? "You can't change your own role" : undefined}
-                            aria-label={`Role for ${u.name}`}
-                            onChange={(e) => change.mutate({ id: u.id, role: e.target.value })}
-                          >
-                            {roles.data.map((r) => (
-                              <option key={r.key} value={r.key}>
-                                {r.name}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          {/* Admins and managers don't report to anyone here; everyone else picks a manager. */}
-                          {u.role === "admin" || u.role === "manager" ? (
-                            <span className="muted">—</span>
-                          ) : (
-                          <select
-                            className="select"
-                            value={u.reportingToId ?? ""}
-                            disabled={busy || inactive}
-                            aria-label={`Manager for ${u.name}`}
-                            onChange={(e) => change.mutate({ id: u.id, reportingToId: e.target.value || null })}
-                          >
-                            <option value="">No manager</option>
-                            {active
-                              .filter((m) => isManager(m) && m.id !== u.id)
-                              .map((m) => (
-                                <option key={m.id} value={m.id}>
-                                  {m.name}
+                          </td>
+                          <td>
+                            <select
+                              className="select"
+                              value={u.role}
+                              disabled={self || busy || inactive || !managesUsers || (u.role === "admin" && !managesPerms)}
+                              title={self ? "You can't change your own role" : undefined}
+                              aria-label={`Role for ${u.name}`}
+                              onChange={(e) =>
+                                change.mutate({
+                                  id: u.id,
+                                  role: e.target.value,
+                                })
+                              }
+                            >
+                              {roles.data.map((r) => (
+                                <option key={r.key} value={r.key}>
+                                  {r.name}
                                 </option>
                               ))}
-                            {/* Keep a deactivated manager visible rather than showing a blank. */}
-                            {u.reportingTo && !active.some((m) => m.id === u.reportingToId) && (
-                              <option value={u.reportingToId}>{u.reportingTo.name} (inactive)</option>
+                            </select>
+                          </td>
+                          <td>
+                            {/* Admins and managers don't report to anyone here; everyone else picks a manager. */}
+                            {u.role === "admin" || u.role === "manager" ? (
+                              <span className="muted">—</span>
+                            ) : (
+                              <select
+                                className="select"
+                                value={u.reportingToId ?? ""}
+                                disabled={busy || inactive || !managesUsers}
+                                aria-label={`Manager for ${u.name}`}
+                                onChange={(e) =>
+                                  change.mutate({
+                                    id: u.id,
+                                    reportingToId: e.target.value || null,
+                                  })
+                                }
+                              >
+                                <option value="">No manager</option>
+                                {active
+                                  .filter((m) => isManager(m) && m.id !== u.id)
+                                  .map((m) => (
+                                    <option key={m.id} value={m.id}>
+                                      {m.name}
+                                    </option>
+                                  ))}
+                                {/* Keep a deactivated manager visible rather than showing a blank. */}
+                                {u.reportingTo && !active.some((m) => m.id === u.reportingToId) && (
+                                  <option value={u.reportingToId}>{u.reportingTo.name} (inactive)</option>
+                                )}
+                              </select>
                             )}
-                          </select>
+                          </td>
+                          <td>
+                            <span className="status-chip" data-tone={inactive ? "bad" : "ok"}>
+                              {inactive ? "Inactive" : "Active"}
+                            </span>
+                          </td>
+                          <td className="muted">{new Date(u.createdAt).toLocaleDateString("en-IN")}</td>
+                          {managesPerms && (
+                            <td>
+                              {u.role === "admin" ? (
+                                <span className="muted">All</span>
+                              ) : self ? (
+                                <span className="muted" title="You can't change your own permissions">
+                                  —
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="btn btn--compact perm-btn"
+                                  data-open={open || undefined}
+                                  aria-expanded={open}
+                                  aria-controls={`perm-${u.id}`}
+                                  onClick={() => setOpenId(open ? null : u.id)}
+                                >
+                                  Permissions
+                                  {(counts.added > 0 || counts.removed > 0) && (
+                                    <span className="perm-btn__count" aria-label={`${counts.added} given, ${counts.removed} taken away`}>
+                                      {counts.added > 0 && <span data-effect="grant">+{counts.added}</span>}
+                                      {counts.removed > 0 && <span data-effect="revoke">−{counts.removed}</span>}
+                                    </span>
+                                  )}
+                                  <ChevronDown {...ICON} data-chevron />
+                                </button>
+                              )}
+                            </td>
                           )}
-                        </td>
-                        <td>
-                          <span className="status-chip" data-tone={inactive ? "bad" : "ok"}>
-                            {inactive ? "Inactive" : "Active"}
-                          </span>
-                        </td>
-                        <td className="muted">{new Date(u.createdAt).toLocaleDateString("en-IN")}</td>
-                        <td className="num">
-                          {!self && (
-                            <button
-                              type="button"
-                              className={inactive ? "btn btn--compact" : "btn btn--compact btn--danger"}
-                              disabled={busy}
-                              onClick={() => {
-                                if (!inactive && !window.confirm(`Deactivate ${u.name}? They'll be signed out and can't sign in until you turn them back on.`)) return;
-                                change.mutate({ id: u.id, status: inactive ? "Active" : "Inactive" });
-                              }}
-                            >
-                              {inactive ? "Activate" : "Deactivate"}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
+                          <td className="num">
+                            {!self && managesUsers && (
+                              <button
+                                type="button"
+                                className={inactive ? "btn btn--compact" : "btn btn--compact btn--danger"}
+                                disabled={busy}
+                                onClick={() => {
+                                  if (
+                                    !inactive &&
+                                    !window.confirm(`Deactivate ${u.name}? They'll be signed out and can't sign in until you turn them back on.`)
+                                  )
+                                    return;
+                                  change.mutate({
+                                    id: u.id,
+                                    status: inactive ? "Active" : "Inactive",
+                                  });
+                                }}
+                              >
+                                {inactive ? "Activate" : "Deactivate"}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                        {open && (
+                          <tr className="perm-host" id={`perm-${u.id}`}>
+                            <td colSpan={managesPerms ? 7 : 6}>
+                              <PermissionPanel person={u} />
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     );
                   })}
                 </tbody>
@@ -205,7 +275,13 @@ function SetupPage() {
   );
 }
 
-const EMPTY = { name: "", email: "", password: "", role: "employee", reportingToId: "" };
+const EMPTY = {
+  name: "",
+  email: "",
+  password: "",
+  role: "employee",
+  reportingToId: "",
+};
 
 /** Admin creates a sign-in for someone: email + a first password they change later. */
 function AddUser({ roles, managers, onDone }) {
@@ -214,7 +290,11 @@ function AddUser({ roles, managers, onDone }) {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const create = useMutation({
-    mutationFn: () => api("/users", { method: "POST", body: { ...form, reportingToId: form.reportingToId || null } }),
+    mutationFn: () =>
+      api("/users", {
+        method: "POST",
+        body: { ...form, reportingToId: form.reportingToId || null },
+      }),
     onSuccess: (created) => {
       queryClient.setQueryData(["users"], (list) => [...(list ?? []), created]);
       setForm(EMPTY);

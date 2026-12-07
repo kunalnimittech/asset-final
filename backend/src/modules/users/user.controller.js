@@ -8,9 +8,9 @@ export const list = async (_req, res) => res.json(await userService.findAll());
 
 export const getOne = async (req, res) => res.json(await userService.getById(req.params.id));
 
-export const create = async (req, res) => res.status(201).json(await userService.create(req.body));
+export const create = async (req, res) => res.status(201).json(await userService.create(req.body, req.user));
 
-export const update = async (req, res) => res.json(await userService.update(req.params.id, req.body, req.user.id));
+export const update = async (req, res) => res.json(await userService.update(req.params.id, req.body, req.user));
 
 export const remove = async (req, res) => {
   await userService.remove(req.params.id, req.user.id);

@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, Plus, Search, TriangleAlert } from "lucide-react";
 import { guard } from "../../../lib/guard";
-import { canRaiseRequest, canSeePrices } from "../../../lib/access";
+import { can, canRaiseRequest, canSeePrices } from "../../../lib/access";
 import { requestsQuery } from "../../../queries/requests";
 import { RequestTable, RequestTableSkeleton } from "../../../features/requests/RequestTable";
 import { Pager } from "../../../components/Pager";
@@ -32,9 +32,9 @@ function RequestsPage() {
   const { user, access } = Route.useRouteContext();
   const requests = useQuery(requestsQuery());
   const own = access === "own";
-  const canRaise = canRaiseRequest(user.role);
-  const isAdmin = user.role === "admin";
-  const prices = canSeePrices(user.role);
+  const canRaise = canRaiseRequest(user);
+  const isAdmin = can(user, "requests.route"); // sees the Approvals banner
+  const prices = canSeePrices(user);
 
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");

@@ -1,7 +1,8 @@
 import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { ROLES, SEES_ALL_REQUESTS, USER_STATUS, seesPrices } from "../../constants/roles.js";
+import { ROLES, USER_STATUS } from "../../constants/roles.js";
+import { can } from "../../lib/permissions.js";
 import { HW_STATUS, addHardware, addSeats, availability, takeHardware, takeSeat } from "../assets/stock.js";
 
 // The request workflow:
@@ -41,14 +42,18 @@ const TTL = 600; // safety net; every write bumps the REQUESTS tag
 const TAGS_LIST = [TAG.REQUESTS, TAG.USERS];
 const TAGS_DETAIL = [TAG.REQUESTS, TAG.USERS, TAG.INVENTORY];
 
-const seesAll = (user) => SEES_ALL_REQUESTS.includes(user.role);
+const seesAll = (user) => can(user, "requests.view_all") || can(user, "requests.route") || can(user, "requests.review");
+// Acts on any open request (the admin, or someone given "requests.review").
+const reviewsAny = (user) => can(user, "requests.review");
+const routes = (user) => can(user, "requests.route");
+const seesPrices = (user) => can(user, "prices.view");
 // A manager's own request has no manager above it: the admin reviews it.
 const adminHandles = (requester) => requester?.role === ROLES.MANAGER;
 // Lines can be acted on while it's open; a manager's request also while Submitted
 // (raised before this rule, or by someone made manager since).
 const actionable = (status, requester) => OPEN.includes(status) || (status === STATUS.SUBMITTED && adminHandles(requester));
 const isAdmin = (user) => user.role === ROLES.ADMIN;
-const stocksUp = (user) => user.role === ROLES.ADMIN || user.role === ROLES.ASSET_MANAGER;
+const stocksUp = (user) => can(user, "requests.restock");
 
 function toId(value, what) {
   const id = Number(value);
@@ -168,7 +173,7 @@ export async function getById(id, user) {
   // Someone else's request is "not found", not "forbidden": don't confirm it exists.
   if (!r || (!seesAll(user) && r.requestedBy.id !== user.id && !manager)) throw ApiError.notFound("Request not found");
 
-  const actsOnStock = manager || stocksUp(user) || isAdmin(user);
+  const actsOnStock = manager || stocksUp(user) || reviewsAny(user);
   const items = r.items.map(({ price, available, units, ...i }) => ({
     ...i,
     ...(seesPrices(user) && { price }),
@@ -181,10 +186,10 @@ export async function getById(id, user) {
     ...(seesPrices(user) && { total: r.items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) }),
     // What this person may do here (the server checks again on every action).
     can: {
-      route: isAdmin(user) && !adminHandles(r.requestedBy) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
-      review: (manager || isAdmin(user)) && actionable(r.status, r.requestedBy),
+      route: routes(user) && !adminHandles(r.requestedBy) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
+      review: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && actionable(r.status, r.requestedBy),
       restock: stocksUp(user) && OPEN.includes(r.status),
-      reject: (manager || isAdmin(user)) && [STATUS.SUBMITTED, ...OPEN].includes(r.status) && r.items.every((i) => i.given === 0),
+      reject: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && [STATUS.SUBMITTED, ...OPEN].includes(r.status) && r.items.every((i) => i.given === 0),
     },
   };
 }
@@ -305,7 +310,7 @@ export async function create(user, data = {}) {
 
 /** Admin: send a request to a manager to review (or hand it to a different one). */
 export async function route(id, managerId, actor) {
-  if (!isAdmin(actor)) throw ApiError.forbidden("Only an admin sends requests to managers");
+  if (!routes(actor)) throw ApiError.forbidden("You can't send requests to managers");
   const requestId = toId(id, "Request");
   if (typeof managerId !== "string" || !managerId) throw ApiError.badRequest("Choose a manager");
   const r = await prisma.assetRequest.findUnique({
@@ -353,7 +358,8 @@ async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
   });
   if (!item) throw ApiError.notFound("Line not found");
   const manager = item.request.reportingToId === actor.id;
-  const allowed = manager || isAdmin(actor) || (allowAssetManager && stocksUp(actor) && item.itemStatus === ITEM.AWAITING_STOCK);
+  if (item.request.requestedById === actor.id && !isAdmin(actor)) throw ApiError.forbidden("You can't act on your own request");
+  const allowed = manager || reviewsAny(actor) || (allowAssetManager && stocksUp(actor) && item.itemStatus === ITEM.AWAITING_STOCK);
   if (!allowed) throw ApiError.forbidden("Only the request's manager (or an admin) can do this");
   if (!actionable(item.request.status, item.request.requestedBy)) throw ApiError.conflict(`This request is ${item.request.status.toLowerCase()}`);
   const still = item.quantity - item._count.assets - item._count.seats;
@@ -471,7 +477,7 @@ export async function askForStock(itemId, note, actor) {
  * way it goes straight to the employee.
  */
 export async function restock(itemId, body, actor) {
-  if (!stocksUp(actor)) throw ApiError.forbidden("Only the asset manager (or an admin) can add stock");
+  if (!stocksUp(actor)) throw ApiError.forbidden("You can't add stock");
   const line = await lineFor(itemId, actor, { allowAssetManager: true });
   if (line.itemStatus !== ITEM.AWAITING_STOCK) throw ApiError.conflict("The manager hasn't asked for stock on this line");
 
@@ -509,10 +515,11 @@ export async function reject(id, reason, actor) {
   if (text.length < 3 || text.length > 500) throw ApiError.badRequest("Give a reason (3 to 500 characters)");
   const r = await prisma.assetRequest.findUnique({
     where: { id: requestId },
-    select: { status: true, reportingToId: true, items: { select: { _count: { select: { assets: true, seats: { where: { revokedOn: null } } } } } } },
+    select: { status: true, reportingToId: true, requestedById: true, items: { select: { _count: { select: { assets: true, seats: { where: { revokedOn: null } } } } } } },
   });
   if (!r) throw ApiError.notFound("Request not found");
-  if (r.reportingToId !== actor.id && !isAdmin(actor)) throw ApiError.forbidden("Only the request's manager (or an admin) can reject it");
+  if (r.reportingToId !== actor.id && !reviewsAny(actor)) throw ApiError.forbidden("Only the request's manager (or an admin) can reject it");
+  if (r.requestedById === actor.id && !isAdmin(actor)) throw ApiError.forbidden("You can't reject your own request");
   if (![STATUS.SUBMITTED, ...OPEN].includes(r.status)) throw ApiError.conflict(`This request is already ${r.status.toLowerCase()}`);
   if (r.items.some((i) => i._count.assets + i._count.seats > 0)) throw ApiError.conflict("Some items were already handed over, so it can't be rejected");
 

@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { getSessionSafe } from "../queries/session";
+import { getSessionSafe, permissionsQuery } from "../queries/session";
 import { AppShell } from "../features/app/AppShell";
 import { pageTitleFor } from "../lib/access";
 import { pageHead } from "../lib/seo";
@@ -14,7 +14,10 @@ export const Route = createFileRoute("/_authed")({
     if (!session) {
       throw redirect({ to: "/login", search: { redirect: location.href } });
     }
-    return { user: session.user };
+    // What they may do (lib/access.js reads user.permissions). If it can't be
+    // loaded, they get no extra access, only their own things.
+    const permissions = await context.queryClient.ensureQueryData(permissionsQuery()).catch(() => []);
+    return { user: { ...session.user, permissions } };
   },
   component: AppShell,
 });

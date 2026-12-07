@@ -38,6 +38,7 @@ export const TAG = Object.freeze({
   REQUESTS: "requests", // requests, their lines and timeline
   INVENTORY: "inventory", // hardware, licences, seats (stock)
   COMPLAINTS: "complaints", // complaints, their photos and timeline
+  PERMISSIONS: "permissions", // one person's extra / removed permissions
 });
 
 // ---------------------------------------------------------------- drivers

@@ -49,6 +49,10 @@ model User {
   complaints    Complaint[]           @relation("ComplaintRaiser")
   complaintLog  ComplaintTimeline[]
   uploads       ComplaintAttachment[]
+  permissions   UserPermission[]      @relation("PermissionHolder")
+  permsGiven    UserPermission[]      @relation("PermissionGiver")
+  permLog       PermissionLog[]       @relation("PermissionLogFor")
+  permLogBy     PermissionLog[]       @relation("PermissionLogBy")
 
   @@unique([email])
   @@index([role])
@@ -174,7 +178,8 @@ model RequestTimeline {
 }
 
 // ROLE (Eraser schema): the six roles of Asset Management 2.0, and any added later.
-// Permission-based access (PERMISSION, ROLE_PERMISSION) is a later layer on top.
+// What each role may do by default lives in code (src/constants/permissions.js);
+// extras or removals for one person are USER_PERMISSION rows.
 model Role {
   id          Int      @id @default(autoincrement())
   key         String   @unique // stable code used in checks: admin, employee, procurer, technician, asset_manager, vendor
@@ -416,4 +421,42 @@ model ComplaintTimeline {
 
   @@index([complaintId])
   @@map("complaint_timeline")
+}
+
+// ---- Permissions for one person ----
+
+// An admin's change to one person's permissions, on top of their role's
+// defaults: "grant" adds a permission the role doesn't have, "revoke" takes
+// one of the role's away. Optional end date (cover while someone's away).
+// One row per person per permission; deleting the row = back to the role.
+model UserPermission {
+  id          Int       @id @default(autoincrement())
+  userId      String
+  user        User      @relation("PermissionHolder", fields: [userId], references: [id], onDelete: Cascade)
+  permission  String    @db.VarChar(60) // e.g. "complaints.manage" (src/constants/permissions.js)
+  effect      String    @db.VarChar(10) // grant | revoke
+  expiresAt   DateTime?
+  grantedById String?
+  grantedBy   User?     @relation("PermissionGiver", fields: [grantedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, permission])
+  @@map("user_permission")
+}
+
+// Who changed whose permissions, and when. Never edited, only added to.
+model PermissionLog {
+  id         Int       @id @default(autoincrement())
+  userId     String
+  user       User      @relation("PermissionLogFor", fields: [userId], references: [id], onDelete: Cascade)
+  permission String    @db.VarChar(60)
+  action     String    @db.VarChar(20) // granted | revoked | reset
+  expiresAt  DateTime?
+  byId       String?
+  by         User?     @relation("PermissionLogBy", fields: [byId], references: [id], onDelete: SetNull)
+  at         DateTime  @default(now())
+
+  @@index([userId, at])
+  @@map("permission_log")
 }

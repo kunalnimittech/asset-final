@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma-client.js";
 import { TAG, cached } from "../../lib/cache.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { seesPrices } from "../../constants/roles.js";
+import { can } from "../../lib/permissions.js";
 
 // GET /api/products — the catalog for the request product picker: hardware
 // (Electronics) and software (licences), each with its category's kind.
@@ -29,7 +29,7 @@ router.get("/", requireAuth, async (req, res) => {
     { tags: [TAG.CATALOG] },
   );
   // One cached copy for everyone; the price is taken out per person.
-  res.json(seesPrices(req.user) ? products : products.map(({ unitPrice: _price, ...p }) => p));
+  res.json(can(req.user, "prices.view") ? products : products.map(({ unitPrice: _price, ...p }) => p));
 });
 
 export default router;

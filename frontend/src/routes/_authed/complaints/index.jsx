@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AppWindow, Laptop, MessageSquareWarning, Paperclip, Plus, Search } from "lucide-react";
 import { guard } from "../../../lib/guard";
+import { can } from "../../../lib/access";
 import { formatDate } from "../../../lib/format";
 import { complaintsQuery, PRIORITY_TONE } from "../../../queries/complaints";
 import { StatusChip } from "../../../features/requests/StatusChip";
@@ -37,8 +38,10 @@ const KINDS = [
 function ComplaintsPage() {
   const { user } = Route.useRouteContext();
   const complaints = useQuery(complaintsQuery());
-  const isAdmin = user.role === "admin";
-  const isManager = user.role === "manager";
+  // Sees everyone's (admin, or given "see all" / "handle complaints").
+  const isAdmin = can(user, "complaints.view_all") || can(user, "complaints.manage");
+  const isManager = !isAdmin && user.role === "manager";
+  const canRaise = can(user, "complaints.create");
 
   // Manager: their own, or the people who report to them.
   const [scope, setScope] = useState(isManager ? "team" : "mine");
@@ -74,10 +77,12 @@ function ComplaintsPage() {
                 : "Something wrong with your laptop or software? Report it here, with photos, and follow it until it's fixed."}
           </p>
         </div>
-        <Link to="/complaints/new" className={isAdmin ? "btn" : "btn btn--primary"}>
-          <Plus {...ICON} />
-          New complaint
-        </Link>
+        {canRaise && (
+          <Link to="/complaints/new" className={isAdmin ? "btn" : "btn btn--primary"}>
+            <Plus {...ICON} />
+            New complaint
+          </Link>
+        )}
       </div>
 
       <section className="panel">

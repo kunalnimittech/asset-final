@@ -58,7 +58,7 @@ function ComplaintPage() {
 
   const c = query.data;
   const KindIcon = c.kind === "SOFTWARE" ? AppWindow : Laptop;
-  const canScan = Boolean(accessFor(user.role, "scan"));
+  const canScan = Boolean(accessFor(user, "scan"));
 
   return (
     <>
