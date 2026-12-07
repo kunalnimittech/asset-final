@@ -171,9 +171,12 @@ export async function remove(id, currentUserId) {
   await getById(id);
   // Requests keep their requester for the record, so such a user is
   // deactivated instead of deleted.
-  const requests = await prisma.assetRequest.count({ where: { requestedById: id } });
-  if (requests > 0) {
-    throw ApiError.conflict("This person has requests on record. Deactivate them instead of deleting.");
+  const [requests, complaints] = await Promise.all([
+    prisma.assetRequest.count({ where: { requestedById: id } }),
+    prisma.complaint.count({ where: { raisedById: id } }),
+  ]);
+  if (requests > 0 || complaints > 0) {
+    throw ApiError.conflict(`This person has ${requests > 0 ? "requests" : "complaints"} on record. Deactivate them instead of deleting.`);
   }
   const ctx = await auth.$context;
   await ctx.internalAdapter.deleteUserSessions(id); // also clears them from Redis

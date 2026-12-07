@@ -11,6 +11,7 @@ const PRIVATE = [
   "/dashboard",
   "/requests",
   "/approvals",
+  "/complaints",
   "/procurements",
   // NOT "/assets": that prefix is also Vite's /assets/ folder (all JS and CSS).
   // Blocking it would stop Google rendering the site. The Assets page is

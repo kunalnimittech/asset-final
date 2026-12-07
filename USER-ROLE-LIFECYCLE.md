@@ -1,0 +1,168 @@
+# User aur Role ka Lifecycle — NimitTech Assets
+
+7 Dec 2026 · code se nikala hua (`backend/src/constants/roles.js`, `users/user.service.js`, `lib/auth.js`, `frontend/src/lib/access.js`)
+
+## Ek line mein
+
+Har user ka **ek hi role** hota hai. Naya user hamesha **Employee** banta hai. Role sirf **Admin** badal sakta hai (Setup → Users). Kisi ko hatana ho toh **Deactivate** karo — delete tabhi hota hai jab uski koi request na ho.
+
+---
+
+## 1. User ki zindagi (lifecycle)
+
+```
+                 (A) Khud sign up                   (B) Admin banata hai
+           email/password ya Google/MS/Zoho      Setup -> Add user (email + password)
+                         |                                   |
+                         v                                   v
+                  +-------------------------------------------------+
+                  |  ACTIVE  ·  role = employee (default)            |
+                  |  (B) mein admin role + manager pehle hi de sakta |
+                  +-------------------------------------------------+
+                         |            ^              |
+       Admin role badle  |            |  Activate    | Admin "Deactivate"
+       / manager set kare|            |              v
+                         v            |      +------------------------------+
+                  +--------------+    +------|  INACTIVE                    |
+                  | ACTIVE       |           |  - turant sab jagah sign out |
+                  | naya role    |           |  - login band (har tareeke se)|
+                  | agli request |           |  - requests record mein rehti|
+                  | se lagu      |           +------------------------------+
+                  +--------------+                    |
+                                                      | koi request nahi hai?
+                                                      v
+                                               DELETE (permanent)
+                                       request hai -> delete mana, sirf deactivate
+```
+
+**Kya rules hain (code mein lage hue):**
+
+| Kaam | Kaun | Rule |
+| --- | --- | --- |
+| Sign up | Koi bhi | Role/status khud nahi chun sakta — hamesha `employee` + `Active` |
+| SSO se login | Koi bhi | Same email = same account (Google/Microsoft/Zoho link ho jaata hai) |
+| User banana | Admin | Email unique, password 8+ characters |
+| Role badalna | Admin | Apna khud ka role nahi badal sakta |
+| Manager set karna (Reports to) | Admin | Woh person **Manager** role ka aur **Active** hona chahiye; khud ko report nahi kar sakta |
+| Manager se role hatana | Admin | Tab tak mana jab tak koi usko report karta hai ya koi open request uske paas hai |
+| Deactivate | Admin | Khud ko nahi kar sakta; Redis down ho toh mana (warna session chalta rahega) |
+| Delete | Admin | Khud ko nahi; request on record ho toh mana |
+
+**Role change kab lagta hai?** Turant — session (Redis + Postgres) mein user ki copy update ho jaati hai, agli API call se naya role.
+
+**Deactivate ke baad?** 3 jagah roka jaata hai: (1) saare sessions delete, (2) naya session banne se pehle status check (`lib/auth.js`), (3) har API call pe `requireAuth` status check.
+
+---
+
+## 2. Saat roles — kaun kya karta hai
+
+```
+                              ADMIN
+                     (sab kuch + Setup + Approvals)
+                                |
+        +-----------+-----------+-----------+------------+
+        |           |           |           |            |
+    MANAGER   ASSET MANAGER  PROCURER   TECHNICIAN    VENDOR
+   (team ki   (stock add,    (kharid,   (assets view, (abhi sirf
+   requests   assets dena)   prices)    work orders)  dashboard)
+    review)
+        |
+    EMPLOYEE  <- har naya user yahan se shuru
+   (apni request, apne assets)
+```
+
+| Role | Roz ka kaam | Prices dikhte? | Request raise? |
+| --- | --- | --- | --- |
+| **Admin** | Users/roles banata hai; har nayi request kisi manager ko bhejta hai (Approvals); sab dekh sakta hai | Haan | Haan |
+| **Employee** | Laptop/software maangta hai; apne assets aur requests dekhta hai | Nahi | Haan |
+| **Manager** | Admin ki bheji requests review karta hai (To review); stock se asset deta hai ya asset manager se maangta hai; reject kar sakta hai; apni team ke assets dekhta hai | Nahi | Haan (koi doosra manager review karega) |
+| **Asset manager** | Jo stock mein nahi tha woh add karta hai (serial number / seats); assets aur licences sambhalta hai; Inventory | Haan | Nahi |
+| **Procurer** | Kharid (Procurements — abhi plan mein); sab requests aur assets dekhta hai | Haan | Haan |
+| **Technician** | Assets dekh sakta hai (view only), Inventory view, work orders (Phase 2) | Nahi | Nahi |
+| **Vendor** | Abhi sirf Dashboard — role ka kaam abhi decide hona baaki | Nahi | Nahi |
+
+**Prices:** sirf Admin, Procurer, Asset manager. Baaki sab ke liye API khud price hata deti hai (sirf screen pe chhupaya nahi).
+
+---
+
+## 3. Menu — kis role ko kya dikhta hai
+
+`full` = sab · `own` = sirf apna · `view` = sirf dekhna · `raise` = sirf banana · khaali = menu mein nahi
+
+| Page | Admin | Employee | Manager | Asset mgr | Procurer | Technician | Vendor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Dashboard | full | own | own | full | full | full | own |
+| Requests | full | own | own | view | full | | |
+| Approvals | full | | | | | | |
+| To review | | | full | | | | |
+| Assets | full | own | own | full | full | view | |
+| Scan | full | | full | full | full | | |
+| Complaints | full | own | own + team (view) | | | | |
+| Inventory | full | | | full | view | view | |
+| Procurements * | full | | | | full | | |
+| Work orders * | full | | | full | | full | |
+| Maintenance * | full | | | full | | full | |
+| Setup | full | | | | | | |
+| App preferences * | full | | | | | | |
+
+\* = page abhi bana nahi (plan mein — Phase 1/2/5).
+
+Frontend menu chhupana security nahi hai — backend har route pe `requireRole(...)` se dobara check karta hai.
+
+---
+
+## 4. Ek request ka safar (roles ke beech)
+
+```
+ EMPLOYEE                ADMIN                 MANAGER                     ASSET MANAGER
+ --------                -----                 -------                     -------------
+ New request
+ (products + qty)
+     |
+     v
+ [Submitted] ------> Approvals page:
+ "With admin"        manager chuno, Send
+                         |
+                         v
+                     [In review] --------> To review page:
+                     "With manager"         har line ke liye:
+                                             |
+                          +------------------+-------------------+
+                          |                  |                   |
+                    stock mein hai     stock nahi hai        Reject (reason)
+                    Assign from stock  Ask asset manager         |
+                          |            (note ke saath)           v
+                          |                  |              [Rejected]
+                          |                  v
+                          |           [Awaiting stock] -----> Inventory page:
+                          |           "With asset manager"    Add stock (serials/
+                          |                                   seats) -> seedha
+                          |                                   employee ko assign
+                          v                                        |
+                     sab lines assign ho gayi  <-------------------+
+                          |
+                          v
+                     [Fulfilled]  -> asset employee ke "Assets" mein, QR label ke saath
+```
+
+**Rules:**
+- Koi apni khud ki request review nahi kar sakta.
+- Sirf **Active Manager** ko request bheji ja sakti hai.
+- Reject tabhi jab ek bhi item hand over nahi hua ho.
+- Admin bhi manager wale kaam (assign / reject) kar sakta hai.
+
+---
+
+## 5. Naye user ko set karne ka sahi order (Admin ke liye)
+
+1. Pehle **managers** banao (ya kisi ka role Manager karo).
+2. Phir employees banao, har ek ka **Reports to** = unka manager.
+3. Asset manager / procurer / technician ka role do.
+4. Koi company chhode → **Deactivate** (delete nahi). Agar woh manager tha → pehle uski team aur open requests doosre manager ko do, phir role badlo.
+
+---
+
+## Abhi khuli baatein
+
+- **Vendor** aur **Asset manager** ka access SOW table mein nahi hai — abhi ka setup ek "starting assumption" hai (`access.js` mein likha hai). Confirm karna hai.
+- Procurements, Work orders, Maintenance, App preferences — pages abhi placeholder hain.

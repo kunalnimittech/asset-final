@@ -47,6 +47,18 @@ export const env = {
       accountsUrl: (process.env.ZOHO_ACCOUNTS_URL || "https://accounts.zoho.com").replace(/\/$/, ""),
     },
   },
+  // ImageKit: photos and videos on complaints. All three are needed to upload;
+  // without them the complaint form still works, just without attachments.
+  imagekit: {
+    publicKey: process.env.IMAGEKIT_PUBLIC_KEY || "",
+    privateKey: process.env.IMAGEKIT_PRIVATE_KEY || "",
+    urlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT || "").replace(/\/$/, ""),
+    // Top folder in the ImageKit media library, so this app's files sit together.
+    folder: (process.env.IMAGEKIT_FOLDER || "nimittech-assets").replace(/^\/+|\/+$/g, ""),
+  },
+  // Largest photo or video one upload may carry, in MB. Vercel functions refuse
+  // request bodies over 4.5 MB, so keep it at 4 there.
+  uploadMaxMb: Number(process.env.UPLOAD_MAX_MB) || 4,
   betterAuthUrl: process.env.BETTER_AUTH_URL || `http://localhost:${Number(process.env.PORT) || 3000}`,
 };
 

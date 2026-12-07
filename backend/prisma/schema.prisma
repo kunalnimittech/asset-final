@@ -17,35 +17,38 @@ datasource db {
 }
 
 model User {
-  id            String            @id
+  id            String                @id
   name          String
   email         String
-  emailVerified Boolean           @default(false)
+  emailVerified Boolean               @default(false)
   image         String?
   // One role per user (RBAC). Holds the role's key, e.g. "employee", and
   // points at ROLE.key. Kept as a string so better-auth can read it directly.
-  role          String            @default("employee")
-  roleRef       Role              @relation(fields: [role], references: [key], onUpdate: Cascade)
+  role          String                @default("employee")
+  roleRef       Role                  @relation(fields: [role], references: [key], onUpdate: Cascade)
   // Active or Inactive. An inactive user can't sign in, and their sessions
   // are ended the moment an admin deactivates them.
-  status        String            @default("Active")
+  status        String                @default("Active")
   // USER.reportingTo: the manager who approves this person's requests.
   reportingToId String?
-  reportingTo   User?             @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
-  reports       User[]            @relation("ReportsTo")
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  reportingTo   User?                 @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
+  reports       User[]                @relation("ReportsTo")
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
   sessions      Session[]
   accounts      Account[]
-  requests      AssetRequest[]    @relation("RequestedBy")
-  toApprove     AssetRequest[]    @relation("RequestApprover")
+  requests      AssetRequest[]        @relation("RequestedBy")
+  toApprove     AssetRequest[]        @relation("RequestApprover")
   timeline      RequestTimeline[]
-  assets        Asset[]           @relation("AssetHolder")
-  seats         LicenseSeat[]     @relation("SeatHolder")
-  seatsGiven    LicenseSeat[]     @relation("SeatAssigner")
-  forwarded     RequestItem[]     @relation("ItemForwarder")
-  assetEvents   AssetHistory[]    @relation("HistoryActor")
-  assetsGot     AssetHistory[]    @relation("HistoryRecipient")
+  assets        Asset[]               @relation("AssetHolder")
+  seats         LicenseSeat[]         @relation("SeatHolder")
+  seatsGiven    LicenseSeat[]         @relation("SeatAssigner")
+  forwarded     RequestItem[]         @relation("ItemForwarder")
+  assetEvents   AssetHistory[]        @relation("HistoryActor")
+  assetsGot     AssetHistory[]        @relation("HistoryRecipient")
+  complaints    Complaint[]           @relation("ComplaintRaiser")
+  complaintLog  ComplaintTimeline[]
+  uploads       ComplaintAttachment[]
 
   @@unique([email])
   @@index([role])
@@ -257,6 +260,7 @@ model Asset {
   requestItemId Int? // the request line this was handed out for
   requestItem   RequestItem?   @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
   history       AssetHistory[]
+  complaints    Complaint[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -305,6 +309,7 @@ model LicenseSeat {
   revokedOn     DateTime? // null = seat in use; kept after revoking for history
   requestItemId Int? // the request line this seat was given for
   requestItem   RequestItem? @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
+  complaints    Complaint[]
   // One active seat per person per license: a partial unique index in the
   // migration (WHERE "revokedOn" IS NULL), which Prisma can't express.
 
@@ -334,4 +339,81 @@ model AssetHistory {
   @@index([eventById])
   @@index([toUserId])
   @@map("asset_history")
+}
+
+// ---- Complaints: someone reports a problem with their hardware or software ----
+//
+// Raised by an employee (or a manager/admin about their own things). Seen by
+// the person who raised it, their manager, and admins. Photos and videos live
+// in ImageKit (folder complaints/<person>/<asset>/); only their links are here.
+
+enum ComplaintKind {
+  HARDWARE
+  SOFTWARE
+}
+
+model Complaint {
+  id             Int                   @id @default(autoincrement())
+  complaintNo    String?               @unique // CMP-00001, set right after insert
+  raisedById     String
+  raisedBy       User                  @relation("ComplaintRaiser", fields: [raisedById], references: [id], onDelete: Restrict)
+  kind           ComplaintKind
+  // What it's about: one of their laptops, one of their software seats, or
+  // neither ("Other", e.g. the office wifi). itemLabel is a copy of the name at
+  // the time, so the complaint still reads right after the asset moves on.
+  assetId        Int?
+  asset          Asset?                @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  licenseSeatId  Int?
+  licenseSeat    LicenseSeat?          @relation(fields: [licenseSeatId], references: [id], onDelete: SetNull)
+  itemLabel      String
+  title          String
+  description    String
+  priority       String                @default("Medium") // Low | Medium | High
+  status         String                @default("Open") // Open | In progress | Resolved | Closed
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  attachments    ComplaintAttachment[]
+  timeline       ComplaintTimeline[]
+
+  @@index([raisedById])
+  @@index([status])
+  @@index([assetId])
+  @@map("complaint")
+}
+
+// A photo or video on a complaint. The file is in ImageKit; this keeps its
+// link (url) and its ImageKit id (fileId, needed to delete it there).
+model ComplaintAttachment {
+  id           Int       @id @default(autoincrement())
+  complaintId  Int
+  complaint    Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  url          String
+  thumbnailUrl String?
+  fileId       String // ImageKit file id
+  filePath     String // e.g. /nimittech-assets/complaints/esha-sharma/ast-00012-dell-latitude-5440/CMP-00003-1.jpg
+  fileType     String // image | video
+  mimeType     String
+  size         Int // bytes
+  name         String // the original file name
+  uploadedById String?
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  @@index([complaintId])
+  @@map("complaint_attachment")
+}
+
+model ComplaintTimeline {
+  id          Int       @id @default(autoincrement())
+  complaintId Int
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  event       String
+  eventById   String?
+  eventBy     User?     @relation(fields: [eventById], references: [id], onDelete: SetNull)
+  eventTime   DateTime  @default(now())
+
+  @@index([complaintId])
+  @@map("complaint_timeline")
 }

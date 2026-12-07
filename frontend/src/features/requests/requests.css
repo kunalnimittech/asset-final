@@ -1094,6 +1094,12 @@
   margin-top: 20px;
 }
 
+/* Side by side in a split, the second panel starts level with the first
+   (the grid's gap spaces them, also when they stack on a narrow screen). */
+.split > .panel + .panel {
+  margin-top: 0;
+}
+
 /* In-stock units on a review line: pick which to hand over, open each one's history. */
 .units {
   display: grid;

@@ -38,5 +38,10 @@ export const CAN_SCAN = [ROLES.ADMIN, ROLES.MANAGER, ROLES.PROCURER, ROLES.ASSET
 export const SEES_PRICES = [ROLES.ADMIN, ROLES.PROCURER, ROLES.ASSET_MANAGER];
 export const seesPrices = (user) => SEES_PRICES.includes(user?.role);
 
+// Complaints: everyone here can raise one about their own things. An admin
+// sees all of them and changes their status; a manager sees their own and
+// those of the people who report to them; anyone else only their own.
+export const COMPLAINT_ROLES = [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.ADMIN];
+
 // Who can raise a request (a manager needs things too; another manager reviews it).
 export const CAN_RAISE_REQUEST = [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.ADMIN, ROLES.PROCURER];

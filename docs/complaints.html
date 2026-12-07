@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Complaints — plan (approval ke liye)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.55 "Segoe UI", system-ui, sans-serif; color: #14161b; margin: 0; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 8px; padding-top: 10px; border-top: 1px solid #e3e6eb; }
+  p { margin: 6px 0; }
+  .sub { color: #5b6170; margin-bottom: 14px; }
+  .lead { background: #f3f6ff; border-left: 4px solid #1f5eff; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid #e3e6eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f6f8; font-size: 12px; }
+  code { font: 12px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 4px; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .box { border: 1.5px solid #9aa1ad; border-radius: 8px; padding: 8px 10px; min-width: 110px; text-align: center; background: #fff; }
+  .box b { display: block; }
+  .box small { color: #5b6170; }
+  .box.blue { border-color: #1f5eff; background: #f3f6ff; }
+  .box.green { border-color: #15803d; background: #f0fdf4; }
+  .box.amber { border-color: #d97706; background: #fffbeb; }
+  .box.grey { border-color: #c4cad4; background: #fafbfc; color: #5b6170; }
+  .arrow { font-size: 18px; color: #686f7c; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .who { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; }
+  .who .box { min-width: 0; }
+  .mock { border: 1.5px solid #c4cad4; border-radius: 10px; padding: 12px; width: 300px; background: #fafbfc; font-size: 12px; }
+  .mock .f { border: 1px solid #c4cad4; border-radius: 6px; background: #fff; padding: 5px 8px; margin: 4px 0 8px; color: #5b6170; }
+  .mock .seg { display: flex; gap: 6px; margin: 4px 0 8px; }
+  .mock .seg span { border: 1px solid #c4cad4; border-radius: 14px; padding: 3px 10px; background: #fff; }
+  .mock .seg span.on { background: #14161b; color: #fff; border-color: #14161b; }
+  .mock .btn { display: inline-block; background: #1f5eff; color: #fff; border-radius: 6px; padding: 5px 12px; }
+  .two { display: flex; gap: 18px; align-items: flex-start; }
+  .q li { margin: 6px 0; }
+  .tick { font-family: Consolas, monospace; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Complaints (Shikayat) — plan</h1>
+<p class="sub">NimitTech Assets · 7 Dec 2026 · <b>Abhi bana nahi hai</b> — padh ke approve karo, phir code shuru hoga.</p>
+
+<p class="lead"><b>Ek line mein:</b> Employee apne laptop ya software mein problem ho toh <b>complaint</b> daalta hai, aur batata hai ki woh <b>Hardware</b> ki problem hai ya <b>Software</b> ki. Uska <b>Manager</b> aur <b>Admin</b> use dekh sakte hain.</p>
+
+<h2>1. Kaun kaun shaamil hai (5 log)</h2>
+<p>Aapne bataya: employee daalega, manager aur admin dekhenge. Problem theek kaun karega, woh abhi tay nahi hai, isliye 2 log aur suggest kiye hain (neeche question 1).</p>
+<div class="who">
+  <div class="box blue"><b>Employee</b><small>complaint daalta hai,<br>apni dekhta hai</small></div>
+  <div class="box"><b>Manager</b><small>apni team ki<br>complaints dekhta hai</small></div>
+  <div class="box"><b>Admin</b><small>saari complaints<br>dekhta hai</small></div>
+  <div class="box grey"><b>Technician?</b><small>hardware theek<br>karega (suggest)</small></div>
+  <div class="box grey"><b>Asset manager?</b><small>replace / naya<br>dega (suggest)</small></div>
+</div>
+
+<h2>2. Complaint ka safar (flow)</h2>
+<div class="flow">
+  <div class="box blue"><b>Employee</b><small>"New complaint"</small></div>
+  <span class="arrow">→</span>
+  <div class="box"><b>Type chuno</b><small>Hardware / Software</small></div>
+  <span class="arrow">→</span>
+  <div class="box"><b>Asset chuno</b><small>apne laptop/software<br>mein se</small></div>
+  <span class="arrow">→</span>
+  <div class="box"><b>Problem likho</b><small>title + detail</small></div>
+  <span class="arrow">→</span>
+  <div class="box amber"><b>OPEN</b><small>CMP-00001</small></div>
+</div>
+<div class="flow" style="margin-left: 40px">
+  <div class="col">
+    <span class="arrow">↓ dikhti hai</span>
+    <div class="flow" style="margin:0">
+      <div class="box"><b>Manager</b><small>"Team complaints"</small></div>
+      <div class="box"><b>Admin</b><small>"All complaints"</small></div>
+    </div>
+  </div>
+</div>
+<p><b>Status kaise badlega (agar resolve karne wala role approve hua):</b></p>
+<div class="flow">
+  <div class="box amber"><b>Open</b><small>abhi daali</small></div>
+  <span class="arrow">→</span>
+  <div class="box blue"><b>In progress</b><small>koi kaam kar raha</small></div>
+  <span class="arrow">→</span>
+  <div class="box green"><b>Resolved</b><small>note ke saath:<br>"RAM badal di"</small></div>
+  <span class="arrow">→</span>
+  <div class="box grey"><b>Closed</b><small>employee "theek hai"<br>ya 7 din baad khud</small></div>
+</div>
+<p style="color:#5b6170">Resolved ke baad employee ko lage problem abhi bhi hai → <b>Reopen</b> → wapas Open.</p>
+
+<h2>3. Employee ka form (aisa dikhega)</h2>
+<div class="two">
+  <div class="mock">
+    <b style="font-size:13px">New complaint</b><br><br>
+    Kis cheez mein problem hai?
+    <div class="seg"><span class="on">Hardware</span><span>Software</span></div>
+    Kaunsa asset?
+    <div class="f">AST-0012 · Dell Latitude 5440 ▾</div>
+    Short title
+    <div class="f">Laptop bahut garam ho raha hai</div>
+    Detail
+    <div class="f" style="height:44px">Charging pe 10 min mein garam, fan tez...</div>
+    <span class="btn">Submit complaint</span>
+  </div>
+  <div>
+    <p><b>Asset dropdown</b> mein sirf <b>uske apne</b> assets aayenge:</p>
+    <ul>
+      <li>Hardware chuna → uske paas jo laptop/monitor/phone hain</li>
+      <li>Software chuna → uske paas jo licence seats hain (Microsoft 365, Adobe…)</li>
+      <li>"Other / list mein nahi" — option bhi rahega (question 3)</li>
+    </ul>
+    <p>Asset ka page (QR scan wala) pe bhi us asset ki complaints dikhengi — history ke saath.</p>
+  </div>
+</div>
+
+<h2 class="page-break">4. Kaun kya dekh / kar sakta hai</h2>
+<table>
+  <tr><th>Role</th><th>Complaint daal sake?</th><th>Kya dekhta hai</th><th>Status badal sake?</th></tr>
+  <tr><td><b>Employee</b></td><td>Haan</td><td>Sirf apni</td><td>Sirf Close / Reopen (apni)</td></tr>
+  <tr><td><b>Manager</b></td><td>Haan (apne laptop ke liye)</td><td>Apni + jo log usko report karte hain unki</td><td>Nahi (sirf dekhna)</td></tr>
+  <tr><td><b>Admin</b></td><td>Haan</td><td>Sab</td><td>Haan</td></tr>
+  <tr><td><b>Technician</b> (suggest)</td><td>—</td><td>Sab Hardware wali</td><td>Haan</td></tr>
+  <tr><td><b>Asset manager</b> (suggest)</td><td>—</td><td>Sab</td><td>Haan</td></tr>
+  <tr><td>Procurer, Vendor</td><td>—</td><td>Kuch nahi</td><td>—</td></tr>
+</table>
+
+<h2>5. Pages (naya menu item: "Complaints")</h2>
+<table>
+  <tr><th>Kaun</th><th>Page pe kya</th></tr>
+  <tr><td>Employee</td><td>"New complaint" button + apni complaints ki list (Open / Resolved / All tabs)</td></tr>
+  <tr><td>Manager</td><td>2 tabs: <b>Meri</b> aur <b>Team ki</b></td></tr>
+  <tr><td>Admin (aur resolve karne wale)</td><td>Saari complaints · filter: Hardware / Software · status tabs · search (CMP no., naam, asset ID) · har complaint khol ke status + note</td></tr>
+</table>
+<p>Har list pe wahi <b>pagination (20 per page)</b> aur <b>grey skeleton</b> jo abhi bana hai.</p>
+<p>Menu mein pehle se ek khaali <b>"Work orders"</b> page hai (employee "raise", technician "full"). Option: usi ko "Complaints" bana dein, ya alag rakhein (question 4).</p>
+
+<h2>6. Database (ek nayi table)</h2>
+<table>
+  <tr><th>Column</th><th>Kya hai</th></tr>
+  <tr><td><code>complaintNo</code></td><td>CMP-00001 jaisa number</td></tr>
+  <tr><td><code>raisedById</code></td><td>kisne daali (employee)</td></tr>
+  <tr><td><code>kind</code></td><td>HARDWARE / SOFTWARE</td></tr>
+  <tr><td><code>assetId</code> ya <code>licenseSeatId</code></td><td>kaunsa laptop ya kaunsi software seat (khaali = "Other")</td></tr>
+  <tr><td><code>title</code>, <code>description</code></td><td>problem</td></tr>
+  <tr><td><code>status</code></td><td>Open / In progress / Resolved / Closed</td></tr>
+  <tr><td><code>handledById</code>, <code>resolutionNote</code></td><td>kisne theek kiya, kya kiya</td></tr>
+  <tr><td>timestamps</td><td>kab daali, kab resolve hui</td></tr>
+</table>
+<p>Saath mein ek chhoti <b>timeline</b> table (kisne kab status badla) — jaisa requests mein hai. Redis cache ka naya tag <code>COMPLAINTS</code>; har badlav pe cache refresh.</p>
+<p><b>Prices:</b> complaints mein koi price nahi aata.</p>
+
+<h2>7. Approve karne se pehle — aapke jawab chahiye</h2>
+<ol class="q">
+  <li><b>Problem theek kaun karega?</b> (a) Sirf Admin, (b) Admin + Technician (hardware) + Asset manager, (c) koi nahi — sirf dekhna, jaisa aapne bola. <i>Suggest: (b)</i></li>
+  <li><b>Manager sirf dekhega</b>, ya woh bhi status badal sake / comment kar sake? <i>Suggest: sirf dekhe</i></li>
+  <li><b>Asset chunna zaroori?</b> Ya "Other" bhi chalega (jaise wifi, printer)? <i>Suggest: "Other" allowed</i></li>
+  <li><b>Naam aur jagah:</b> naya "Complaints" menu, ya khaali "Work orders" page ko hi use karein? <i>Suggest: naya "Complaints"</i></li>
+  <li><b>Priority</b> (Low / Medium / High) chahiye? <i>Suggest: abhi nahi</i></li>
+  <li><b>Photo / screenshot</b> attach? <i>Suggest: baad mein (file storage chahiye)</i></li>
+  <li><b>Email / notification</b> jab complaint aaye ya resolve ho? <i>Suggest: baad mein</i></li>
+</ol>
+
+<h2>8. Approval checklist</h2>
+<p class="tick">☐ Flow (section 2) theek hai<br>
+☐ Form ke fields (section 3) theek hain<br>
+☐ Kaun kya dekhe (section 4) theek hai<br>
+☐ Upar ke 7 sawaalon ke jawab de diye<br>
+☐ Approve — ab code shuru karo</p>
+
+</body>
+</html>

@@ -37,6 +37,7 @@ export const TAG = Object.freeze({
   USERS: "users", // names, roles, status, managers (shown inside many lists)
   REQUESTS: "requests", // requests, their lines and timeline
   INVENTORY: "inventory", // hardware, licences, seats (stock)
+  COMPLAINTS: "complaints", // complaints, their photos and timeline
 });
 
 // ---------------------------------------------------------------- drivers

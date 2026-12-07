@@ -6,6 +6,7 @@ import {
   Inbox,
   ScanQrCode,
   LayoutDashboard,
+  MessageSquareWarning,
   Package,
   ShoppingCart,
   SlidersHorizontal,
@@ -82,6 +83,16 @@ export const MODULES = [
     access: { manager: "full" },
   },
   {
+    // A problem with your laptop or software, with photos. Manager: their own
+    // and their team's (read only). Admin: everyone's, and moves the status.
+    key: "complaints",
+    path: "/complaints",
+    label: "Complaints",
+    Icon: MessageSquareWarning,
+    summary: "Report a problem with your laptop or software, with photos, and follow it until it's fixed.",
+    access: { admin: "full", manager: "own", employee: "own" },
+  },
+  {
     key: "procurements",
     path: "/procurements",
     label: "Procurements",
@@ -123,7 +134,7 @@ export const MODULES = [
     Icon: Wrench,
     summary: "Raise and close repair and inspection work orders.",
     plan: "Phase 2 — inventory and work orders.",
-    access: { admin: "full", employee: "raise", technician: "full", asset_manager: "full" },
+    access: { admin: "full", technician: "full", asset_manager: "full" },
   },
   {
     key: "maintenance",

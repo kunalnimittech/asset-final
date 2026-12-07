@@ -35,6 +35,13 @@ export function statusTone(status) {
       return "busy";
     case "In repair":
       return "wait";
+    // Complaints: waiting (amber), being worked on (accent), fixed (green), done (grey).
+    case "Open":
+      return "wait";
+    case "In progress":
+      return "busy";
+    case "Resolved":
+      return "ok";
     default:
       return "muted";
   }
@@ -44,3 +51,6 @@ export function statusTone(status) {
 export function itemTone(status) {
   return { Pending: "muted", "Awaiting stock": "wait", Assigned: "ok" }[status] ?? "muted";
 }
+
+/** 2.4 MB / 380 KB */
+export const fileSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);

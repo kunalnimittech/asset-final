@@ -1,0 +1,515 @@
+/* ---- Complaints: list, form, photos and videos ---- */
+
+/* A fixed problem, said in green above the complaint */
+.banner--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* Manager's Mine / My team chips, set apart from the status chips */
+.chips__rule {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+/* Paperclip + count after the item name in the list */
+.cmp-clip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-clip svg {
+  translate: 0 1px;
+}
+
+/* ---- New complaint: the problem left, details right ---- */
+
+.cmp-new {
+  margin-top: 0;
+}
+
+/* The details column stays in view while a long description is typed */
+.cmp-side {
+  position: sticky;
+  top: 16px;
+}
+
+/* A segmented control whose options share the width equally */
+.kind-switch--full {
+  display: flex;
+  width: 100%;
+}
+
+.kind-switch--full button {
+  flex: 1;
+  justify-content: center;
+  height: 34px;
+}
+
+/* Low / Medium / High: a small dot in the priority's colour */
+.cmp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.cmp-dot[data-priority="Medium"] {
+  background: var(--warn);
+}
+
+.cmp-dot[data-priority="High"] {
+  background: var(--danger);
+}
+
+/* Cancel | Send, two equal buttons across the column */
+.cmp-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cmp-buttons .btn {
+  justify-content: center;
+}
+
+.media .form-hint {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .cmp-side {
+    position: static;
+  }
+}
+
+.cmp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmp-item svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+/* Keep the person's line breaks */
+.cmp-description {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cmp-attach {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.media__grid--saved + .cmp-attach {
+  margin-top: 16px;
+}
+
+.cmp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Media tiles: a preview, its size, progress while uploading ---- */
+
+.media {
+  display: grid;
+  gap: 8px;
+}
+
+.media__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media__tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.media__tile img,
+.media__tile video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.media__tile a {
+  display: block;
+  border-radius: 10px;
+}
+
+.media__tile a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.media__tile[data-error] img,
+.media__tile[data-error] video {
+  opacity: 0.5;
+}
+
+.media__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  pointer-events: none;
+}
+
+.media__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.media__remove:hover {
+  background: var(--danger);
+}
+
+.media__remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Upload progress: a thin bar along the preview's foot */
+.media__progress {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: calc((100% - 24px) - 10px);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.media__progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+.media__meta {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.media__tile[data-error] .media__meta {
+  color: var(--danger);
+  white-space: normal;
+}
+
+/* Three equal ways to add: Take photo · Record video · Upload */
+.media__add-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.media__add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 10px 8px;
+  border: 1px dashed var(--dash);
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.media__add:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+
+.media__add:focus-visible,
+.media__add:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.media__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- In-page camera: full screen, dark in both themes ---- */
+
+.cam {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #0b0b0c;
+  color: #f4f4f5;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.cam__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.cam .kind-switch {
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.cam .kind-switch button {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.cam .kind-switch button:hover {
+  color: #fff;
+}
+
+.cam .kind-switch button[aria-selected="true"] {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: none;
+  color: #fff;
+}
+
+.cam .kind-switch button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cam__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+
+.cam__icon:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.cam__icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cam__icon:focus-visible,
+.cam__shutter:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.cam__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+
+.cam__stage video,
+.cam__stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cam__stage video[data-mirror] {
+  transform: scaleX(-1);
+}
+
+.cam__note {
+  position: absolute;
+  inset: auto 16px 50% 16px;
+  transform: translateY(50%);
+  margin: 0 auto;
+  max-width: 360px;
+  font-size: 14px;
+  text-align: center;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.cam__note--bad {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgb(20 20 22 / 0.92);
+  color: #fff;
+}
+
+.cam__note--bad p {
+  margin: 0;
+}
+
+.cam__timer {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  font: 500 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.cam__rec {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: cam-blink 1s steps(2, start) infinite;
+}
+
+@keyframes cam-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Shutter in the middle, switch-camera on the right; Retake / Use side by side */
+.cam__controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.cam__controls:has(.cam__wide) {
+  display: flex;
+  justify-content: center;
+}
+
+.cam__side {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cam__wide {
+  flex: 1;
+  max-width: 220px;
+  justify-content: center;
+  height: 44px;
+}
+
+.cam__shutter {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 3px #0b0b0c;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.cam__shutter:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.cam__shutter:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cam__shutter--video {
+  background: transparent;
+  box-shadow: none;
+  color: #ef4444;
+}
+
+.cam__shutter--video[data-recording] {
+  color: #ef4444;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media__progress span {
+    transition: none;
+  }
+
+  .cam__rec {
+    animation: none;
+  }
+
+  .cam__shutter {
+    transition: none;
+  }
+}

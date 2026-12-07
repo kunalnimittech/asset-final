@@ -22,3 +22,31 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   return data;
 }
+
+/**
+ * Upload one file as multipart/form-data (field "file"), reporting progress
+ * (0..1) as it goes. XHR rather than fetch: fetch can't report upload progress.
+ */
+export function uploadFile(path, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api${path}`);
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    xhr.onerror = () => reject(new Error("Can't reach the server. Check your connection and try again."));
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        /* not JSON (e.g. a proxy's "request too large" page) */
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      const err = data?.error ?? data;
+      reject(new Error(err?.message || (xhr.status === 413 ? "That file is too large to upload." : `Upload failed (${xhr.status})`)));
+    };
+    const form = new FormData();
+    form.append("file", file);
+    xhr.send(form);
+  });
+}
