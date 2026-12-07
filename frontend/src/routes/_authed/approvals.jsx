@@ -22,10 +22,18 @@ export const Route = createFileRoute("/_authed/approvals")({
 });
 
 const ICON = { size: 16, strokeWidth: 1.75 };
+// A manager's own request has no one above it, so it comes to the admin to review.
+const yours = (r) => r.adminHandles && (r.status === "Submitted" || (r.status === "In review" && !r.reportingTo));
 const TABS = [
-  { id: "new", label: "Needs a manager", test: (r) => r.status === "Submitted" },
-  { id: "open", label: "With managers", test: (r) => r.status === "In review" || r.status === "Awaiting stock" },
+  { id: "new", label: "Needs a manager", test: (r) => r.status === "Submitted" && !r.adminHandles },
+  { id: "yours", label: "From managers", test: yours },
+  { id: "open", label: "In progress", test: (r) => (r.status === "In review" || r.status === "Awaiting stock") && !yours(r) },
 ];
+const EMPTY = {
+  new: ["Nothing waiting for you", "New requests show up here as soon as someone raises one."],
+  yours: ["No requests from managers", "When a manager asks for something, it comes straight here. Open it and assign it yourself."],
+  open: ["Nothing in progress", "Requests with a manager or waiting on stock show up here until they're done."],
+};
 
 /** Admin: every new request waits here until someone picks the manager who reviews it. */
 function ApprovalsPage() {
@@ -39,7 +47,7 @@ function ApprovalsPage() {
     <>
       <div className="page-head">
         <h1>Approvals</h1>
-        <p>New requests wait here until you pick the manager who reviews them.</p>
+        <p>New requests wait here until you pick the manager who reviews them. Managers' own requests come to you to review.</p>
       </div>
 
       <section className="panel">
@@ -64,8 +72,8 @@ function ApprovalsPage() {
             <span className="empty__icon">
               <ClipboardCheck size={20} strokeWidth={1.75} />
             </span>
-            <strong>{tab === "new" ? "Nothing waiting for you" : "Nothing with managers"}</strong>
-            <span>{tab === "new" ? "New requests show up here as soon as someone raises one." : "Requests you've sent to managers show up here until they're done."}</span>
+            <strong>{EMPTY[tab][0]}</strong>
+            <span>{EMPTY[tab][1]}</span>
           </div>
         )}
         {shown.length > 0 && (

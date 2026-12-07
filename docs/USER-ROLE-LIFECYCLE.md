@@ -75,7 +75,7 @@ Har user ka **ek hi role** hota hai. Naya user hamesha **Employee** banta hai. R
 | --- | --- | --- | --- |
 | **Admin** | Users/roles banata hai; har nayi request kisi manager ko bhejta hai (Approvals); sab dekh sakta hai | Haan | Haan |
 | **Employee** | Laptop/software maangta hai; apne assets aur requests dekhta hai | Nahi | Haan |
-| **Manager** | Admin ki bheji requests review karta hai (To review); stock se asset deta hai ya asset manager se maangta hai; reject kar sakta hai; apni team ke assets dekhta hai | Nahi | Haan (koi doosra manager review karega) |
+| **Manager** | Admin ki bheji requests review karta hai (To review); stock se asset deta hai ya asset manager se maangta hai; reject kar sakta hai; apni team ke assets dekhta hai | Nahi | Haan (seedha admin review karta hai, upar koi manager nahi) |
 | **Asset manager** | Jo stock mein nahi tha woh add karta hai (serial number / seats); assets aur licences sambhalta hai; Inventory | Haan | Nahi |
 | **Procurer** | Kharid (Procurements — abhi plan mein); sab requests aur assets dekhta hai | Haan | Haan |
 | **Technician** | Assets dekh sakta hai (view only), Inventory view, work orders (Phase 2) | Nahi | Nahi |
@@ -147,6 +147,7 @@ Frontend menu chhupana security nahi hai — backend har route pe `requireRole(.
 
 **Rules:**
 - Koi apni khud ki request review nahi kar sakta.
+- **Manager ki apni request:** uske upar koi manager nahi hota, isliye ye "manager chuno" wala step skip hota hai. Request seedha `In review` ("With admin") me jaati hai, admin Approvals ke **From managers** tab se khud kholta hai aur stock se assign karta hai ya asset manager se maangta hai. Isko kisi doosre manager ko bheja nahi ja sakta.
 - Sirf **Active Manager** ko request bheji ja sakti hai.
 - Reject tabhi jab ek bhi item hand over nahi hua ho.
 - Admin bhi manager wale kaam (assign / reject) kar sakta hai.

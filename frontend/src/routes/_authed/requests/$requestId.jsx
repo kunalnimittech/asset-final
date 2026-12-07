@@ -61,6 +61,9 @@ function RequestPage() {
   const r = request.data;
   const step = STEP_OF[r.status];
   const holder = r.status === "In review" && r.reportingTo ? `With ${r.reportingTo.name}` : r.stage;
+  // A manager's own request: the admin reviews it, no manager step.
+  const steps = r.adminHandles ? ["Raised", "Admin review", "Asset manager", "Handed over"] : STEPS;
+  const stepAt = r.adminHandles && r.status === "Submitted" ? 1 : step;
 
   return (
     <>
@@ -84,8 +87,8 @@ function RequestPage() {
         </div>
       ) : (
         <ol className="stages stages--4" aria-label="Progress">
-          {STEPS.map((s, i) => (
-            <li key={s} data-state={i < step ? "done" : i === step ? "now" : "next"}>
+          {steps.map((s, i) => (
+            <li key={s} data-state={i < stepAt ? "done" : i === stepAt ? "now" : "next"}>
               <span className="stages__dot" />
               {s}
             </li>
@@ -127,7 +130,15 @@ function RequestPage() {
                 <span className="facts__sub">{r.requestedBy.email}</span>
               </dd>
               <dt>Manager</dt>
-              <dd>{r.reportingTo ? r.reportingTo.name : <span className="text-warn">Not picked yet</span>}</dd>
+              <dd>
+                {r.reportingTo ? (
+                  r.reportingTo.name
+                ) : r.adminHandles ? (
+                  <span className="muted">None, the admin reviews it</span>
+                ) : (
+                  <span className="text-warn">Not picked yet</span>
+                )}
+              </dd>
               <dt>Needed by</dt>
               <dd>{formatDate(r.expectedDate)}</dd>
               <dt>Remarks</dt>
@@ -150,14 +161,14 @@ function RequestPage() {
                   </span>
                 </li>
               ))}
-              {r.status === "Submitted" && (
+              {r.status === "Submitted" && !r.adminHandles && (
                 <li data-pending>
                   <strong>Waiting for an admin to pick a manager</strong>
                 </li>
               )}
-              {r.status === "In review" && (
+              {(r.status === "In review" || (r.status === "Submitted" && r.adminHandles)) && (
                 <li data-pending>
-                  <strong>Waiting for {r.reportingTo?.name}</strong>
+                  <strong>Waiting for {r.reportingTo?.name ?? "the admin"}</strong>
                 </li>
               )}
               {r.status === "Awaiting stock" && (

@@ -8,7 +8,9 @@ import { HW_STATUS, addHardware, addSeats, availability, takeHardware, takeSeat 
 //
 //   Employee raises it ............................... Submitted     "With admin"
 //   Admin sends it to a manager ...................... In review     "With manager"
-//   Manager, line by line:
+//   (A manager raises it: no one above them, so it skips that step and the
+//    admin reviews it directly ....................... In review     "With admin")
+//   Manager (or admin), line by line:
 //     in stock  -> assigns it (laptop / seat) ........ line Assigned
 //     no stock  -> asks the asset manager, with a note line Awaiting stock
 //   Asset manager gets the stock and assigns it ...... line Assigned
@@ -40,6 +42,11 @@ const TAGS_LIST = [TAG.REQUESTS, TAG.USERS];
 const TAGS_DETAIL = [TAG.REQUESTS, TAG.USERS, TAG.INVENTORY];
 
 const seesAll = (user) => SEES_ALL_REQUESTS.includes(user.role);
+// A manager's own request has no manager above it: the admin reviews it.
+const adminHandles = (requester) => requester?.role === ROLES.MANAGER;
+// Lines can be acted on while it's open; a manager's request also while Submitted
+// (raised before this rule, or by someone made manager since).
+const actionable = (status, requester) => OPEN.includes(status) || (status === STATUS.SUBMITTED && adminHandles(requester));
 const isAdmin = (user) => user.role === ROLES.ADMIN;
 const stocksUp = (user) => user.role === ROLES.ADMIN || user.role === ROLES.ASSET_MANAGER;
 
@@ -58,7 +65,7 @@ const listSelect = {
   expectedDate: true,
   status: true,
   stage: true,
-  requestedBy: { select: { id: true, name: true, email: true, image: true, reportingTo: { select: { id: true, name: true } } } },
+  requestedBy: { select: { id: true, name: true, email: true, image: true, role: true, reportingTo: { select: { id: true, name: true } } } },
   reportingTo: { select: { id: true, name: true } },
   items: { select: { quantity: true, price: true, itemStatus: true, product: { select: { brand: true, productName: true } } } },
 };
@@ -66,6 +73,7 @@ const listSelect = {
 // One row per request with its counts and total, for lists and the dashboard.
 const toRow = ({ items, ...r }) => ({
   ...r,
+  adminHandles: adminHandles(r.requestedBy),
   // "Dell Latitude 5440, Logitech MX Master 3S" — what was asked for, at a glance.
   summary: items.map((i) => `${i.quantity > 1 ? `${i.quantity} × ` : ""}${i.product.brand} ${i.product.productName}`).join(", "),
   itemCount: items.reduce((n, i) => n + i.quantity, 0),
@@ -80,14 +88,14 @@ const findRows = (where) => prisma.assetRequest.findMany({ where, select: listSe
 /** Everyone's requests (admin, procurer, asset manager) or your own. */
 export async function list(user) {
   const rows = seesAll(user)
-    ? await cached("requests:list:all", TTL, () => findRows({}), { tags: TAGS_LIST })
-    : await cached(`requests:list:user:${user.id}`, TTL, () => findRows({ requestedById: user.id }), { tags: TAGS_LIST });
+    ? await cached("requests:list:v2:all", TTL, () => findRows({}), { tags: TAGS_LIST })
+    : await cached(`requests:list:v2:user:${user.id}`, TTL, () => findRows({ requestedById: user.id }), { tags: TAGS_LIST });
   return withoutPrices(user, rows);
 }
 
 /** Requests an admin sent to you to review (you're their manager). */
 export async function reviewQueue(user) {
-  const rows = await cached(`requests:list:review:${user.id}`, TTL, () => findRows({ reportingToId: user.id }), { tags: TAGS_LIST });
+  const rows = await cached(`requests:list:v2:review:${user.id}`, TTL, () => findRows({ reportingToId: user.id }), { tags: TAGS_LIST });
   return withoutPrices(user, rows);
 }
 
@@ -102,7 +110,7 @@ const detailSelect = {
   rejectReason: true,
   routedAt: true,
   closedAt: true,
-  requestedBy: { select: { id: true, name: true, email: true, image: true, reportingTo: { select: { id: true, name: true } } } },
+  requestedBy: { select: { id: true, name: true, email: true, image: true, role: true, reportingTo: { select: { id: true, name: true } } } },
   reportingTo: { select: { id: true, name: true } },
   items: {
     orderBy: { id: "asc" },
@@ -155,7 +163,7 @@ async function loadDetail(id) {
 /** One request, if you're allowed to see it: yours, the one you manage, or (staff) any. */
 export async function getById(id, user) {
   const requestId = toId(id, "Request");
-  const r = await cached(`requests:detail:v2:${requestId}`, TTL, () => loadDetail(requestId), { tags: TAGS_DETAIL });
+  const r = await cached(`requests:detail:v3:${requestId}`, TTL, () => loadDetail(requestId), { tags: TAGS_DETAIL });
   const manager = r?.reportingTo?.id === user.id;
   // Someone else's request is "not found", not "forbidden": don't confirm it exists.
   if (!r || (!seesAll(user) && r.requestedBy.id !== user.id && !manager)) throw ApiError.notFound("Request not found");
@@ -169,11 +177,12 @@ export async function getById(id, user) {
   return {
     ...r,
     items,
+    adminHandles: adminHandles(r.requestedBy),
     ...(seesPrices(user) && { total: r.items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) }),
     // What this person may do here (the server checks again on every action).
     can: {
-      route: isAdmin(user) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
-      review: (manager || isAdmin(user)) && OPEN.includes(r.status),
+      route: isAdmin(user) && !adminHandles(r.requestedBy) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
+      review: (manager || isAdmin(user)) && actionable(r.status, r.requestedBy),
       restock: stocksUp(user) && OPEN.includes(r.status),
       reject: (manager || isAdmin(user)) && [STATUS.SUBMITTED, ...OPEN].includes(r.status) && r.items.every((i) => i.given === 0),
     },
@@ -240,8 +249,12 @@ function validateNew({ items, expectedDate, remarks }) {
   if (errors.length) throw ApiError.badRequest("Validation failed", [...new Set(errors)]);
 }
 
-/** Raise a request. It goes to the admin first, who picks the manager. */
+/**
+ * Raise a request. It goes to the admin first, who picks the manager; a
+ * manager's own request goes straight into review, by the admin.
+ */
 export async function create(user, data = {}) {
+  const direct = adminHandles(user);
   validateNew(data);
 
   const productIds = data.items.map((i) => i.productId);
@@ -261,12 +274,18 @@ export async function create(user, data = {}) {
         requestedById: user.id,
         expectedDate: data.expectedDate ? new Date(data.expectedDate) : null,
         remarks: data.remarks?.trim() || null,
-        status: STATUS.SUBMITTED,
-        stage: STAGE[STATUS.SUBMITTED],
+        status: direct ? STATUS.IN_REVIEW : STATUS.SUBMITTED,
+        stage: STAGE[STATUS.SUBMITTED], // "With admin" either way
+        ...(direct && { routedAt: new Date() }),
         items: {
           create: data.items.map((i) => ({ productId: i.productId, quantity: i.quantity, price: byId.get(i.productId).unitPrice })),
         },
-        timeline: { create: { event: "Request raised", eventById: user.id } },
+        timeline: {
+          create: [
+            { event: "Request raised", eventById: user.id },
+            ...(direct ? [{ event: "Raised by a manager — the admin reviews it", eventById: user.id }] : []),
+          ],
+        },
       },
       select: { id: true },
     });
@@ -289,8 +308,12 @@ export async function route(id, managerId, actor) {
   if (!isAdmin(actor)) throw ApiError.forbidden("Only an admin sends requests to managers");
   const requestId = toId(id, "Request");
   if (typeof managerId !== "string" || !managerId) throw ApiError.badRequest("Choose a manager");
-  const r = await prisma.assetRequest.findUnique({ where: { id: requestId }, select: { status: true, requestedById: true, reportingToId: true } });
+  const r = await prisma.assetRequest.findUnique({
+    where: { id: requestId },
+    select: { status: true, requestedById: true, reportingToId: true, requestedBy: { select: { role: true } } },
+  });
   if (!r) throw ApiError.notFound("Request not found");
+  if (adminHandles(r.requestedBy)) throw ApiError.conflict("A manager raised this, so there's no manager above them. Review it yourself.");
   if (![STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status)) throw ApiError.conflict(`This request is ${r.status.toLowerCase()} and can't be re-routed`);
   if (managerId === r.requestedById) throw ApiError.badRequest("Someone can't review their own request");
   if (managerId === r.reportingToId) throw ApiError.conflict("It's already with that manager");
@@ -324,7 +347,7 @@ async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
       itemStatus: true,
       requestId: true,
       product: { select: { id: true, productName: true, brand: true, unitPrice: true, category: { select: { kind: true } } } },
-      request: { select: { status: true, requestedById: true, reportingToId: true } },
+      request: { select: { status: true, requestedById: true, reportingToId: true, requestedBy: { select: { role: true } } } },
       _count: { select: { assets: true, seats: { where: { revokedOn: null } } } },
     },
   });
@@ -332,7 +355,7 @@ async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
   const manager = item.request.reportingToId === actor.id;
   const allowed = manager || isAdmin(actor) || (allowAssetManager && stocksUp(actor) && item.itemStatus === ITEM.AWAITING_STOCK);
   if (!allowed) throw ApiError.forbidden("Only the request's manager (or an admin) can do this");
-  if (!OPEN.includes(item.request.status)) throw ApiError.conflict(`This request is ${item.request.status.toLowerCase()}`);
+  if (!actionable(item.request.status, item.request.requestedBy)) throw ApiError.conflict(`This request is ${item.request.status.toLowerCase()}`);
   const still = item.quantity - item._count.assets - item._count.seats;
   if (still <= 0) throw ApiError.conflict("This line is already fully assigned");
   return { ...item, still, name: `${item.product.brand} ${item.product.productName}` };
@@ -349,13 +372,14 @@ async function settle(tx, requestId, actorId) {
     : items.some((i) => i.itemStatus === ITEM.AWAITING_STOCK)
       ? STATUS.AWAITING_STOCK
       : STATUS.FULFILLED;
-  const before = await tx.assetRequest.findUnique({ where: { id: requestId }, select: { status: true } });
+  const before = await tx.assetRequest.findUnique({ where: { id: requestId }, select: { status: true, reportingToId: true } });
   if (before.status === status) return;
   await tx.assetRequest.update({
     where: { id: requestId },
     data: {
       status,
-      stage: STAGE[status],
+      // In review with no manager = a manager's own request, with the admin.
+      stage: status === STATUS.IN_REVIEW && !before.reportingToId ? STAGE[STATUS.SUBMITTED] : STAGE[status],
       ...(status === STATUS.FULFILLED && {
         closedAt: new Date(),
         timeline: { create: { event: "Everything handed over — request fulfilled", eventById: actorId } },

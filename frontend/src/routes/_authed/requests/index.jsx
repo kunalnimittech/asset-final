@@ -51,8 +51,10 @@ function RequestsPage() {
 
   const page = usePage(shown, { reset: `${tab}|${search}` });
 
-  // New requests waiting for the admin to pick a manager.
-  const needManager = all.filter((r) => r.status === "Submitted").length;
+  // Waiting on the admin: new requests that need a manager, and managers' own
+  // requests (no one above them), which the admin reviews.
+  const needManager = all.filter((r) => r.status === "Submitted" && !r.adminHandles).length;
+  const fromManagers = all.filter((r) => r.adminHandles && (r.status === "Submitted" || (r.status === "In review" && !r.reportingTo))).length;
 
   return (
     <>
@@ -69,14 +71,25 @@ function RequestsPage() {
         )}
       </div>
 
-      {isAdmin && needManager > 0 && (
+      {isAdmin && needManager + fromManagers > 0 && (
         <div className="banner" role="status">
           <TriangleAlert {...ICON} />
           <p>
-            <strong>
-              {needManager} new {needManager === 1 ? "request needs" : "requests need"} a manager.
-            </strong>{" "}
-            Pick who reviews {needManager === 1 ? "it" : "them"} in Approvals.
+            {needManager > 0 && (
+              <>
+                <strong>
+                  {needManager} new {needManager === 1 ? "request needs" : "requests need"} a manager.
+                </strong>{" "}
+              </>
+            )}
+            {fromManagers > 0 && (
+              <>
+                <strong>
+                  {fromManagers} {fromManagers === 1 ? "request" : "requests"} from managers to review yourself.
+                </strong>{" "}
+              </>
+            )}
+            Open them in Approvals.
           </p>
           <Link to="/approvals" className="btn btn--compact">
             Open Approvals
