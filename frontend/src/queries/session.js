@@ -19,8 +19,9 @@ export const sessionQuery = () =>
 
 /**
  * What the signed-in person may do: their role's permissions plus whatever an
- * admin gave or took away. Refreshed every minute, so a change made in Setup
- * reaches them on their next page.
+ * admin gave or took away. Asked again on every page change (if older than
+ * 10 s), every 30 s while the app is open and when the tab is focused (see
+ * AppShell), so a change made in Setup shows up without signing out.
  */
 export const permissionsQuery = () =>
   queryOptions({
@@ -30,7 +31,7 @@ export const permissionsQuery = () =>
       const me = await api("/users/me");
       return me?.permissions ?? [];
     },
-    staleTime: 60_000,
+    staleTime: 10_000,
     retry: false,
   });
 

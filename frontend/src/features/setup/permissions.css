@@ -39,15 +39,23 @@
   background: var(--wash);
 }
 
+/* Table cells don't wrap (white-space: nowrap); the panel must, and it must
+   never set the table's width: width 0 + min-width 100% makes it take the
+   row's width without pushing the columns wider. */
 .perm {
   display: grid;
   gap: 14px;
-  padding: 16px 12px 18px;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  padding: 16px 24px 20px;
+  white-space: normal;
 }
 
 .perm__msg {
   margin: 0;
-  padding: 14px 12px;
+  padding: 14px 24px;
+  white-space: normal;
 }
 
 .perm__head {
@@ -59,6 +67,7 @@
 }
 
 .perm__head p {
+  flex: 1 1 280px;
   margin: 0;
   font-size: 13px;
   color: var(--ink-2);
@@ -102,7 +111,7 @@
 /* Groups side by side: two columns where there's room */
 .perm__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 12px;
   align-items: start;
 }
@@ -168,6 +177,7 @@
 
 .perm__label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
@@ -177,6 +187,7 @@
 }
 
 .perm__hint {
+  overflow-wrap: anywhere;
   font-size: 12.5px;
   line-height: 1.35;
   color: var(--ink-3);
@@ -224,6 +235,10 @@
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
+}
+
+.perm__log li {
+  overflow-wrap: anywhere;
 }
 
 .perm__log ol {

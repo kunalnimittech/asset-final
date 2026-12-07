@@ -16,7 +16,10 @@ export const Route = createFileRoute("/_authed")({
     }
     // What they may do (lib/access.js reads user.permissions). If it can't be
     // loaded, they get no extra access, only their own things.
-    const permissions = await context.queryClient.ensureQueryData(permissionsQuery()).catch(() => []);
+    // fetchQuery (not ensureQueryData) so a stale list is asked for again.
+    const permissions = await context.queryClient
+      .fetchQuery(permissionsQuery())
+      .catch(() => context.queryClient.getQueryData(permissionsQuery().queryKey) ?? []);
     return { user: { ...session.user, permissions } };
   },
   component: AppShell,

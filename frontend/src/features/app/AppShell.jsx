@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { Link, Outlet, useRouteContext, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, Outlet, useRouteContext, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Menu, Settings, UserRound, X } from "lucide-react";
 import { modulesFor, pageTitleFor, roleLabel } from "../../lib/access";
-import { sessionQuery } from "../../queries/session";
+import { permissionsQuery, sessionQuery } from "../../queries/session";
 import { reviewQuery } from "../../queries/requests";
 import { AccountMenu } from "../../components/AccountMenu";
 import { ThemeToggle } from "../../components/ThemeToggle";
@@ -21,7 +21,19 @@ export function AppShell() {
   const context = useRouteContext({ from: "/_authed" });
   // Prefer the live session so a renamed user shows up at once.
   const { data: session } = useQuery(sessionQuery());
-  const user = session?.user ? { ...session.user, permissions: context.user.permissions } : context.user;
+  // Permissions an admin changes in Setup arrive here (every 30 s, and when
+  // the tab is focused), so the menu updates without signing out.
+  const { data: livePermissions } = useQuery({ ...permissionsQuery(), refetchInterval: 30_000, refetchOnWindowFocus: true });
+  const permissions = livePermissions ?? context.user.permissions;
+  const user = { ...(session?.user ?? context.user), permissions };
+
+  // Changed? Re-run the page guards and contexts: a page they lost sends them
+  // to the dashboard, and pages read the new list.
+  const router = useRouter();
+  const changed = livePermissions && livePermissions.join() !== (context.user.permissions ?? []).join();
+  useEffect(() => {
+    if (changed) router.invalidate();
+  }, [changed, router]);
 
   // Managers: how many requests are waiting on them, shown on "To review".
   const review = useQuery({ ...reviewQuery(), enabled: user.role === "manager" });
