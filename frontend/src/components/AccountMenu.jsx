@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDown, LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ChevronsUpDown, LayoutDashboard, LogOut, Settings, UserPlus, UserRound } from "lucide-react";
 import { UserAvatar } from "./UserAvatar";
 import { useSignOut } from "../lib/use-sign-out";
 import { roleLabel } from "../lib/access";
@@ -17,6 +18,34 @@ export function AccountMenu({ user, variant = "avatar", showDashboard = false })
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const signOut = useSignOut();
+
+  // The other accounts signed in on this device (better-auth multi-session).
+  // Only asked for once the menu is open: nobody needs it before that.
+  const { data: devices } = useQuery({
+    queryKey: ["device-sessions"],
+    enabled: open,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async () => {
+      const { authClient } = await import("../lib/auth-client");
+      const { data, error } = await authClient.multiSession.listDeviceSessions();
+      return error ? [] : (data ?? []);
+    },
+  });
+  const others = (devices ?? []).filter((d) => d.user?.id && d.user.id !== user.id);
+
+  // Switching reloads the page on purpose: every cached list, count and
+  // notification belongs to the account being left behind.
+  const switchTo = useMutation({
+    mutationFn: async (sessionToken) => {
+      const { authClient } = await import("../lib/auth-client");
+      const { error } = await authClient.multiSession.setActive({ sessionToken });
+      if (error) throw new Error(error.message || "Could not switch account");
+    },
+    onSuccess: () => {
+      window.location.assign("/dashboard");
+    },
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -79,6 +108,28 @@ export function AccountMenu({ user, variant = "avatar", showDashboard = false })
             <Settings {...ICON} />
             Settings
           </Link>
+          <div className="acct__sep" />
+          {others.map((d) => (
+            <button
+              key={d.session.token}
+              type="button"
+              className="acct__item acct__switch"
+              role="menuitem"
+              disabled={switchTo.isPending}
+              onClick={() => switchTo.mutate(d.session.token)}
+            >
+              <UserAvatar user={d.user} size={24} />
+              <span className="acct__who acct__who--small">
+                <span className="acct__name">{d.user.name}</span>
+                <span className="acct__email">{d.user.email}</span>
+              </span>
+            </button>
+          ))}
+          <Link to="/login" search={{ redirect: "/dashboard", add: "1" }} className="acct__item" role="menuitem" onClick={close}>
+            <UserPlus {...ICON} />
+            Add another account
+          </Link>
+          {switchTo.isError && <p className="acct__error">{switchTo.error.message}</p>}
           <div className="acct__sep" />
           <button
             type="button"

@@ -324,3 +324,27 @@ Ye sirf dekhne se nahi girte — kaam karne se girte hain (manager chun diya, st
 
 **Kab refresh hota hai:** koi bhi cheez save karte hi (status badla, assign kiya, kuch bhi), aur jab bhi aap koi page kholte ho. Ek hi chhote call (`/api/counts`) se aata hai — sirf 5 number, 1 minute cache ke saath, aur kuch badalte hi cache apne aap saaf.
 
+---
+
+## Switch account (ek device, kai accounts)
+
+Account menu (sidebar ke neeche) me ab **doosre accounts** bhi dikhte hain jo isi browser me sign in hain, aur **"Add another account"** link hai.
+
+```
+  Account menu
+      |
+      +-- Asha Admin (abhi active)
+      +-- Manoj Manager   <- click karo, turant switch
+      +-- Esha Employee   <- click karo, turant switch
+      +-- + Add another account  -> login page, password daalo
+      +-- Sign out
+```
+
+- **Add another account:** login page khulta hai (`/login?add=1`). Jis account me aap pehle se ho wo sign out nahi hota — dono saath rehte hain.
+- **Switch:** doosre account pe click karte hi bina password ke switch ho jaata hai. Page poora reload hota hai, **jaan-boojh kar** — taaki pichle account ka koi data (list, count, notification) screen pe na bach jaye.
+- **Ek device pe zyada se zyada 5 accounts.**
+- **Sign out sab accounts ko sign out kar deta hai** (Gmail jaisa), sirf active wale ko nahi.
+- Har account ka apna sab kuch alag rehta hai: permissions, menu, counts, bell, sab active account ke hisaab se.
+
+Ye `better-auth` ke **multi-session** plugin se chalta hai. Har account ka apna session cookie hota hai; switch karne pe bas active cookie badalti hai, password dobara nahi poochha jaata.
+

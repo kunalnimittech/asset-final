@@ -19,18 +19,20 @@ export const Route = createFileRoute("/_site/login")({
   head: () => pageHead({ title: "Sign in", path: "/login", index: false }),
   validateSearch: (search) => ({
     redirect: safeRedirect(search.redirect),
+    // "Add another account": show the form even though someone is signed in.
+    ...(search.add === "1" ? { add: "1" } : {}),
     // Set by better-auth when a Google / Microsoft / Zoho sign-in fails.
     ...(typeof search.error === "string" ? { error: search.error } : {}),
   }),
   beforeLoad: async ({ context, search }) => {
     const session = await getSessionSafe(context.queryClient);
-    if (session) throw redirect({ to: search.redirect });
+    if (session && !search.add) throw redirect({ to: search.redirect });
   },
   component: LoginPage,
 });
 
 function LoginPage() {
-  const { redirect: redirectTo, error: ssoError } = Route.useSearch();
+  const { redirect: redirectTo, error: ssoError, add } = Route.useSearch();
   const [ssoStartError, setSsoStartError] = useState(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -45,6 +47,12 @@ function LoginPage() {
       return data;
     },
     onSuccess: async () => {
+      // Adding a second account to this device: load the page afresh, so none
+      // of the account we were just in is left in the cache.
+      if (add) {
+        window.location.assign(redirectTo);
+        return;
+      }
       // Force a fresh read: the cached value is the "signed out" null from beforeLoad,
       // and a cached null would bounce the user straight back to /login.
       await queryClient.fetchQuery({ ...sessionQuery(), staleTime: 0 });
@@ -59,8 +67,8 @@ function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to NimitTech Assets."
+      title={add ? "Add another account" : "Welcome back"}
+      subtitle={add ? "Sign in to the other account. The one you're already in stays signed in, and the account menu switches between them." : "Sign in to NimitTech Assets."}
       footer={
         <>
           New to NimitTech Assets?{" "}

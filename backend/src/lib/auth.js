@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
+import { multiSession } from "better-auth/plugins/multi-session";
 import { dash } from "@better-auth/infra";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma-client.js";
@@ -38,7 +39,9 @@ if (enabledProviders.microsoft) {
 
 // Zoho isn't built into better-auth, so it is added as a generic OpenID Connect
 // provider. It still signs in through the same signIn.social / callback routes.
-const plugins = [];
+// Several accounts signed in on one device (the account menu switches
+// between them), the way a browser profile holds more than one inbox.
+const plugins = [multiSession({ maximumSessions: 5 })];
 if (enabledProviders.zoho) {
   plugins.push(
     genericOAuth({
