@@ -277,3 +277,50 @@ Complaint aane ke baad admin (ya jise `complaints.assign` di ho) decide karta ha
 
 **Permissions:** `complaints.assign` (kaun theek karega ye decide karna), `technicians.view` (list + phone dekhna), `technicians.manage` (list me add/edit). Admin ke paas teeno hain. Technician role ko `technicians.view` + `complaints.view_all` milta hai, asset manager ko `technicians.view`. Bahar ke kisi bande ko bhi sirf `technicians.manage` de sakte ho taaki wo phone numbers maintain kare.
 
+---
+
+## Notifications (bell)
+
+Top bar me **bell** hai. Unread count uspe dikhta hai, click karne pe list khulti hai, aur kisi line pe click karne se wahi request/complaint khul jaati hai aur wo read ho jaati hai. "Mark all read" bhi hai. Har 1 minute me aur tab wapas kholne par apne aap refresh hota hai.
+
+**Kisko kab milta hai:**
+
+| Kya hua | Kisko jaata hai |
+| --- | --- |
+| Employee ne request raise ki | Jinke paas `requests.route` hai (admin) |
+| Manager ne apni request raise ki | Admin — "ye aapke paas hai" |
+| Admin ne request manager ko bheji | Us manager ko |
+| Manager ne stock maanga | Jinke paas `requests.restock` hai (asset manager, admin) |
+| Sab items hand over ho gaye | Jisne request ki thi |
+| Request reject hui | Jisne request ki thi, reason ke saath |
+| Complaint raise hui | Jinke paas `complaints.manage` hai + uske manager ko |
+| Complaint repair pe bheji | Jisne complaint ki + in-house fixer ko |
+| Complaint resolve hui | Jisne complaint ki, note ke saath |
+| Complaint reopen hui | `complaints.manage` wale + jo usko fix kar raha tha |
+
+**Rules:**
+- Jo kaam khud karta hai use uska notification nahi jaata.
+- "Kiske paas kaunsi permission hai" ye role defaults + user-wise grant/revoke se nikalta hai, yaani permission dete hi wo notifications bhi paane lagta hai.
+- Notification likhne me kuch gadbad ho to asli kaam (request/complaint) phir bhi ho jaata hai — error sirf log hota hai.
+- Abhi sirf **in-app** hai. Email/WhatsApp baad me.
+
+### Menu ke counts
+
+Sidebar me menu item ke aage number aata hai. Do tarah ke hain:
+
+**1. "Naya, abhi dekha nahi" (bell jaisa) — Complaints aur Requests**
+
+Ye aapke **unread notifications** ka number hai. Jaise hi aap wo complaint ya request **khologe**, uska notification read ho jaayega aur number gir jaayega — chahe aap bell se kholo ya list se. Bell me "Mark all read" dabaane se bhi ye 0 ho jaata hai.
+
+**2. "Aap pe atka kaam" (queue) — Approvals, To review, Inventory**
+
+| Menu | Number kya batata hai | Kisko |
+| --- | --- | --- |
+| Approvals | Jo requests abhi admin ke paas hain (manager nahi chuna, ya manager ki apni request) | `requests.route` walon ko |
+| To review | Jo requests aapko bheji gayi hain aur abhi "In review" hain | Manager ko |
+| Inventory | Kitni lines stock ka wait kar rahi hain | `requests.restock` / `inventory.view` walon ko |
+
+Ye sirf dekhne se nahi girte — kaam karne se girte hain (manager chun diya, stock de diya).
+
+**Kab refresh hota hai:** koi bhi cheez save karte hi (status badla, assign kiya, kuch bhi), aur jab bhi aap koi page kholte ho. Ek hi chhote call (`/api/counts`) se aata hai — sirf 5 number, 1 minute cache ke saath, aur kuch badalte hi cache apne aap saaf.
+

@@ -52,6 +52,8 @@ model User {
   uploads          ComplaintAttachment[]
   fixing           Complaint[]           @relation("ComplaintHandler")
   techniciansAdded Technician[]          @relation("TechnicianAddedBy")
+  notifications    Notification[]        @relation("NotifyFor")
+  notified         Notification[]        @relation("NotifyBy")
   permissions      UserPermission[]      @relation("PermissionHolder")
   permsGiven       UserPermission[]      @relation("PermissionGiver")
   permLog          PermissionLog[]       @relation("PermissionLogFor")
@@ -513,4 +515,27 @@ model Technician {
 
   @@index([kind, status])
   @@map("technician")
+}
+
+// ---- The bell: what happened that you should know about ----
+
+// One row per person per thing worth telling them: a request sent to them to
+// review, stock they have to find, a complaint on its way to a technician.
+// `link` is the page it opens; `readAt` is set once they've seen it.
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    String
+  user      User      @relation("NotifyFor", fields: [userId], references: [id], onDelete: Cascade)
+  kind      String    @db.VarChar(16) // request | complaint
+  title     String
+  body      String?
+  link      String // where it opens, e.g. /requests/12
+  readAt    DateTime?
+  actorId   String? // who did the thing (never notified about their own)
+  actor     User?     @relation("NotifyBy", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notification")
 }

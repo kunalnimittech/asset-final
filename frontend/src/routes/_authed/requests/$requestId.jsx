@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppWindow, ArrowLeft, History, Laptop, PackageCheck, PackagePlus, Send, X } from "lucide-react";
 import { api } from "../../../lib/api";
+import { useSeen } from "../../../lib/use-seen";
 import { requestQuery } from "../../../queries/requests";
 import { accessFor, isManager } from "../../../lib/access";
 import { peopleQuery } from "../../../queries/assets";
@@ -27,6 +28,8 @@ function RequestPage() {
   const { requestId } = Route.useParams();
   const { user } = Route.useRouteContext();
   const request = useQuery(requestQuery(requestId));
+  // Opening it clears its notification from the bell and the menu count.
+  useSeen(`/requests/${requestId}`);
   const queryClient = useQueryClient();
   // Every action changes the request, the lists and (often) stock.
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["requests"] }), queryClient.invalidateQueries({ queryKey: ["assets"] })]);

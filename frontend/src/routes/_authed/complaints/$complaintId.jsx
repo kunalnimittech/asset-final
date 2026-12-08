@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppWindow, ArrowLeft, CircleCheck, Film, Laptop, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { guard } from "../../../lib/guard";
+import { useSeen } from "../../../lib/use-seen";
 import { accessFor } from "../../../lib/access";
 import { api, uploadFile } from "../../../lib/api";
 import { fileSize, formatDate, formatDateTime } from "../../../lib/format";
@@ -29,6 +30,8 @@ function ComplaintPage() {
   const { complaintId } = Route.useParams();
   const { failed } = Route.useSearch();
   const { user } = Route.useRouteContext();
+  // Opening it clears its notification from the bell and the menu count.
+  useSeen(`/complaints/${complaintId}`);
   const query = useQuery(complaintQuery(complaintId));
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["complaints"] });

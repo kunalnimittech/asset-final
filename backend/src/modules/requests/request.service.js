@@ -3,6 +3,7 @@ import { TAG, bump, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
+import { notify, notifyPermission } from "../../lib/notify.js";
 import { HW_STATUS, addHardware, addSeats, availability, takeHardware, takeSeat } from "../assets/stock.js";
 
 // The request workflow:
@@ -307,6 +308,14 @@ export async function create(user, data = {}) {
   });
 
   await bump(TAG.REQUESTS);
+  // The admin picks the manager, so they're the ones who need to know.
+  await notifyPermission("requests.route", {
+    kind: "request",
+    title: direct ? `${created.requestNo} from ${user.name} is with you` : `${created.requestNo} needs a manager`,
+    body: direct ? "A manager raised this, so there's nobody above them: review it yourself." : `Raised by ${user.name}.`,
+    link: `/requests/${created.id}`,
+    actorId: user.id,
+  });
   return created;
 }
 
@@ -319,7 +328,7 @@ export async function route(id, managerId, actor) {
   if (typeof managerId !== "string" || !managerId) throw ApiError.badRequest("Choose a manager");
   const r = await prisma.assetRequest.findUnique({
     where: { id: requestId },
-    select: { status: true, requestedById: true, reportingToId: true, requestedBy: { select: { role: true } } },
+    select: { status: true, requestNo: true, requestedById: true, reportingToId: true, requestedBy: { select: { role: true } } },
   });
   if (!r) throw ApiError.notFound("Request not found");
   if (adminHandles(r.requestedBy)) throw ApiError.conflict("A manager raised this, so there's no manager above them. Review it yourself.");
@@ -342,6 +351,13 @@ export async function route(id, managerId, actor) {
     },
   });
   await bump(TAG.REQUESTS);
+  await notify([managerId], {
+    kind: "request",
+    title: `${r.requestNo} is with you to review`,
+    body: `${actor.name} sent it to you.`,
+    link: `/requests/${requestId}`,
+    actorId: actor.id,
+  });
 }
 
 // ---------------------------------------------------------------- manager / asset manager
@@ -398,6 +414,19 @@ async function settle(tx, requestId, actorId) {
   });
 }
 
+/** Tell the person who asked, once everything on their request has been handed over. */
+async function tellIfFulfilled(requestId, actorId) {
+  const r = await prisma.assetRequest.findUnique({ where: { id: requestId }, select: { status: true, requestNo: true, requestedById: true } });
+  if (r?.status !== STATUS.FULFILLED) return;
+  await notify([r.requestedById], {
+    kind: "request",
+    title: `${r.requestNo} is ready`,
+    body: "Everything you asked for has been handed over.",
+    link: `/requests/${requestId}`,
+    actorId,
+  });
+}
+
 /**
  * Manager (or the asset manager, once stock is in): hand out what's in stock
  * for this line. Hardware: the units picked (`assetIds`), or else as many as
@@ -440,6 +469,7 @@ export async function assignFromStock(itemId, actor, assetIds) {
     return { given: given.length, still: line.still - given.length };
   });
   await bump(TAG.REQUESTS, TAG.INVENTORY);
+  await tellIfFulfilled(line.requestId, actor.id);
   return result;
 }
 
@@ -473,6 +503,13 @@ export async function askForStock(itemId, note, actor) {
     await settle(tx, line.requestId, actor.id);
   });
   await bump(TAG.REQUESTS);
+  await notifyPermission("requests.restock", {
+    kind: "request",
+    title: `Stock needed: ${line.still} × ${line.name}`,
+    body: text,
+    link: `/requests/${line.requestId}`,
+    actorId: actor.id,
+  });
 }
 
 /**
@@ -510,6 +547,7 @@ export async function restock(itemId, body, actor) {
     await settle(tx, line.requestId, actor.id);
   });
   await bump(TAG.REQUESTS, TAG.INVENTORY);
+  await tellIfFulfilled(line.requestId, actor.id);
 }
 
 /** Manager or admin: say no, with a reason. Only before anything is handed out. */
@@ -519,7 +557,7 @@ export async function reject(id, reason, actor) {
   if (text.length < 3 || text.length > 500) throw ApiError.badRequest("Give a reason (3 to 500 characters)");
   const r = await prisma.assetRequest.findUnique({
     where: { id: requestId },
-    select: { status: true, reportingToId: true, requestedById: true, items: { select: { _count: { select: { assets: true, seats: { where: { revokedOn: null } } } } } } },
+    select: { status: true, requestNo: true, reportingToId: true, requestedById: true, items: { select: { _count: { select: { assets: true, seats: { where: { revokedOn: null } } } } } } },
   });
   if (!r) throw ApiError.notFound("Request not found");
   if (r.reportingToId !== actor.id && !reviewsAny(actor)) throw ApiError.forbidden("Only the request's manager (or an admin) can reject it");
@@ -538,4 +576,5 @@ export async function reject(id, reason, actor) {
     },
   });
   await bump(TAG.REQUESTS);
+  await notify([r.requestedById], { kind: "request", title: `${r.requestNo} was turned down`, body: text, link: `/requests/${requestId}`, actorId: actor.id });
 }

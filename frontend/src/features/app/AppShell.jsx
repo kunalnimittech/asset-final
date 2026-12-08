@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useRouteContext, useRouter, useRouterState } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Menu, Settings, UserRound, X } from "lucide-react";
 import { modulesFor, pageTitleFor, roleLabel } from "../../lib/access";
 import { permissionsQuery, sessionQuery } from "../../queries/session";
-import { reviewQuery } from "../../queries/requests";
+import { countsQuery } from "../../queries/counts";
 import { AccountMenu } from "../../components/AccountMenu";
 import { ThemeToggle } from "../../components/ThemeToggle";
+import { NotificationBell } from "../../components/NotificationBell";
 import "./app-shell.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
@@ -35,20 +36,26 @@ export function AppShell() {
     if (changed) router.invalidate();
   }, [changed, router]);
 
-  // Managers: how many requests are waiting on them, shown on "To review".
-  const review = useQuery({ ...reviewQuery(), enabled: user.role === "manager" });
-  const waitingOnMe = (review.data ?? []).filter((r) => r.status === "In review").length;
+  // The number beside a menu item: how many things are waiting on them.
+  const { data: counts } = useQuery(countsQuery());
 
   // The menu is built from what they may do (permissions, see lib/access.js).
   const nav = [
     {
       label: roleLabel(user.role),
-      items: modulesFor(user).map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: m.key === "review" ? waitingOnMe : 0 })),
+      items: modulesFor(user).map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: counts?.[m.key] ?? 0 })),
     },
     { label: "Account", items: ACCOUNT_NAV },
   ];
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Opening a page is a good moment to re-check what's waiting: the numbers
+  // beside the menu are "still on your plate", not "unread", so they only
+  // move when something really changes — but they should move at once.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ["counts"] });
+  }, [pathname, queryClient]);
   // The phone drawer remembers the page it was opened on, so moving to
   // another page closes it without an effect.
   const [drawerAt, setDrawerAt] = useState(null);
@@ -100,6 +107,7 @@ export function AppShell() {
           </button>
           <p className="app-top__title">{pageTitleFor(pathname)}</p>
           <div className="app-top__end">
+            <NotificationBell />
             <ThemeToggle />
           </div>
         </header>

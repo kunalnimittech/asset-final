@@ -13,6 +13,8 @@
     "dev:db": "docker compose -f ../docker-compose.yml up -d --wait",
     "dev:seed": "node scripts/seed-dev.js",
     "dev:fresh": "node scripts/seed-dev.js --fresh",
+    "dev:load": "node scripts/seed-load.js",
+    "dev:unload": "node scripts/seed-load.js --remove",
     "db:generate": "prisma generate && node scripts/compile-prisma-client.mjs",
     "db:migrate": "prisma migrate dev && npm run db:generate",
     "db:deploy": "prisma migrate deploy",

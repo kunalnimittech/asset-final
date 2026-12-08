@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 // Poppins, self-hosted (no request to Google): the weights the app uses.
@@ -10,7 +10,17 @@ import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "./index.css";
 
-const queryClient = new QueryClient();
+// Anything that changes data can change the numbers beside the menu (work
+// waiting on you) and the bell. Rather than remembering to refresh them at
+// every button, one rule: after any successful change, ask for both again.
+const mutationCache = new MutationCache({
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ["counts"] });
+    queryClient.invalidateQueries({ queryKey: ["notifications"] });
+  },
+});
+
+const queryClient = new QueryClient({ mutationCache });
 
 const router = createRouter({
   routeTree,

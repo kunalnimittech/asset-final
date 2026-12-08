@@ -4,6 +4,7 @@ import { deleteFile, folderPath, imagekitEnabled, slug, uploadFile } from "../..
 import { ApiError } from "../../utils/ApiError.js";
 import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
+import { notify, notifyPermission } from "../../lib/notify.js";
 import { VIDEO_TYPES } from "../../middleware/upload.js";
 
 // Complaints: someone reports a problem with their hardware or software.
@@ -228,6 +229,12 @@ export async function create(user, data = {}) {
     });
   });
   await bump(TAG.COMPLAINTS);
+  const where = { kind: "complaint", title: `${created.complaintNo}: ${title}`, body: `${user.name} · ${itemLabel}`, link: `/complaints/${created.id}`, actorId: user.id };
+  await notifyPermission("complaints.manage", where);
+  // Their manager sees their team's complaints, so tell them too. (The signed-in
+  // user carries only role and status, so the manager is looked up here.)
+  const me = await prisma.user.findUnique({ where: { id: user.id }, select: { reportingToId: true } });
+  if (me?.reportingToId) await notify([me.reportingToId], where);
   return created;
 }
 
@@ -338,7 +345,7 @@ export async function update(idParam, user, body = {}) {
   const id = toId(idParam, "Complaint");
   const c = await prisma.complaint.findUnique({
     where: { id },
-    select: { id: true, status: true, priority: true, resolutionNote: true, raisedBy: { select: { id: true, reportingToId: true } } },
+    select: { id: true, status: true, priority: true, resolutionNote: true, handlerId: true, raisedBy: { select: { id: true, reportingToId: true } } },
   });
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
 
@@ -382,6 +389,22 @@ export async function update(idParam, user, body = {}) {
     prisma.complaintTimeline.createMany({ data: events.map((event) => ({ complaintId: id, event, eventById: user.id })) }),
   ]);
   await bump(TAG.COMPLAINTS);
+  const link = `/complaints/${id}`;
+  if (handles(user)) {
+    // Tell the person who raised it what changed.
+    await notify([c.raisedBy.id], {
+      kind: "complaint",
+      title: status === STATUS.RESOLVED ? "Your complaint is fixed" : `Your complaint is now ${status.toLowerCase()}`,
+      body: status === STATUS.RESOLVED ? (note ?? c.resolutionNote ?? null) : null,
+      link,
+      actorId: user.id,
+    });
+  } else if (reopened) {
+    // They say it isn't fixed: back to whoever handles it, and whoever was on it.
+    const payload = { kind: "complaint", title: "A complaint was reopened", body: `${user.name} says it still isn't fixed.`, link, actorId: user.id };
+    await notifyPermission("complaints.manage", payload);
+    if (c.handlerId) await notify([c.handlerId], payload);
+  }
   return getById(id, user);
 }
 
@@ -464,5 +487,16 @@ export async function assign(idParam, user, body = {}) {
     }),
   ]);
   await bump(TAG.COMPLAINTS);
+  const link = `/complaints/${id}`;
+  await notify([c.raisedBy.id], {
+    kind: "complaint",
+    title: "Someone is on your complaint",
+    body: `Sent to ${ROUTE_LABEL[route]}: ${who}.`,
+    link,
+    actorId: user.id,
+  });
+  if (route === ROUTES.INTERNAL) {
+    await notify([data.handlerId], { kind: "complaint", title: "A complaint is yours to fix", body: `${user.name} sent it to you.`, link, actorId: user.id });
+  }
   return getById(id, user);
 }
