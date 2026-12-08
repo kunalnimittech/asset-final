@@ -32,6 +32,9 @@ export const PERMISSIONS = Object.freeze([
   { key: "complaints.create", group: "Complaints", label: "Raise complaints", hint: "Report a problem with their own laptop or software", risk: "low" },
   { key: "complaints.view_all", group: "Complaints", label: "See all complaints", hint: "Everyone's, not just their own and their team's", risk: "low" },
   { key: "complaints.manage", group: "Complaints", label: "Handle complaints", hint: "Change status and priority, resolve with a note, remove photos", risk: "medium" },
+  { key: "complaints.assign", group: "Complaints", label: "Send for repair", hint: "Decide who fixes it: someone in-house, or a technician from the directory", risk: "medium" },
+  { key: "technicians.view", group: "Complaints", label: "See the technician list", hint: "Names and phone numbers of the people who fix things", risk: "low" },
+  { key: "technicians.manage", group: "Complaints", label: "Edit the technician list", hint: "Add and change technicians and their phone numbers", risk: "low" },
   // Setup
   { key: "users.manage", group: "Setup", label: "Manage users", hint: "Add people, change roles and managers, deactivate", risk: "high" },
   { key: "permissions.manage", group: "Setup", label: "Manage permissions", hint: "Give and take away permissions. Admins only", risk: "high" },
@@ -46,7 +49,8 @@ export const ADMIN_ONLY = Object.freeze(["permissions.manage"]);
 // What each role can do by default.
 export const ROLE_PERMISSIONS = Object.freeze({
   [ROLES.ADMIN]: PERMISSION_KEYS,
-  [ROLES.EMPLOYEE]: ["requests.create", "complaints.create"],
+  [ROLES.EMPLOYEE]: ["requests.create", "complaints.create"],  // Fixes things: sees the directory and handles the complaints sent their way.
+  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "inventory.view", "technicians.view", "complaints.view_all"],
   [ROLES.MANAGER]: ["requests.create", "complaints.create", "assets.scan"],
   [ROLES.ASSET_MANAGER]: [
     "requests.view_all",
@@ -57,6 +61,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "assets.labels",
     "inventory.view",
     "prices.view",
+    "technicians.view",
   ],
   [ROLES.PROCURER]: [
     "requests.create",
@@ -68,7 +73,6 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "inventory.view",
     "prices.view",
   ],
-  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "inventory.view"],
   [ROLES.VENDOR]: [],
 });
 

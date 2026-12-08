@@ -97,6 +97,15 @@ export const MODULES = [
     level: (u) => (can(u, "complaints.manage") ? "full" : can(u, "complaints.view_all") ? "view" : can(u, "complaints.create") ? "own" : null),
   },
   {
+    // Who to call when something breaks: brand service, centres and shops.
+    key: "technicians",
+    path: "/technicians",
+    label: "Technicians",
+    Icon: Wrench,
+    summary: "The people who fix things, with their phone numbers: brand service, authorised centres and local shops.",
+    level: (u) => (can(u, "technicians.manage") ? "full" : can(u, "technicians.view") ? "view" : null),
+  },
+  {
     key: "procurements",
     path: "/procurements",
     label: "Procurements",

@@ -2,7 +2,7 @@ import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { deleteFile, folderPath, imagekitEnabled, slug, uploadFile } from "../../lib/imagekit.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { ROLES } from "../../constants/roles.js";
+import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
 import { VIDEO_TYPES } from "../../middleware/upload.js";
 
@@ -22,11 +22,25 @@ export const PRIORITIES = ["Low", "Medium", "High"];
 const KINDS = ["HARDWARE", "SOFTWARE"];
 const MAX_ATTACHMENTS = 6;
 const TTL = 300;
-const TAGS = [TAG.COMPLAINTS, TAG.USERS];
+const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.TECHNICIANS];
+// How a complaint gets fixed. "internal" is one of our own people; the rest
+// are technicians from the directory (modules/technicians).
+export const ROUTES = Object.freeze({ INTERNAL: "internal", WARRANTY: "warranty", OFFICIAL: "official", UNOFFICIAL: "unofficial" });
+// Which kind of technician each route needs.
+const ROUTE_KIND = Object.freeze({ warranty: "company", official: "official", unofficial: "unofficial" });
+const ROUTE_LABEL = Object.freeze({
+  internal: "someone in-house",
+  warranty: "the brand's service (under warranty)",
+  official: "an authorised service centre",
+  unofficial: "a local repair shop",
+});
 
 // Handles complaints (status, priority, note): admin, or someone given "complaints.manage".
 const handles = (user) => can(user, "complaints.manage");
-const seesAll = (user) => handles(user) || can(user, "complaints.view_all");
+// Decides who fixes it (the admin, or someone given "complaints.assign").
+const assigns = (user) => handles(user) || can(user, "complaints.assign");
+// Sending a complaint for repair means reading it first, so an assigner sees them all.
+const seesAll = (user) => assigns(user) || can(user, "complaints.view_all");
 const person = { select: { id: true, name: true, email: true, image: true } };
 const productBrief = { select: { brand: true, productName: true, subcategory: { select: { name: true } } } };
 
@@ -108,7 +122,11 @@ const loadDetail = (id) =>
       resolutionNote: true,
       resolvedAt: true,
       raisedBy: { select: { id: true, name: true, email: true, image: true, reportingToId: true, reportingTo: { select: { id: true, name: true } } } },
-      asset: { select: { id: true, assetNo: true, barcode: true, serialNumber: true, product: productBrief } },
+      asset: { select: { id: true, assetNo: true, barcode: true, serialNumber: true, warrantyTill: true, product: productBrief } },
+      repairRoute: true,
+      assignedAt: true,
+      technician: { select: { id: true, name: true, kind: true, brand: true, company: true, phone: true, email: true, status: true } },
+      handler: { select: { id: true, name: true, email: true, image: true } },
       licenseSeat: { select: { id: true, license: { select: { product: productBrief } } } },
       attachments: {
         orderBy: { id: "asc" },
@@ -125,10 +143,15 @@ export async function getById(idParam, user) {
   // Someone else's complaint reads as "not found", not "forbidden".
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
   const mine = c.raisedBy.id === user.id;
+  // Hardware in warranty goes to the brand's own service, so say it plainly.
+  const till = c.asset?.warrantyTill ?? null;
+  const warranty = c.asset ? { till, under: Boolean(till && new Date(till) > new Date()), brand: c.asset.product?.brand ?? null } : null;
   return {
     ...c,
+    warranty,
     can: {
       manage: handles(user),
+      assign: assigns(user) && c.status !== STATUS.CLOSED,
       attach: imagekitEnabled && (mine || handles(user)) && c.status !== STATUS.CLOSED && c.attachments.length < MAX_ATTACHMENTS,
       removeAttachment: handles(user) || (mine && c.status === STATUS.OPEN),
       confirm: mine && c.status === STATUS.RESOLVED,
@@ -357,6 +380,88 @@ export async function update(idParam, user, body = {}) {
       },
     }),
     prisma.complaintTimeline.createMany({ data: events.map((event) => ({ complaintId: id, event, eventById: user.id })) }),
+  ]);
+  await bump(TAG.COMPLAINTS);
+  return getById(id, user);
+}
+
+// ---------------------------------------------------------------- who fixes it
+
+/**
+ * Decide who fixes this complaint:
+ *
+ *   { route: "internal", handlerId }   one of our own people
+ *   { route: "warranty", technicianId }    the brand's service, in warranty
+ *   { route: "official" | "unofficial", technicianId }   out of warranty
+ *
+ * Picking someone moves an Open complaint to In progress. Choosing again
+ * simply hands it to someone else, with a line in the timeline either way.
+ */
+export async function assign(idParam, user, body = {}) {
+  const id = toId(idParam, "Complaint");
+  if (!assigns(user)) throw ApiError.forbidden("You can't decide who fixes a complaint");
+  const c = await prisma.complaint.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      status: true,
+      repairRoute: true,
+      raisedBy: { select: { id: true, reportingToId: true } },
+      asset: { select: { warrantyTill: true } },
+    },
+  });
+  if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
+  if (c.status === STATUS.CLOSED) throw ApiError.conflict("This complaint is closed");
+
+  const route = body.route;
+  if (!Object.values(ROUTES).includes(route)) throw ApiError.badRequest(`Choose how it gets fixed: ${Object.values(ROUTES).join(", ")}`);
+
+  let data;
+  let who;
+  if (route === ROUTES.INTERNAL) {
+    const handler = await prisma.user.findFirst({
+      where: { id: typeof body.handlerId === "string" ? body.handlerId : "", status: USER_STATUS.ACTIVE },
+      select: { id: true, name: true },
+    });
+    if (!handler) throw ApiError.badRequest("Choose who in-house is fixing it");
+    data = { handlerId: handler.id, technicianId: null };
+    who = handler.name;
+  } else {
+    // The brand's own service is only for something still in warranty.
+    if (route === ROUTES.WARRANTY) {
+      const till = c.asset?.warrantyTill;
+      if (!till || new Date(till) <= new Date()) {
+        throw ApiError.badRequest("This isn't under warranty, so the brand won't cover it. Pick an authorised centre or a local shop.");
+      }
+    }
+    const t = await prisma.technician.findUnique({
+      where: { id: Number(body.technicianId) || 0 },
+      select: { id: true, name: true, kind: true, company: true, status: true },
+    });
+    if (!t) throw ApiError.badRequest("Choose a technician");
+    if (t.status !== "Active") throw ApiError.badRequest(`${t.name} is marked inactive. Pick someone else, or make them active again.`);
+    if (t.kind !== ROUTE_KIND[route]) throw ApiError.badRequest(`${t.name} isn't ${ROUTE_LABEL[route]}. Pick someone from that list.`);
+    data = { technicianId: t.id, handlerId: null };
+    who = t.company ? `${t.name} (${t.company})` : t.name;
+  }
+
+  const started = c.status === STATUS.OPEN;
+  await prisma.$transaction([
+    prisma.complaint.update({
+      where: { id },
+      data: {
+        ...data,
+        repairRoute: route,
+        assignedAt: new Date(),
+        ...(started && { status: STATUS.IN_PROGRESS }),
+        timeline: {
+          create: [
+            { event: `${c.repairRoute ? "Handed over to" : "Sent to"} ${ROUTE_LABEL[route]}: ${who}`, eventById: user.id },
+            ...(started ? [{ event: `Status ${STATUS.OPEN} → ${STATUS.IN_PROGRESS}`, eventById: user.id }] : []),
+          ],
+        },
+      },
+    }),
   ]);
   await bump(TAG.COMPLAINTS);
   return getById(id, user);

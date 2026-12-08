@@ -24,6 +24,7 @@ import { Route as AuthedReviewRouteImport } from './routes/_authed/review'
 import { Route as AuthedScanRouteImport } from './routes/_authed/scan'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedSetupRouteImport } from './routes/_authed/setup'
+import { Route as AuthedTechniciansRouteImport } from './routes/_authed/technicians'
 import { Route as AuthedWorkOrdersRouteImport } from './routes/_authed/work-orders'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteHomeRouteImport } from './routes/_site/home'
@@ -110,6 +111,11 @@ const AuthedSetupRoute = AuthedSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedTechniciansRoute = AuthedTechniciansRouteImport.update({
+  id: '/technicians',
+  path: '/technicians',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedWorkOrdersRoute = AuthedWorkOrdersRouteImport.update({
   id: '/work-orders',
   path: '/work-orders',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
+  '/technicians': typeof AuthedTechniciansRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
+  '/technicians': typeof AuthedTechniciansRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/_authed/scan': typeof AuthedScanRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/setup': typeof AuthedSetupRoute
+  '/_authed/technicians': typeof AuthedTechniciansRoute
   '/_authed/work-orders': typeof AuthedWorkOrdersRoute
   '/_site/home': typeof SiteHomeRoute
   '/_site/login': typeof SiteLoginRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/scan'
     | '/settings'
     | '/setup'
+    | '/technicians'
     | '/work-orders'
     | '/home'
     | '/login'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/scan'
     | '/settings'
     | '/setup'
+    | '/technicians'
     | '/work-orders'
     | '/home'
     | '/login'
@@ -328,6 +339,7 @@ export interface FileRouteTypes {
     | '/_authed/scan'
     | '/_authed/settings'
     | '/_authed/setup'
+    | '/_authed/technicians'
     | '/_authed/work-orders'
     | '/_site/home'
     | '/_site/login'
@@ -454,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSetupRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/technicians': {
+      id: '/_authed/technicians'
+      path: '/technicians'
+      fullPath: '/technicians'
+      preLoaderRoute: typeof AuthedTechniciansRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/work-orders': {
       id: '/_authed/work-orders'
       path: '/work-orders'
@@ -555,6 +574,7 @@ interface AuthedRouteChildren {
   AuthedScanRoute: typeof AuthedScanRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSetupRoute: typeof AuthedSetupRoute
+  AuthedTechniciansRoute: typeof AuthedTechniciansRoute
   AuthedWorkOrdersRoute: typeof AuthedWorkOrdersRoute
   AuthedAssetCodeRoute: typeof AuthedAssetCodeRoute
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
@@ -579,6 +599,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedScanRoute: AuthedScanRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSetupRoute: AuthedSetupRoute,
+  AuthedTechniciansRoute: AuthedTechniciansRoute,
   AuthedWorkOrdersRoute: AuthedWorkOrdersRoute,
   AuthedAssetCodeRoute: AuthedAssetCodeRoute,
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,

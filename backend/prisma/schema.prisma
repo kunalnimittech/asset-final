@@ -17,42 +17,44 @@ datasource db {
 }
 
 model User {
-  id            String                @id
-  name          String
-  email         String
-  emailVerified Boolean               @default(false)
-  image         String?
+  id               String                @id
+  name             String
+  email            String
+  emailVerified    Boolean               @default(false)
+  image            String?
   // One role per user (RBAC). Holds the role's key, e.g. "employee", and
   // points at ROLE.key. Kept as a string so better-auth can read it directly.
-  role          String                @default("employee")
-  roleRef       Role                  @relation(fields: [role], references: [key], onUpdate: Cascade)
+  role             String                @default("employee")
+  roleRef          Role                  @relation(fields: [role], references: [key], onUpdate: Cascade)
   // Active or Inactive. An inactive user can't sign in, and their sessions
   // are ended the moment an admin deactivates them.
-  status        String                @default("Active")
+  status           String                @default("Active")
   // USER.reportingTo: the manager who approves this person's requests.
-  reportingToId String?
-  reportingTo   User?                 @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
-  reports       User[]                @relation("ReportsTo")
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  requests      AssetRequest[]        @relation("RequestedBy")
-  toApprove     AssetRequest[]        @relation("RequestApprover")
-  timeline      RequestTimeline[]
-  assets        Asset[]               @relation("AssetHolder")
-  seats         LicenseSeat[]         @relation("SeatHolder")
-  seatsGiven    LicenseSeat[]         @relation("SeatAssigner")
-  forwarded     RequestItem[]         @relation("ItemForwarder")
-  assetEvents   AssetHistory[]        @relation("HistoryActor")
-  assetsGot     AssetHistory[]        @relation("HistoryRecipient")
-  complaints    Complaint[]           @relation("ComplaintRaiser")
-  complaintLog  ComplaintTimeline[]
-  uploads       ComplaintAttachment[]
-  permissions   UserPermission[]      @relation("PermissionHolder")
-  permsGiven    UserPermission[]      @relation("PermissionGiver")
-  permLog       PermissionLog[]       @relation("PermissionLogFor")
-  permLogBy     PermissionLog[]       @relation("PermissionLogBy")
+  reportingToId    String?
+  reportingTo      User?                 @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
+  reports          User[]                @relation("ReportsTo")
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  requests         AssetRequest[]        @relation("RequestedBy")
+  toApprove        AssetRequest[]        @relation("RequestApprover")
+  timeline         RequestTimeline[]
+  assets           Asset[]               @relation("AssetHolder")
+  seats            LicenseSeat[]         @relation("SeatHolder")
+  seatsGiven       LicenseSeat[]         @relation("SeatAssigner")
+  forwarded        RequestItem[]         @relation("ItemForwarder")
+  assetEvents      AssetHistory[]        @relation("HistoryActor")
+  assetsGot        AssetHistory[]        @relation("HistoryRecipient")
+  complaints       Complaint[]           @relation("ComplaintRaiser")
+  complaintLog     ComplaintTimeline[]
+  uploads          ComplaintAttachment[]
+  fixing           Complaint[]           @relation("ComplaintHandler")
+  techniciansAdded Technician[]          @relation("TechnicianAddedBy")
+  permissions      UserPermission[]      @relation("PermissionHolder")
+  permsGiven       UserPermission[]      @relation("PermissionGiver")
+  permLog          PermissionLog[]       @relation("PermissionLogFor")
+  permLogBy        PermissionLog[]       @relation("PermissionLogBy")
 
   @@unique([email])
   @@index([role])
@@ -377,6 +379,16 @@ model Complaint {
   status         String                @default("Open") // Open | In progress | Resolved | Closed
   resolutionNote String?
   resolvedAt     DateTime?
+  // Who is fixing it, once the admin decides (see repairRoute):
+  //   internal  -> one of our own people (handler)
+  //   warranty  -> the brand's own service, while the asset is in warranty
+  //   official / unofficial -> an outside technician from the directory
+  repairRoute    String? // internal | warranty | official | unofficial
+  technicianId   Int?
+  technician     Technician?           @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  handlerId      String?
+  handler        User?                 @relation("ComplaintHandler", fields: [handlerId], references: [id], onDelete: SetNull)
+  assignedAt     DateTime?
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
   attachments    ComplaintAttachment[]
@@ -385,6 +397,8 @@ model Complaint {
   @@index([raisedById])
   @@index([status])
   @@index([assetId])
+  @@index([technicianId])
+  @@index([handlerId])
   @@map("complaint")
 }
 
@@ -459,4 +473,34 @@ model PermissionLog {
 
   @@index([userId, at])
   @@map("permission_log")
+}
+
+// ---- Who fixes things ----
+
+// The people the admin can hand a hardware complaint to. Kept here with their
+// phone number so nobody has to hunt for it:
+//   company    - the product brand's own service, used while it's in warranty
+//   official   - an authorised service centre, out of warranty
+//   unofficial - a local repair shop, out of warranty
+// `brand` is the make a company technician looks after (Dell, HP, ...), so the
+// right one is suggested for the asset in the complaint.
+model Technician {
+  id          Int         @id @default(autoincrement())
+  name        String
+  kind        String      @db.VarChar(12) // company | official | unofficial
+  brand       String? // the make they service (company technicians)
+  company     String? // service centre or shop name
+  phone       String      @db.VarChar(20)
+  email       String?
+  address     String?
+  notes       String?
+  status      String      @default("Active") // Active | Inactive
+  createdById String?
+  createdBy   User?       @relation("TechnicianAddedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  complaints  Complaint[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([kind, status])
+  @@map("technician")
 }

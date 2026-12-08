@@ -18,7 +18,7 @@ router.use(requireAuth, (req, _res, next) => {
 
 // Who can receive a laptop or a seat: active people, names only. Asset staff
 // need this list, but /api/users (full records) stays admin-only.
-router.get("/people", requirePermission("assets.manage", "requests.route", "users.manage"), async (_req, res) => res.json(await assets.people()));
+router.get("/people", requirePermission("assets.manage", "requests.route", "users.manage", "complaints.assign"), async (_req, res) => res.json(await assets.people()));
 
 // Scan: what's printed on the label (barcode NT-… or asset number AST-…) ->
 // everything about that asset. Needs "assets.scan".

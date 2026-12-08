@@ -98,6 +98,7 @@ Har user ka **ek hi role** hota hai. Naya user hamesha **Employee** banta hai. R
 | Assets | full | own | own | full | full | view | |
 | Scan | full | | full | full | full | | |
 | Complaints | full | own | own + team (view) | | | | |
+| Technicians | full | | | view | | view | |
 | Inventory | full | | | full | view | view | |
 | Procurements * | full | | | | full | | |
 | Work orders * | full | | | full | | full | |
@@ -224,4 +225,49 @@ Code: `backend/src/constants/permissions.js` (list + role defaults), `backend/sr
 **Koi manager na ho / employee ka manager set na ho:**
 - Employee ki request "Submitted (With admin)" pe aati hai, aur **admin use seedha handle** kar sakta hai (stock se assign, asset manager se maangna, ya reject) — kisi manager ko bheje bina. Jiske paas `requests.review` permission ho wo bhi kar sakta hai.
 - Manager ko bhejna phir bhi chalta hai (agar manager maujood ho), par ab wo zaroori nahi.
+
+---
+
+## Complaint ka repair flow (technician)
+
+Complaint aane ke baad admin (ya jise `complaints.assign` di ho) decide karta hai ki **kaun theek karega**:
+
+```
+                        Complaint (Open)
+                               |
+                   "Kaun theek karega?"
+                               |
+            +------------------+------------------+
+            |                                     |
+   Andar ka banda                         Bahar ka technician
+   (in-house)                                     |
+            |                            Asset warranty me hai?
+            |                                     |
+            |                      +--------------+--------------+
+            |                      |                             |
+            |                 HAAN: warranty              NAHI: warranty khatam
+            |                      |                             |
+            |              Brand ka apna service          +------+------+
+            |              (company technician)           |             |
+            |              brand ke hisaab se          Authorised    Local
+            |              suggest hota hai             centre        shop
+            |                      |                      |             |
+            +----------------------+----------------------+-------------+
+                                   |
+                         Complaint -> In progress
+                      (timeline me likha jaata hai)
+                                   |
+                       theek hone par: Resolved (note ke saath)
+                                   |
+                     employee confirm kare -> Closed
+```
+
+**Rules:**
+- Warranty me hai to hi **brand service** chun sakte ho. Warranty khatam ho gayi to server mana kar deta hai ("Pick an authorised centre or a local shop").
+- Technician list **Technicians** page pe hai (naam, phone, kis brand ka service, shop/company). Phone pe click karke call ho jaata hai.
+- Brand service wale technician ko asset ke **brand** ke hisaab se upar dikhaya jaata hai.
+- Kisi aur ko bhi de sakte ho baad me — "Hand it to someone else". Dono baatein timeline me aati hain.
+- Jo technician kisi complaint pe laga hai use delete nahi kar sakte, sirf **Inactive** kar sakte ho.
+
+**Permissions:** `complaints.assign` (kaun theek karega ye decide karna), `technicians.view` (list + phone dekhna), `technicians.manage` (list me add/edit). Admin ke paas teeno hain. Technician role ko `technicians.view` + `complaints.view_all` milta hai, asset manager ko `technicians.view`. Bahar ke kisi bande ko bhi sirf `technicians.manage` de sakte ho taaki wo phone numbers maintain kare.
 

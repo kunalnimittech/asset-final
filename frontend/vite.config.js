@@ -19,6 +19,7 @@ const PRIVATE = [
   "/inventory",
   "/work-orders",
   "/maintenance",
+  "/technicians",
   "/setup",
   "/preferences",
   "/profile",
