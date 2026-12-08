@@ -49,9 +49,13 @@ const routes = (user) => can(user, "requests.route");
 const seesPrices = (user) => can(user, "prices.view");
 // A manager's own request has no manager above it: the admin reviews it.
 const adminHandles = (requester) => requester?.role === ROLES.MANAGER;
-// Lines can be acted on while it's open; a manager's request also while Submitted
-// (raised before this rule, or by someone made manager since).
-const actionable = (status, requester) => OPEN.includes(status) || (status === STATUS.SUBMITTED && adminHandles(requester));
+// Lines can be acted on while a request is open. A "Submitted" request (not yet
+// sent to a manager) can also be acted on directly by whoever reviews any
+// request — the admin, or someone given "requests.review" — so an employee
+// request is never stuck when there's no manager to route it to. (A manager's
+// own request is Submitted-and-adminHandled for the same reason.)
+const actionable = (status, requester, actor) =>
+  OPEN.includes(status) || (status === STATUS.SUBMITTED && (adminHandles(requester) || (actor && reviewsAny(actor))));
 const isAdmin = (user) => user.role === ROLES.ADMIN;
 const stocksUp = (user) => can(user, "requests.restock");
 
@@ -187,7 +191,7 @@ export async function getById(id, user) {
     // What this person may do here (the server checks again on every action).
     can: {
       route: routes(user) && !adminHandles(r.requestedBy) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
-      review: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && actionable(r.status, r.requestedBy),
+      review: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && actionable(r.status, r.requestedBy, user),
       restock: stocksUp(user) && OPEN.includes(r.status),
       reject: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && [STATUS.SUBMITTED, ...OPEN].includes(r.status) && r.items.every((i) => i.given === 0),
     },
@@ -361,7 +365,7 @@ async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
   if (item.request.requestedById === actor.id && !isAdmin(actor)) throw ApiError.forbidden("You can't act on your own request");
   const allowed = manager || reviewsAny(actor) || (allowAssetManager && stocksUp(actor) && item.itemStatus === ITEM.AWAITING_STOCK);
   if (!allowed) throw ApiError.forbidden("Only the request's manager (or an admin) can do this");
-  if (!actionable(item.request.status, item.request.requestedBy)) throw ApiError.conflict(`This request is ${item.request.status.toLowerCase()}`);
+  if (!actionable(item.request.status, item.request.requestedBy, actor)) throw ApiError.conflict(`This request is ${item.request.status.toLowerCase()}`);
   const still = item.quantity - item._count.assets - item._count.seats;
   if (still <= 0) throw ApiError.conflict("This line is already fully assigned");
   return { ...item, still, name: `${item.product.brand} ${item.product.productName}` };

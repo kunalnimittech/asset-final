@@ -4,6 +4,7 @@ import { auth } from "../../lib/auth.js";
 import { TAG, bump, cacheEnabled, cacheStatus, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
+import { returnAllFromUser } from "../assets/stock.js";
 import { can } from "../../lib/permissions.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
@@ -136,30 +137,21 @@ export async function update(id, data = {}, actor) {
   const email = data.email?.toLowerCase();
   if (email) await assertEmailFree(email, id);
   if (data.reportingToId !== undefined) await assertManager(data.reportingToId, id);
-  // Stops being a manager: only once nobody reports to them and no request is
-  // waiting on them, so nothing is left without a reviewer.
-  if (current.role === ROLES.MANAGER && data.role !== undefined && data.role !== ROLES.MANAGER) {
-    const [reports, open] = await Promise.all([
-      prisma.user.count({ where: { reportingToId: id } }),
-      prisma.assetRequest.count({ where: { reportingToId: id, status: { in: ["In review", "Awaiting stock"] } } }),
-    ]);
-    if (reports || open) {
-      const why = [reports && `${reports} ${reports === 1 ? "person reports" : "people report"} to them`, open && `${open} open request${open === 1 ? " is" : "s are"} with them`]
-        .filter(Boolean)
-        .join(" and ");
-      throw ApiError.conflict(`${current.name} is still a manager: ${why}. Move those to another manager first.`);
-    }
-  }
-
+  // Stepping down as a manager (role changed away), or a manager being switched
+  // off: their team and open requests go to the admin (done in the transaction
+  // below). Nothing is blocked — the admin is always the fallback reviewer.
+  const demotingManager = current.role === ROLES.MANAGER && data.role !== undefined && data.role !== ROLES.MANAGER;
   const deactivating = data.status === USER_STATUS.INACTIVE && current.status !== USER_STATUS.INACTIVE;
+  const handedOff = demotingManager || (deactivating && current.role === ROLES.MANAGER);
   // Sessions live in Redis too. Ending them must reach Redis, or a cached
   // session would keep a deactivated person signed in: refuse while it's down.
   if (deactivating && cacheEnabled && !(await cacheStatus()).ok) {
     throw new ApiError(503, "Can't reach Redis right now, so their sessions can't be ended. Try again in a moment.");
   }
 
-  const [user] = await prisma.$transaction([
-    prisma.user.update({
+  let returned = { assets: 0, seats: 0 };
+  const user = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
       where: { id },
       data: {
         ...(data.name !== undefined && { name: data.name.trim() }),
@@ -169,8 +161,12 @@ export async function update(id, data = {}, actor) {
         ...(data.reportingToId !== undefined && { reportingToId: data.reportingToId || null }),
       },
       select: publicFields,
-    }),
-  ]);
+    });
+    if (handedOff) await handOffManagerWork(tx, id, currentUserId);
+    // Switched off: everything they hold goes back to stock; history stays.
+    if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
+    return updated;
+  });
 
   const ctx = await auth.$context;
   if (deactivating) {
@@ -183,7 +179,30 @@ export async function update(id, data = {}, actor) {
     await ctx.internalAdapter.refreshUserSessions(full);
   }
   await bump(TAG.USERS);
+  if (handedOff) await bump(TAG.REQUESTS);
+  if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   return user;
+}
+
+/**
+ * A manager steps down (demoted or switched off): detach their team and move
+ * their open requests to the admin (reportingTo = null shows as "With admin"),
+ * so no request is left without a reviewer. Employees with no manager also go
+ * to the admin — the request service lets an admin act on them directly.
+ */
+async function handOffManagerWork(tx, managerId, actorId) {
+  await tx.user.updateMany({ where: { reportingToId: managerId }, data: { reportingToId: null } });
+  const open = await tx.assetRequest.findMany({
+    where: { reportingToId: managerId, status: { in: ["In review", "Awaiting stock"] } },
+    select: { id: true, status: true },
+  });
+  if (!open.length) return;
+  const ids = open.map((r) => r.id);
+  await tx.assetRequest.updateMany({ where: { id: { in: ids } }, data: { reportingToId: null } });
+  // "In review" with no manager is shown as "With admin".
+  const inReview = open.filter((r) => r.status === "In review").map((r) => r.id);
+  if (inReview.length) await tx.assetRequest.updateMany({ where: { id: { in: inReview } }, data: { stage: "With admin" } });
+  await tx.requestTimeline.createMany({ data: ids.map((requestId) => ({ requestId, event: "Manager stepped down — now with the admin", eventById: actorId })) });
 }
 
 export async function remove(id, currentUserId) {

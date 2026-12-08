@@ -34,6 +34,25 @@ export function recordHistory(tx, assetIds, event, { byId = null, requestId = nu
 const nameOf = async (tx, userId) => (await tx.user.findUnique({ where: { id: userId }, select: { name: true } }))?.name ?? "someone";
 
 /**
+ * A person is leaving (deactivated): put everything they hold back in stock.
+ * Hardware -> "In stock" (free to hand out again); software seats -> revoked.
+ * The history rows stay, so the register still shows they once had it.
+ * Returns how many of each came back.
+ */
+export async function returnAllFromUser(tx, userId, actorId = null) {
+  const name = await nameOf(tx, userId);
+  const assets = await tx.asset.findMany({ where: { assignedToId: userId, status: HW_STATUS.ASSIGNED }, select: { id: true } });
+  if (assets.length) {
+    const ids = assets.map((a) => a.id);
+    await tx.asset.updateMany({ where: { id: { in: ids } }, data: { status: HW_STATUS.IN_STOCK, assignedToId: null, assignedOn: null, requestItemId: null } });
+    // No toUserId: this is a return, not a handout. The earlier "Assigned to <name>" row keeps the link.
+    await recordHistory(tx, ids, `Returned to stock (${name} deactivated)`, { byId: actorId });
+  }
+  const seats = await tx.licenseSeat.updateMany({ where: { userId, revokedOn: null }, data: { revokedOn: new Date() } });
+  return { assets: assets.length, seats: seats.count };
+}
+
+/**
  * Available count per product: { [productId]: number }. Hardware = items in
  * stock; software = free seats on active, unexpired licences.
  */

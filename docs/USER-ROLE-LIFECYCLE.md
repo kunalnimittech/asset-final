@@ -206,3 +206,22 @@ Role ab ek **default set of permissions** deta hai. Admin Setup → Users me kis
 
 Code: `backend/src/constants/permissions.js` (list + role defaults), `backend/src/lib/permissions.js` (`can`, `requirePermission`), `frontend/src/lib/access.js`, `frontend/src/features/setup/PermissionPanel.jsx`.
 
+---
+
+## Handover: deactivate, demote aur "koi manager nahi"
+
+**User deactivate hote hi (handover):**
+- Uske paas jitne bhi laptop/device the, wo apne aap **wapas stock me** chale jaate hain (status "In stock", kisi ke naam nahi).
+- Uske software seats **revoke** ho jaate hain.
+- **History bani rehti hai:** register me dikhta rehta hai ki ye cheez pehle uske paas thi ("Returned to stock (<naam> deactivated)" + purana "Assigned to <naam>").
+- Uske saare sessions turant khatam (login nahi kar paata).
+
+**Manager demote ya deactivate hone par (kaam admin ko):**
+- Jo log us manager ko "Reports to" karte the, un sab ka manager **null** ho jaata hai (yaani seedha admin handle karega).
+- Us manager ke paas jo **open requests** (In review / Awaiting stock) thi, wo bhi admin ke paas chali jaati hain ("With admin"), timeline me note ke saath.
+- Ab demote **block nahi hota** — admin kisi ko bhi promote/demote kar sakta hai; kaam kabhi bina reviewer ke nahi chhootta.
+
+**Koi manager na ho / employee ka manager set na ho:**
+- Employee ki request "Submitted (With admin)" pe aati hai, aur **admin use seedha handle** kar sakta hai (stock se assign, asset manager se maangna, ya reject) — kisi manager ko bheje bina. Jiske paas `requests.review` permission ho wo bhi kar sakta hai.
+- Manager ko bhejna phir bhi chalta hai (agar manager maujood ho), par ab wo zaroori nahi.
+
