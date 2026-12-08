@@ -41,6 +41,7 @@ model User {
   toApprove        AssetRequest[]        @relation("RequestApprover")
   timeline         RequestTimeline[]
   assets           Asset[]               @relation("AssetHolder")
+  assetsHeld       Asset[]               @relation("AssetHeldBefore")
   seats            LicenseSeat[]         @relation("SeatHolder")
   seatsGiven       LicenseSeat[]         @relation("SeatAssigner")
   forwarded        RequestItem[]         @relation("ItemForwarder")
@@ -266,6 +267,11 @@ model Asset {
   warrantyTill  DateTime?
   requestItemId Int? // the request line this was handed out for
   requestItem   RequestItem?   @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
+  // Set when the holder was switched off and this went back to stock on its
+  // own: switch them on again and it goes straight back to them. Cleared the
+  // moment the item is handed to anybody.
+  heldBeforeId  String?
+  heldBefore    User?          @relation("AssetHeldBefore", fields: [heldBeforeId], references: [id], onDelete: SetNull)
   history       AssetHistory[]
   complaints    Complaint[]
   createdAt     DateTime       @default(now())
@@ -273,6 +279,7 @@ model Asset {
 
   @@index([productId])
   @@index([assignedToId])
+  @@index([heldBeforeId])
   @@map("asset")
 }
 
@@ -314,6 +321,9 @@ model LicenseSeat {
   assignedById  String?
   assignedBy    User?        @relation("SeatAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
   revokedOn     DateTime? // null = seat in use; kept after revoking for history
+  // Taken away only because the holder was switched off, so it can be given
+  // back if they return (as long as the licence still has room).
+  autoRevoked   Boolean      @default(false)
   requestItemId Int? // the request line this seat was given for
   requestItem   RequestItem? @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
   complaints    Complaint[]

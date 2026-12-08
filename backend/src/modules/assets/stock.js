@@ -44,12 +44,53 @@ export async function returnAllFromUser(tx, userId, actorId = null) {
   const assets = await tx.asset.findMany({ where: { assignedToId: userId, status: HW_STATUS.ASSIGNED }, select: { id: true } });
   if (assets.length) {
     const ids = assets.map((a) => a.id);
-    await tx.asset.updateMany({ where: { id: { in: ids } }, data: { status: HW_STATUS.IN_STOCK, assignedToId: null, assignedOn: null, requestItemId: null } });
+    await tx.asset.updateMany({
+      where: { id: { in: ids } },
+      data: { status: HW_STATUS.IN_STOCK, assignedToId: null, assignedOn: null, requestItemId: null, heldBeforeId: userId },
+    });
     // No toUserId: this is a return, not a handout. The earlier "Assigned to <name>" row keeps the link.
     await recordHistory(tx, ids, `Returned to stock (${name} deactivated)`, { byId: actorId });
   }
-  const seats = await tx.licenseSeat.updateMany({ where: { userId, revokedOn: null }, data: { revokedOn: new Date() } });
+  const seats = await tx.licenseSeat.updateMany({ where: { userId, revokedOn: null }, data: { revokedOn: new Date(), autoRevoked: true } });
   return { assets: assets.length, seats: seats.count };
+}
+
+/**
+ * They're back (switched on again): give them what came off them when they
+ * left. Only what is still sitting in stock untouched — anything handed to
+ * somebody else in the meantime stays where it is. A seat comes back only if
+ * its licence still has room.
+ */
+export async function restoreToUser(tx, userId, actorId = null) {
+  const name = await nameOf(tx, userId);
+  const assets = await tx.asset.findMany({
+    where: { heldBeforeId: userId, status: HW_STATUS.IN_STOCK, assignedToId: null },
+    select: { id: true },
+  });
+  if (assets.length) {
+    const ids = assets.map((a) => a.id);
+    await tx.asset.updateMany({
+      where: { id: { in: ids } },
+      data: { status: HW_STATUS.ASSIGNED, assignedToId: userId, assignedOn: new Date(), heldBeforeId: null },
+    });
+    await recordHistory(tx, ids, `Given back to ${name} (switched on again)`, { byId: actorId, toUserId: userId });
+  }
+
+  const seats = await tx.licenseSeat.findMany({ where: { userId, autoRevoked: true, revokedOn: { not: null } }, select: { id: true, licenseId: true } });
+  let back = 0;
+  for (const seat of seats) {
+    const [licence, used, already] = await Promise.all([
+      tx.license.findUnique({ where: { id: seat.licenseId }, select: { totalSeats: true, status: true, expiresOn: true } }),
+      tx.licenseSeat.count({ where: { licenseId: seat.licenseId, revokedOn: null } }),
+      tx.licenseSeat.findFirst({ where: { licenseId: seat.licenseId, userId, revokedOn: null }, select: { id: true } }),
+    ]);
+    const live = licence && licence.status === "Active" && (!licence.expiresOn || licence.expiresOn > new Date());
+    const room = live && used < licence.totalSeats && !already;
+    // Either way the mark goes: no room means it stays plain history.
+    await tx.licenseSeat.update({ where: { id: seat.id }, data: { autoRevoked: false, ...(room && { revokedOn: null }) } });
+    if (room) back += 1;
+  }
+  return { assets: assets.length, seats: back };
 }
 
 /**
@@ -96,7 +137,7 @@ export async function takeHardware(tx, { productId, count, assetIds = null, user
   }
   await tx.asset.updateMany({
     where: { id: { in: ids } },
-    data: { status: HW_STATUS.ASSIGNED, assignedToId: userId, assignedOn: new Date(), requestItemId },
+    data: { status: HW_STATUS.ASSIGNED, assignedToId: userId, assignedOn: new Date(), requestItemId, heldBeforeId: null },
   });
   await recordHistory(tx, ids, `Assigned to ${await nameOf(tx, userId)}`, { byId, requestId, toUserId: userId });
   const assets = await tx.asset.findMany({ where: { id: { in: ids } }, select: { assetNo: true }, orderBy: { id: "asc" } });

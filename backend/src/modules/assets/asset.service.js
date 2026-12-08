@@ -97,8 +97,8 @@ export async function assignHardware(id, assignedToId, actor) {
     const row = await tx.asset.update({
       where: { id: assetId },
       data: assignedToId
-        ? { assignedToId, assignedOn: new Date(), status: HW_STATUS.ASSIGNED }
-        : { assignedToId: null, assignedOn: null, status: HW_STATUS.IN_STOCK, requestItemId: null },
+        ? { assignedToId, assignedOn: new Date(), status: HW_STATUS.ASSIGNED, heldBeforeId: null }
+        : { assignedToId: null, assignedOn: null, status: HW_STATUS.IN_STOCK, requestItemId: null, heldBeforeId: null },
       select: hardwareSelect,
     });
     const was = asset.assignedTo?.name;

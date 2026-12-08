@@ -4,7 +4,7 @@ import { auth } from "../../lib/auth.js";
 import { TAG, bump, cacheEnabled, cacheStatus, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
-import { returnAllFromUser } from "../assets/stock.js";
+import { restoreToUser, returnAllFromUser } from "../assets/stock.js";
 import { can } from "../../lib/permissions.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
@@ -142,6 +142,7 @@ export async function update(id, data = {}, actor) {
   // below). Nothing is blocked — the admin is always the fallback reviewer.
   const demotingManager = current.role === ROLES.MANAGER && data.role !== undefined && data.role !== ROLES.MANAGER;
   const deactivating = data.status === USER_STATUS.INACTIVE && current.status !== USER_STATUS.INACTIVE;
+  const reactivating = data.status === USER_STATUS.ACTIVE && current.status === USER_STATUS.INACTIVE;
   const handedOff = demotingManager || (deactivating && current.role === ROLES.MANAGER);
   // Sessions live in Redis too. Ending them must reach Redis, or a cached
   // session would keep a deactivated person signed in: refuse while it's down.
@@ -165,6 +166,8 @@ export async function update(id, data = {}, actor) {
     if (handedOff) await handOffManagerWork(tx, id, currentUserId);
     // Switched off: everything they hold goes back to stock; history stays.
     if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
+    // Switched on again: whatever came off them, and is still in stock, goes back.
+    if (reactivating) returned = await restoreToUser(tx, id, currentUserId);
     return updated;
   });
 

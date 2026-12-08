@@ -217,6 +217,12 @@ Code: `backend/src/constants/permissions.js` (list + role defaults), `backend/sr
 - **History bani rehti hai:** register me dikhta rehta hai ki ye cheez pehle uske paas thi ("Returned to stock (<naam> deactivated)" + purana "Assigned to <naam>").
 - Uske saare sessions turant khatam (login nahi kar paata).
 
+**Wapas activate karne par (apne aap):**
+- Jo cheezein uski deactivation ki wajah se stock me gayi thi aur **abhi tak stock me hi padi hain**, wo seedha uske naam wapas chali jaati hain, aur stock se minus ho jaati hain.
+- Beech me agar koi asset **kisi aur ko de diya gaya**, to wo usi ke paas rahega — wapas nahi cheena jaata.
+- Software seat tabhi wapas milti hai jab us licence me abhi bhi jagah ho. Jagah na ho to wo seat history me hi rehti hai.
+- History me dono line aati hain: "Returned to stock (<naam> deactivated)" aur "Given back to <naam> (switched on again)".
+
 **Manager demote ya deactivate hone par (kaam admin ko):**
 - Jo log us manager ko "Reports to" karte the, un sab ka manager **null** ho jaata hai (yaani seedha admin handle karega).
 - Us manager ke paas jo **open requests** (In review / Awaiting stock) thi, wo bhi admin ke paas chali jaati hain ("With admin"), timeline me note ke saath.
