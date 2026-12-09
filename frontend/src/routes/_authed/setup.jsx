@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, UserPlus, X } from "lucide-react";
+import { ChevronDown, Search, UserPlus, X } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { api } from "../../lib/api";
 import { UserAvatar } from "../../components/UserAvatar";
@@ -34,6 +34,8 @@ function SetupPage() {
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState(null); // whose permissions are open
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all"); // all | a role key | inactive
   const managesUsers = can(me, "users.manage");
   const managesPerms = can(me, "permissions.manage");
   // Warm the permission list so the first dropdown opens at once.
@@ -51,7 +53,13 @@ function SetupPage() {
   const active = all.filter((u) => u.status !== "Inactive");
   const counts = active.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] ?? 0) + 1 }), {});
   const ready = users.data && roles.data;
-  const page = usePage(all);
+
+  // A role tile (or "Switched off") narrows the list; the box searches name and email.
+  const inFilter = filter === "all" ? all : filter === "inactive" ? all.filter((u) => u.status === "Inactive") : active.filter((u) => u.role === filter);
+  const q = search.trim().toLowerCase();
+  const shown = q ? inFilter.filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(q)) : inFilter;
+  const page = usePage(shown, { reset: `${filter}|${q}` });
+  const inactiveCount = all.length - active.length;
 
   return (
     <>
@@ -70,13 +78,20 @@ function SetupPage() {
 
       {adding && ready && <AddUser roles={roles.data} managers={active.filter(isManager)} onDone={() => setAdding(false)} />}
 
-      {/* One column per role, so adding a role never wraps the row. */}
+      {/* One column per role, so adding a role never wraps the row. Each tile
+          also filters the list below it. */}
       <section className="stats stats--roles" aria-label="Active people per role" style={{ "--cols": roles.data?.length || 6 }}>
         {(roles.data ?? []).map((r) => (
-          <div key={r.key} className="stat">
+          <button
+            key={r.key}
+            type="button"
+            className="stat stat--pick"
+            aria-pressed={filter === r.key}
+            onClick={() => setFilter((f) => (f === r.key ? "all" : r.key))}
+          >
             <span className="stat__label">{r.name}</span>
             <div className="stat__value">{users.data ? (counts[r.key] ?? 0) : "—"}</div>
-          </div>
+          </button>
         ))}
       </section>
 
@@ -85,6 +100,35 @@ function SetupPage() {
           <h2>Users</h2>
           <p>Role and manager changes apply the next time that person loads a page. Deactivating signs them out at once.</p>
         </div>
+        {all.length > 0 && (
+          <div className="picker-bar">
+            <div className="chips" role="tablist" aria-label="Which people">
+              <button type="button" role="tab" aria-selected={filter === "all"} className="chip" onClick={() => setFilter("all")}>
+                Everyone
+                <span className="chip__count">{all.length}</span>
+              </button>
+              {inactiveCount > 0 && (
+                <button type="button" role="tab" aria-selected={filter === "inactive"} className="chip" onClick={() => setFilter("inactive")}>
+                  Switched off
+                  <span className="chip__count">{inactiveCount}</span>
+                </button>
+              )}
+              {filter !== "all" && filter !== "inactive" && (
+                <button type="button" role="tab" aria-selected className="chip" onClick={() => setFilter("all")}>
+                  {roles.data?.find((r) => r.key === filter)?.name ?? filter}
+                  <span className="chip__count">{inFilter.length}</span>
+                </button>
+              )}
+            </div>
+            <div className="picker-bar__tools">
+              <label className="search">
+                <Search {...ICON} />
+                <input type="search" placeholder="Name or email" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search people" />
+              </label>
+            </div>
+          </div>
+        )}
+
         <div className="panel__body">
           {(users.isPending || roles.isPending) && (
             <SkeletonTable
@@ -107,7 +151,22 @@ function SetupPage() {
               {change.error.message}
             </p>
           )}
-          {ready && (
+          {ready && shown.length === 0 && (
+            <p className="muted" style={{ margin: "8px 0" }}>
+              Nobody matches {q ? `"${search.trim()}"` : "that"}.{" "}
+              <button
+                type="button"
+                className="btn btn--compact"
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+              >
+                Show everyone
+              </button>
+            </p>
+          )}
+          {ready && shown.length > 0 && (
             <div className="table-wrap">
               <table className="table arrive">
                 <thead>
