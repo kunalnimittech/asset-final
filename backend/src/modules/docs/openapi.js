@@ -1,0 +1,634 @@
+import { PERMISSIONS } from "../../constants/permissions.js";
+import { DIAGRAMS } from "./diagrams.js";
+
+// The API, written down. Two things read this:
+//   /api/openapi.json  — the machine-readable spec (Postman, Insomnia, Swagger)
+//   /api/docs          — the page people read (docs.routes.js renders it)
+//
+// Every operation says, in plain words, what it does and who may call it.
+// Keep it next to the routes: when a route changes, change it here too.
+
+const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+const arrayOf = (name) => ({ type: "array", items: ref(name) });
+
+/** One operation. `who` is the plain-English answer to "who may call this?". */
+const op = ({ tag, summary, who, description, params = [], body, returns, codes = {} }) => ({
+  tags: [tag],
+  summary,
+  description: `${description}\n\n**Who can call it:** ${who}`,
+  ...(params.length && { parameters: params }),
+  ...(body && { requestBody: { required: true, content: { "application/json": { schema: body } } } }),
+  responses: {
+    200: { description: "Done", ...(returns && { content: { "application/json": { schema: returns } } }) },
+    401: { description: "Not signed in" },
+    403: { description: "Signed in, but not allowed to do this" },
+    ...codes,
+  },
+});
+
+const pathParam = (name, what, type = "string") => ({ name, in: "path", required: true, schema: { type }, description: what });
+const id = pathParam("id", "The record's id");
+
+// ---------------------------------------------------------------- schemas
+
+const schemas = {
+  Error: {
+    type: "object",
+    description: "Every failure comes back in this shape.",
+    properties: {
+      error: {
+        type: "object",
+        properties: {
+          message: { type: "string", example: "Give a reason (3 to 500 characters)" },
+          details: { type: "array", items: { type: "string" }, description: "Each thing that was wrong, when there is more than one" },
+        },
+      },
+    },
+  },
+  Person: {
+    type: "object",
+    description: "Just enough of a person to show their name and face.",
+    properties: { id: { type: "string" }, name: { type: "string" }, email: { type: "string" }, image: { type: "string", nullable: true } },
+  },
+  User: {
+    type: "object",
+    properties: {
+      id: { type: "string" },
+      name: { type: "string" },
+      email: { type: "string" },
+      role: { type: "string", enum: ["admin", "employee", "manager", "asset_manager", "procurer", "technician", "vendor"] },
+      status: { type: "string", enum: ["Active", "Inactive"], description: "An inactive person cannot sign in." },
+      reportingToId: { type: "string", nullable: true, description: "Their manager." },
+      permissions: { type: "array", items: { type: "string" }, description: "Only on /users/me: everything this person may do." },
+    },
+  },
+  Request: {
+    type: "object",
+    description: "Someone asking for one or more products.",
+    properties: {
+      id: { type: "integer" },
+      requestNo: { type: "string", example: "REQ-00012" },
+      status: { type: "string", enum: ["Submitted", "In review", "Awaiting stock", "Fulfilled", "Rejected"] },
+      stage: { type: "string", description: "Whose desk it is on, in words: With admin, With manager…" },
+      requestedBy: ref("Person"),
+      reportingTo: { ...ref("Person"), nullable: true, description: "The manager reviewing it. Empty means the admin has it." },
+      summary: { type: "string", description: "What was asked for, in one line." },
+      itemCount: { type: "integer" },
+      total: { type: "number", description: "Left out for people who may not see prices." },
+    },
+  },
+  Asset: {
+    type: "object",
+    description: "One physical thing: a laptop, a monitor, a phone.",
+    properties: {
+      id: { type: "integer" },
+      assetNo: { type: "string", example: "AST-00042" },
+      barcode: { type: "string", description: "What the QR label says, e.g. NT-7QF2KMX9AB." },
+      serialNumber: { type: "string", nullable: true },
+      status: { type: "string", enum: ["In stock", "Assigned", "In repair", "Retired"] },
+      assignedTo: { ...ref("Person"), nullable: true },
+      warrantyTill: { type: "string", format: "date-time", nullable: true },
+    },
+  },
+  Complaint: {
+    type: "object",
+    description: "A problem someone reported with their laptop or software.",
+    properties: {
+      id: { type: "integer" },
+      complaintNo: { type: "string", example: "CMP-00007" },
+      kind: { type: "string", enum: ["HARDWARE", "SOFTWARE"] },
+      title: { type: "string" },
+      description: { type: "string" },
+      priority: { type: "string", enum: ["Low", "Medium", "High"] },
+      status: { type: "string", enum: ["Open", "In progress", "Resolved", "Closed"] },
+      itemLabel: { type: "string", description: "What it is about, as it read at the time." },
+      raisedBy: ref("Person"),
+      repairRoute: { type: "string", nullable: true, enum: ["internal", "warranty", "official", "unofficial"] },
+      technician: { ...ref("Technician"), nullable: true },
+      handler: { ...ref("Person"), nullable: true, description: "The in-house person fixing it." },
+      warranty: {
+        type: "object",
+        nullable: true,
+        description: "Read off the asset, so the repair choice can be checked.",
+        properties: { till: { type: "string", format: "date-time", nullable: true }, under: { type: "boolean" }, brand: { type: "string", nullable: true } },
+      },
+      can: { type: "object", description: "What the person asking may do here. The server checks again on every action.", additionalProperties: { type: "boolean" } },
+    },
+  },
+  Technician: {
+    type: "object",
+    description: "Someone outside the company who repairs things. They cannot sign in — this is a phone book.",
+    properties: {
+      id: { type: "integer" },
+      name: { type: "string" },
+      kind: {
+        type: "string",
+        enum: ["company", "official", "unofficial"],
+        description: "company = the brand's own service (used while in warranty); official = an authorised centre; unofficial = a local shop.",
+      },
+      brand: { type: "string", nullable: true, description: "Which make a brand service looks after." },
+      company: { type: "string", nullable: true },
+      phone: { type: "string" },
+      status: { type: "string", enum: ["Active", "Inactive"] },
+      jobs: { type: "integer", description: "How many complaints they are on." },
+    },
+  },
+  Notification: {
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      kind: { type: "string", enum: ["request", "complaint"] },
+      title: { type: "string" },
+      body: { type: "string", nullable: true },
+      link: { type: "string", description: "The page it opens, e.g. /complaints/7" },
+      readAt: { type: "string", format: "date-time", nullable: true },
+    },
+  },
+  Counts: {
+    type: "object",
+    description: "The small number beside each menu item.",
+    properties: {
+      approvals: { type: "integer", description: "Requests sitting with the admin." },
+      review: { type: "integer", description: "Requests sent to this manager." },
+      inventory: { type: "integer", description: "Lines waiting for stock." },
+      complaints: { type: "integer", description: "Complaint news not opened yet." },
+      requests: { type: "integer", description: "Request news not opened yet." },
+    },
+  },
+  Permission: {
+    type: "object",
+    properties: {
+      key: { type: "string", example: "complaints.manage" },
+      group: { type: "string" },
+      label: { type: "string" },
+      hint: { type: "string" },
+      risk: { type: "string", enum: ["low", "medium", "high"], description: "How carefully to hand it out." },
+    },
+  },
+};
+
+// ---------------------------------------------------------------- paths
+
+const paths = {
+  "/health": {
+    get: {
+      tags: ["Health"],
+      summary: "Is the server up?",
+      description: "Says whether the database and Redis can be reached. The only route that needs no sign-in.",
+      responses: { 200: { description: "Alive" } },
+    },
+  },
+
+  // ---- Users
+  "/users/me": {
+    get: op({
+      tag: "Users",
+      summary: "Who am I?",
+      who: "anyone signed in.",
+      description: "The signed-in person, with `permissions`: the full list of what they may do. The app reads this to build the menu.",
+      returns: ref("User"),
+    }),
+  },
+  "/users": {
+    get: op({ tag: "Users", summary: "Everyone", who: "`users.manage` or `permissions.manage`.", description: "Every account, for Setup → Users.", returns: arrayOf("User") }),
+    post: op({
+      tag: "Users",
+      summary: "Add a person",
+      who: "`users.manage`. Making somebody an admin also needs `permissions.manage`.",
+      description: "Creates a sign-in with an email and a first password they can change later.",
+      body: {
+        type: "object",
+        required: ["name", "email", "password"],
+        properties: {
+          name: { type: "string" },
+          email: { type: "string" },
+          password: { type: "string", minLength: 8 },
+          role: { type: "string" },
+          reportingToId: { type: "string", nullable: true, description: "Must be an active manager." },
+        },
+      },
+      returns: ref("User"),
+      codes: { 409: { description: "That email is already in use" } },
+    }),
+  },
+  "/users/{id}": {
+    get: op({ tag: "Users", summary: "One person", who: "`users.manage` or `permissions.manage`.", description: "One account.", params: [id], returns: ref("User") }),
+    patch: op({
+      tag: "Users",
+      summary: "Change a person",
+      who: "`users.manage`. Touching an admin also needs `permissions.manage`.",
+      description:
+        "Change their name, email, role, manager or status.\n\n" +
+        "Two things happen on their own:\n" +
+        "- **Switching someone off** returns every asset they hold to stock and revokes their software seats. The history stays, so the register still shows they had it. Switching them back on returns whatever is still sitting in stock.\n" +
+        "- **A manager stepping down** (demoted or switched off) hands their team and their open requests to the admin, so nothing is left without a reviewer.",
+      params: [id],
+      body: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          email: { type: "string" },
+          role: { type: "string" },
+          status: { type: "string", enum: ["Active", "Inactive"] },
+          reportingToId: { type: "string", nullable: true },
+        },
+      },
+      returns: ref("User"),
+    }),
+    delete: op({
+      tag: "Users",
+      summary: "Delete a person",
+      who: "`users.manage`.",
+      description: "Only when they have no requests and no complaints on record. Otherwise switch them off instead, so the history survives.",
+      params: [id],
+      codes: { 204: { description: "Deleted" }, 409: { description: "They have records; switch them off instead" } },
+    }),
+  },
+  "/roles": { get: op({ tag: "Users", summary: "The role list", who: "anyone signed in.", description: "The seven roles and their display names." }) },
+
+  // ---- Permissions
+  "/permissions": {
+    get: op({
+      tag: "Permissions",
+      summary: "Every permission, and each role's defaults",
+      who: "`permissions.manage`.",
+      description: "What the Setup screen draws its checkboxes from.",
+      returns: {
+        type: "object",
+        properties: { permissions: arrayOf("Permission"), roles: { type: "object", additionalProperties: { type: "array", items: { type: "string" } } } },
+      },
+    }),
+  },
+  "/permissions/users/{id}": {
+    get: op({
+      tag: "Permissions",
+      summary: "One person's permissions",
+      who: "`permissions.manage`.",
+      description: "What they have, where each one comes from (their role, or given/taken for them), and the recent changes.",
+      params: [id],
+    }),
+    delete: op({ tag: "Permissions", summary: "Back to their role", who: "`permissions.manage`.", description: "Removes every change made for this one person.", params: [id] }),
+  },
+  "/permissions/users/{id}/{key}": {
+    put: op({
+      tag: "Permissions",
+      summary: "Turn one permission on or off",
+      who: "`permissions.manage`. Nobody can change their own.",
+      description:
+        "On means they get it even if their role doesn't; off means they lose it even if their role does. Matching their role again simply clears the change.\n\n" +
+        "Admins always have everything, so they cannot be changed, and `permissions.manage` itself is never given to one person.",
+      params: [id, pathParam("key", "The permission, e.g. complaints.manage")],
+      body: { type: "object", required: ["on"], properties: { on: { type: "boolean" }, until: { type: "string", format: "date", nullable: true, description: "Optional end date." } } },
+    }),
+  },
+
+  // ---- Products
+  "/products": {
+    get: op({ tag: "Catalog", summary: "The product catalog", who: "anyone signed in. Prices are removed for people without `prices.view`.", description: "Everything that can be asked for." }),
+  },
+
+  // ---- Requests
+  "/requests": {
+    get: op({
+      tag: "Requests",
+      summary: "Requests",
+      who: "anyone who can raise or handle them. People see all of them only with `requests.view_all`, `requests.route` or `requests.review`; everyone else sees their own.",
+      description: "One row per request with what was asked for and where it has got to.",
+      returns: arrayOf("Request"),
+    }),
+    post: op({
+      tag: "Requests",
+      summary: "Raise a request",
+      who: "`requests.create`.",
+      description:
+        "Up to 20 products, up to 50 of each; software is one seat per person, so its quantity must be 1.\n\n" +
+        "It goes to the admin first. A **manager's own** request skips that step, because nobody is above them: the admin reviews it directly.",
+      body: {
+        type: "object",
+        required: ["items"],
+        properties: {
+          items: { type: "array", items: { type: "object", required: ["productId", "quantity"], properties: { productId: { type: "integer" }, quantity: { type: "integer" } } } },
+          expectedDate: { type: "string", format: "date", nullable: true },
+          remarks: { type: "string", nullable: true },
+        },
+      },
+      codes: { 201: { description: "Raised" } },
+    }),
+  },
+  "/requests/review": { get: op({ tag: "Requests", summary: "My review queue", who: "managers.", description: "The requests an admin sent to this manager.", returns: arrayOf("Request") }) },
+  "/requests/stock-queue": {
+    get: op({ tag: "Requests", summary: "What is waiting for stock", who: "`requests.restock` or `inventory.view`.", description: "Lines a manager could not fill, oldest first, with the note they left." }),
+  },
+  "/requests/{id}": {
+    get: op({
+      tag: "Requests",
+      summary: "One request",
+      who: "the person who raised it, the manager it was sent to, or anyone who may see all.",
+      description: "The whole thing: lines, what is in stock for each, the timeline, and a `can` block saying what the person asking may do.",
+      params: [id],
+      returns: ref("Request"),
+      codes: { 404: { description: "No such request — or not one you may see. Both answer the same way on purpose." } },
+    }),
+  },
+  "/requests/{id}/route": {
+    post: op({
+      tag: "Requests",
+      summary: "Send it to a manager",
+      who: "`requests.route`.",
+      description: "Hands the request to an active manager to review. A manager's own request cannot be routed; the admin handles it.",
+      params: [id],
+      body: { type: "object", required: ["managerId"], properties: { managerId: { type: "string" } } },
+      codes: { 204: { description: "Sent" }, 409: { description: "Already closed, already with that manager, or raised by a manager" } },
+    }),
+  },
+  "/requests/{id}/reject": {
+    post: op({
+      tag: "Requests",
+      summary: "Turn it down",
+      who: "the request's manager, or anyone with `requests.review`.",
+      description: "Needs a reason. Only possible while nothing has been handed over yet.",
+      params: [id],
+      body: { type: "object", required: ["reason"], properties: { reason: { type: "string", minLength: 3, maxLength: 500 } } },
+      codes: { 204: { description: "Turned down" }, 409: { description: "Something was already handed over" } },
+    }),
+  },
+  "/requests/items/{itemId}/assign": {
+    post: op({
+      tag: "Requests",
+      summary: "Hand over what is in stock",
+      who: "the request's manager, anyone with `requests.review`, or the asset manager once stock has arrived.",
+      description:
+        "Hands over the exact units picked (`assetIds`), or as many as are free. Software gives one seat.\n\n" +
+        "Two people cannot give away the same laptop: the rows are locked while they are taken.",
+      params: [pathParam("itemId", "The request line", "integer")],
+      body: { type: "object", properties: { assetIds: { type: "array", items: { type: "integer" }, description: "Hardware only: which shelf units to hand over." } } },
+      codes: { 409: { description: "None in stock any more, or the line is already filled" } },
+    }),
+  },
+  "/requests/items/{itemId}/ask-stock": {
+    post: op({
+      tag: "Requests",
+      summary: "Ask the asset manager for it",
+      who: "the request's manager, or anyone with `requests.review`.",
+      description: "Marks the line as waiting for stock and leaves a note for whoever buys it.",
+      params: [pathParam("itemId", "The request line", "integer")],
+      body: { type: "object", required: ["note"], properties: { note: { type: "string", minLength: 3, maxLength: 500 } } },
+      codes: { 204: { description: "Asked" } },
+    }),
+  },
+  "/requests/items/{itemId}/restock": {
+    post: op({
+      tag: "Requests",
+      summary: "The stock arrived",
+      who: "`requests.restock`.",
+      description: "Hardware: one serial number per item (blanks allowed). Software: the licence grows by the seats needed. Either way it goes straight to the person who asked.",
+      params: [pathParam("itemId", "The request line", "integer")],
+      body: { type: "object", properties: { serialNumbers: { type: "array", items: { type: "string" }, description: "Hardware only: one per item." } } },
+      codes: { 204: { description: "Added and handed over" } },
+    }),
+  },
+
+  // ---- Assets
+  "/assets/hardware": {
+    get: op({
+      tag: "Assets",
+      summary: "Laptops and devices",
+      who: "everyone signed in: their own, or all of them with `assets.view_all`, `assets.manage` or `assets.labels`.",
+      description: "One row per physical item.",
+      returns: arrayOf("Asset"),
+    }),
+  },
+  "/assets/hardware/{id}": {
+    patch: op({
+      tag: "Assets",
+      summary: "Hand it over, or take it back",
+      who: "`assets.manage`.",
+      description: "Send a person's id to hand it to them, or `null` to put it back in stock. Either way it is written into the asset's history.",
+      params: [pathParam("id", "The asset", "integer")],
+      body: { type: "object", properties: { assignedToId: { type: "string", nullable: true } } },
+      returns: ref("Asset"),
+    }),
+  },
+  "/assets/scan/{code}": {
+    get: op({
+      tag: "Assets",
+      summary: "Scan a label",
+      who: "`assets.scan`.",
+      description: "Give what is printed on the QR label (`NT-…`) or the asset number (`AST-…`) and get everything about that item: who has it, its warranty, and its whole history.",
+      params: [pathParam("code", "The barcode or asset number")],
+      codes: { 404: { description: "Nothing with that code" } },
+    }),
+  },
+  "/assets/people": {
+    get: op({ tag: "Assets", summary: "Who can receive things", who: "`assets.manage`, `requests.route`, `users.manage` or `complaints.assign`.", description: "Active people, names only.", returns: arrayOf("Person") }),
+  },
+  "/assets/given": { get: op({ tag: "Assets", summary: "What has been handed out", who: "managers (what they gave) and asset staff (everything).", description: "Returned items stay on the list, marked as returned." }) },
+  "/assets/team": { get: op({ tag: "Assets", summary: "What my team holds", who: "managers.", description: "Everything the people reporting to them have right now." }) },
+  "/assets/stock": { get: op({ tag: "Assets", summary: "Stock levels", who: "`inventory.view` or `assets.view_all`.", description: "Per product: free, in use, and still wanted by open requests." }) },
+  "/assets/software/mine": { get: op({ tag: "Assets", summary: "My software seats", who: "anyone signed in.", description: "The licence seats this person holds." }) },
+  "/assets/software/licenses": { get: op({ tag: "Assets", summary: "Licences", who: "`assets.view_all` or `assets.manage`.", description: "Every licence with its seats and who holds them." }) },
+  "/assets/software/licenses/{id}/seats": {
+    post: op({
+      tag: "Assets",
+      summary: "Give a seat",
+      who: "`assets.manage`.",
+      description: "One seat per person per licence.",
+      params: [pathParam("id", "The licence", "integer")],
+      body: { type: "object", required: ["userId"], properties: { userId: { type: "string" } } },
+      codes: { 201: { description: "Given" }, 409: { description: "No free seats, or they already hold one" } },
+    }),
+  },
+  "/assets/software/seats/{seatId}": {
+    delete: op({
+      tag: "Assets",
+      summary: "Take a seat back",
+      who: "`assets.manage`.",
+      description: "The row stays, marked as taken back, so the history survives.",
+      params: [pathParam("seatId", "The seat", "integer")],
+      codes: { 204: { description: "Taken back" } },
+    }),
+  },
+
+  // ---- Complaints
+  "/complaints": {
+    get: op({
+      tag: "Complaints",
+      summary: "Complaints",
+      who: "everyone who may raise or handle them. All of them with `complaints.view_all`, `complaints.manage` or `complaints.assign`; a manager also sees their team's; everyone else their own.",
+      description: "One row per reported problem.",
+      returns: arrayOf("Complaint"),
+    }),
+    post: op({
+      tag: "Complaints",
+      summary: "Report a problem",
+      who: "`complaints.create`.",
+      description: "About one of your own laptops, one of your own software seats, or neither (`Other`, e.g. the office wifi).",
+      body: {
+        type: "object",
+        required: ["kind", "title", "description"],
+        properties: {
+          kind: { type: "string", enum: ["HARDWARE", "SOFTWARE"] },
+          title: { type: "string", minLength: 3, maxLength: 120 },
+          description: { type: "string", minLength: 10, maxLength: 2000 },
+          priority: { type: "string", enum: ["Low", "Medium", "High"] },
+          assetId: { type: "integer", nullable: true, description: "Hardware: must be assigned to you." },
+          licenseSeatId: { type: "integer", nullable: true, description: "Software: must be a seat you hold." },
+          other: { type: "string", nullable: true, description: "When it is about neither." },
+        },
+      },
+      codes: { 201: { description: "Raised" } },
+    }),
+  },
+  "/complaints/my-items": { get: op({ tag: "Complaints", summary: "What I could complain about", who: "anyone who may raise one.", description: "The laptops and seats this person holds, for the form's picker." }) },
+  "/complaints/{id}": {
+    get: op({ tag: "Complaints", summary: "One complaint", who: "the person who raised it, their manager, or anyone who may see all.", description: "Everything: photos, timeline, warranty, and what the person asking may do.", params: [id], returns: ref("Complaint") }),
+    patch: op({
+      tag: "Complaints",
+      summary: "Move it along",
+      who: "`complaints.manage` changes status, priority and the note. The person who raised it may only close it once it is resolved, or reopen it.",
+      description: "Marking it **Resolved** needs a note saying what was done.",
+      params: [id],
+      body: { type: "object", properties: { status: { type: "string", enum: ["Open", "In progress", "Resolved", "Closed"] }, priority: { type: "string" }, resolutionNote: { type: "string" } } },
+      returns: ref("Complaint"),
+    }),
+  },
+  "/complaints/{id}/assign": {
+    post: op({
+      tag: "Complaints",
+      summary: "Decide who fixes it",
+      who: "`complaints.assign` or `complaints.manage`.",
+      description:
+        "Four ways:\n" +
+        "- `internal` — somebody in-house, with `handlerId`\n" +
+        "- `warranty` — the brand's own service. Only while the item really is in warranty\n" +
+        "- `official` — an authorised service centre\n" +
+        "- `unofficial` — a local repair shop\n\n" +
+        "The last three take a `technicianId`, and its kind has to match the route. Picking somebody moves an open complaint to **In progress**.",
+      params: [id],
+      body: {
+        type: "object",
+        required: ["route"],
+        properties: { route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] }, technicianId: { type: "integer" }, handlerId: { type: "string" } },
+      },
+      returns: ref("Complaint"),
+    }),
+  },
+  "/complaints/{id}/attachments": {
+    post: {
+      tags: ["Complaints"],
+      summary: "Add a photo or a video",
+      description:
+        "One file per call, as `multipart/form-data` in the field `file`. Up to 6 per complaint, 4 MB each (the host refuses anything bigger).\n\n" +
+        "The file goes to ImageKit; only its link is kept here. If the upload succeeds but the database write fails, the file is deleted again so nothing is orphaned.\n\n" +
+        "**Who can call it:** the person who raised it, or whoever handles complaints.",
+      parameters: [id],
+      requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", properties: { file: { type: "string", format: "binary" } } } } } },
+      responses: { 201: { description: "Added" }, 400: { description: "Not a photo or video, or too big" }, 503: { description: "ImageKit is not set up on this server" } },
+    },
+  },
+  "/complaints/{id}/attachments/{attachmentId}": {
+    delete: op({
+      tag: "Complaints",
+      summary: "Remove a photo",
+      who: "whoever handles complaints, or the person who raised it while it is still open.",
+      description: "Deletes it from ImageKit too.",
+      params: [id, pathParam("attachmentId", "The photo or video", "integer")],
+      codes: { 204: { description: "Removed" } },
+    }),
+  },
+
+  // ---- Technicians
+  "/technicians": {
+    get: op({ tag: "Technicians", summary: "The repair phone book", who: "`technicians.view`, `technicians.manage` or `complaints.assign`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("Technician") }),
+    post: op({
+      tag: "Technicians",
+      summary: "Add one",
+      who: "`technicians.manage` — which can be given to an office person who needs nothing else.",
+      description: "Name, kind and phone are required. `brand` only matters for brand service.",
+      body: { type: "object", required: ["name", "kind", "phone"], properties: { name: { type: "string" }, kind: { type: "string", enum: ["company", "official", "unofficial"] }, phone: { type: "string" }, brand: { type: "string" }, company: { type: "string" }, email: { type: "string" }, notes: { type: "string" } } },
+      returns: ref("Technician"),
+      codes: { 201: { description: "Added" } },
+    }),
+  },
+  "/technicians/{id}": {
+    patch: op({ tag: "Technicians", summary: "Change one", who: "`technicians.manage`.", description: "Including switching them to Inactive.", params: [pathParam("id", "The technician", "integer")], body: ref("Technician"), returns: ref("Technician") }),
+    delete: op({
+      tag: "Technicians",
+      summary: "Remove one",
+      who: "`technicians.manage`.",
+      description: "Only while no complaint points at them. Otherwise set them to Inactive, so the record survives.",
+      params: [pathParam("id", "The technician", "integer")],
+      codes: { 204: { description: "Removed" }, 409: { description: "They are on a complaint; set them Inactive instead" } },
+    }),
+  },
+
+  // ---- Notifications
+  "/notifications": {
+    get: op({
+      tag: "Notifications",
+      summary: "My bell",
+      who: "anyone signed in. You only ever see your own.",
+      description: "The 30 most recent, newest first, and how many are unread.",
+      returns: { type: "object", properties: { rows: arrayOf("Notification"), unread: { type: "integer" } } },
+    }),
+  },
+  "/notifications/read": {
+    post: op({
+      tag: "Notifications",
+      summary: "Mark as read",
+      who: "anyone signed in.",
+      description: "`ids` marks those. `link` marks everything pointing at one page — the app sends this when you open a request or a complaint, so the bell and the menu number both drop. An empty body marks everything.",
+      body: { type: "object", properties: { ids: { type: "array", items: { type: "integer" } }, link: { type: "string", example: "/complaints/7" } } },
+    }),
+  },
+  "/counts": {
+    get: op({
+      tag: "Notifications",
+      summary: "The numbers beside the menu",
+      who: "anyone signed in.",
+      description:
+        "Five numbers, keyed the way the menu is.\n\n" +
+        "`complaints` and `requests` are **news you have not opened**, so they clear when you open the thing. `approvals`, `review` and `inventory` are **work still waiting on you**, so they only drop when you actually do it.",
+      returns: ref("Counts"),
+    }),
+  },
+};
+
+// ---------------------------------------------------------------- the spec
+
+export const openapi = () => ({
+  openapi: "3.1.0",
+  info: {
+    title: "NimitTech Assets API",
+    version: "1.0.0",
+    description:
+      "The API behind NimitTech Assets: who asked for what, who has what, what is broken, and who may do what.\n\n" +
+      "**Signing in.** Every route except `/health` needs a session. Sign in at `POST /api/auth/sign-in/email` with an email and password; the answer sets a cookie that the browser sends from then on.\n\n" +
+      "**Being allowed.** A role gives a starting set of permissions, and an admin can add or remove single permissions for one person. Each operation below says who may call it. The server checks again every time — a hidden menu item is not security.\n\n" +
+      "**When something is refused.** Anything you are not allowed to *see* answers 404, not 403, so the API never confirms that a record exists. Anything you are not allowed to *do* answers 403.",
+  },
+  servers: [
+    { url: "/api", description: "This server" },
+    { url: "http://localhost:3000/api", description: "Your laptop" },
+  ],
+  tags: [
+    { name: "Health", description: "Is it up?" },
+    { name: "Users", description: "Accounts, roles and who reports to whom." },
+    { name: "Permissions", description: "What one person may do, on top of what their role gives." },
+    { name: "Catalog", description: "The products that can be asked for." },
+    { name: "Requests", description: "Asking for things, and the journey from asked to handed over." },
+    { name: "Assets", description: "Laptops, devices and software seats: who holds them and their history." },
+    { name: "Complaints", description: "Reported problems, their photos, and who is fixing them." },
+    { name: "Technicians", description: "The phone book of people who repair things." },
+    { name: "Notifications", description: "The bell, and the numbers beside the menu." },
+  ],
+  components: {
+    securitySchemes: { session: { type: "apiKey", in: "cookie", name: "better-auth.session_token", description: "Set for you by signing in." } },
+    schemas,
+  },
+  security: [{ session: [] }],
+  paths,
+  // Carried in the spec so the app's Developer page can draw them too.
+  "x-diagrams": DIAGRAMS,
+  "x-permissions": PERMISSIONS,
+});

@@ -10,6 +10,7 @@ import permissionRoutes from "../modules/permissions/permission.routes.js";
 import technicianRoutes from "../modules/technicians/technician.routes.js";
 import notificationRoutes from "../modules/notifications/notification.routes.js";
 import countRoutes from "../modules/counts/count.routes.js";
+import docsRoutes from "../modules/docs/docs.routes.js";
 
 // Register every module here. New module = one new line.
 const router = Router();
@@ -25,5 +26,7 @@ router.use("/permissions", permissionRoutes);
 router.use("/technicians", technicianRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/counts", countRoutes);
+// /api/docs and /api/openapi.json — mounted at the root of /api, not under a name.
+router.use("/", docsRoutes);
 
 export default router;

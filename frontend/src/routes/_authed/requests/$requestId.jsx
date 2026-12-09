@@ -247,7 +247,15 @@ function Line({ item, request: r, onDone, canScan }) {
   const units = item.units ?? [];
   const [picked, setPicked] = useState(() => units.slice(0, Math.max(still, 0)).map((u) => u.id));
   const pickedNow = picked.filter((id) => units.some((u) => u.id === id));
-  const togglePick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < still ? [...p, id] : p));
+  const togglePick = (id) =>
+    setPicked((p) => {
+      if (p.includes(id)) return p.filter((x) => x !== id);
+      if (p.length < still) return [...p, id];
+      // Already holding as many as the line needs: the one just clicked takes
+      // the place of the oldest pick, so no row is ever dead to a click. With
+      // one needed, that makes the list behave like a set of radio buttons.
+      return [...p.slice(1), id];
+    });
   const name = `${item.product.brand} ${item.product.productName}`;
 
   const assign = useMutation({
@@ -359,7 +367,7 @@ function Line({ item, request: r, onDone, canScan }) {
       {(managerCan || stockCan) && !software && units.length > 0 && (
         <div className="units">
           <p className="units__head muted">
-            On the shelf — pick {still === 1 ? "the one" : `up to ${still}`} to hand over. Open one to see its history first.
+            On the shelf — pick {still === 1 ? "the one" : `${still}`} to hand over; picking another swaps it. Open one to see its history first.
           </p>
           <ul className="units__list">
             {units.map((u) => {
@@ -368,7 +376,7 @@ function Line({ item, request: r, onDone, canScan }) {
               return (
                 <li key={u.id} className="unit" data-on={on || undefined}>
                   <label className="unit__pick">
-                    <input type="checkbox" checked={on} disabled={!on && pickedNow.length >= still} onChange={() => togglePick(u.id)} />
+                    <input type="checkbox" checked={on} onChange={() => togglePick(u.id)} aria-label={`Hand over ${u.assetNo}`} />
                     <strong className="mono-num">{u.assetNo}</strong>
                     <span className="muted">{u.serialNumber ?? "No serial"}</span>
                     <span className={warrantyOver ? "unit__warn" : "muted"}>

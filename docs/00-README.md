@@ -5,6 +5,14 @@ Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali 
 
 > Last updated: **1 Dec 2026** (code ke saath mila ke). Code badle to yahan bhi badlo.
 
+**Jaldi me ho? Ye teen padho:**
+
+| Kya | Kahan |
+| --- | --- |
+| Poore project ka overview — modules, unka aapas ka rishta, aur **kahan abhi tootta hai** | [OVERVIEW.md](OVERVIEW.md) |
+| Kaun kya kar sakta hai, step by step | [USER-ROLE-LIFECYCLE.md](USER-ROLE-LIFECYCLE.md) |
+| API ki poori list, har endpoint plain English me + har module ka diagram | server chalao, phir **`/api/docs`** (machine ke liye `/api/openapi.json`) |
+
 ```
    START
      |

@@ -254,3 +254,25 @@
     transition: none;
   }
 }
+
+/* ---- Phones ---- */
+
+@media (max-width: 560px) {
+  .perm {
+    padding: 14px 16px 18px;
+  }
+
+  .perm__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .perm__tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .perm__log ol {
+    padding-left: 16px;
+  }
+}

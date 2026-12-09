@@ -53,6 +53,14 @@ function AssetPage() {
   const a = asset.data;
   const software = a.product.category.kind === "SOFTWARE";
   const w = a.warranty;
+  // "Came from": the request it was handed out for, or — when an admin handed
+  // it over straight from the register — who did that, and when. The newest
+  // history row is what put it where it is now.
+  const last = a.history?.[a.history.length - 1];
+  const handover =
+    a.status === "Assigned" && last?.eventBy
+      ? { who: last.eventBy.name, hint: `Handed over ${formatDate(last.eventTime)}` }
+      : { who: null, hint: a.status === "Assigned" ? "Handed over directly" : "On the shelf" };
 
   return (
     <>
@@ -109,10 +117,10 @@ function AssetPage() {
                 {a.request.requestNo}
               </Link>
             ) : (
-              <span className="muted">—</span>
+              handover.who ?? <span className="muted">—</span>
             )}
           </div>
-          <div className="stat__hint">{a.request ? "The request it was handed out for" : "Not from a request"}</div>
+          <div className="stat__hint">{a.request ? "The request it was handed out for" : handover.hint}</div>
         </div>
       </section>
 

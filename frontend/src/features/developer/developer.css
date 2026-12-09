@@ -1,0 +1,163 @@
+/* The Developer page: the API, drawn from the server's own description. */
+
+.dev__group {
+  margin-top: 24px;
+}
+
+.dev__groupHead h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dev__groupHead p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+/* The module's picture: plain text, so it reads the same everywhere */
+.dev__diagram {
+  margin: 12px 0 0;
+  padding: 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 12.5px/1.5 var(--mono, Consolas, monospace);
+  color: var(--ink-2);
+}
+
+.dev__op {
+  margin-top: 12px;
+}
+
+.dev__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dev__method {
+  flex: none;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font: 600 11px/1 var(--mono, Consolas, monospace);
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--ink-2);
+}
+
+.dev__method[data-m="get"] {
+  background: #15803d;
+}
+.dev__method[data-m="post"] {
+  background: var(--accent-fill);
+}
+.dev__method[data-m="patch"],
+.dev__method[data-m="put"] {
+  background: #b45309;
+}
+.dev__method[data-m="delete"] {
+  background: var(--danger);
+}
+
+.dev__path {
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.dev__body > p {
+  color: var(--ink-2);
+}
+
+.dev__body h3 {
+  margin: 16px 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.dev__body ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.dev__fields,
+.dev__codes {
+  list-style: none;
+  padding: 0;
+}
+
+.dev__fields li,
+.dev__codes li {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13.5px;
+}
+
+.dev__fields li:last-child,
+.dev__codes li:last-child {
+  border-bottom: 0;
+}
+
+.dev__type {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.dev__req {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.dev__note {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.dev__codes b {
+  display: inline-block;
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--danger);
+}
+
+.dev__codes b[data-ok] {
+  color: var(--ok);
+}
+
+/* ---- Phones ---- */
+
+@media (max-width: 560px) {
+  .dev__diagram {
+    /* Scrolls on its own, edge to edge, rather than widening the page. */
+    margin-inline: -16px;
+    border-radius: 0;
+    padding: 14px 16px;
+    font-size: 11.5px;
+  }
+
+  .dev__line {
+    gap: 8px;
+  }
+
+  .dev__path {
+    font-size: 12.5px;
+  }
+
+  .dev__groupHead h2 {
+    font-size: 16px;
+  }
+
+  .dev__fields li,
+  .dev__codes li {
+    font-size: 13px;
+  }
+}

@@ -14,6 +14,7 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AuthedApprovalsRouteImport } from './routes/_authed/approvals'
 import { Route as AuthedAssetsRouteImport } from './routes/_authed/assets'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedDeveloperRouteImport } from './routes/_authed/developer'
 import { Route as AuthedInventoryRouteImport } from './routes/_authed/inventory'
 import { Route as AuthedLabelsRouteImport } from './routes/_authed/labels'
 import { Route as AuthedMaintenanceRouteImport } from './routes/_authed/maintenance'
@@ -34,6 +35,8 @@ import { Route as AuthedAssetCodeRouteImport } from './routes/_authed/asset/$cod
 import { Route as AuthedComplaintsIndexRouteImport } from './routes/_authed/complaints/index'
 import { Route as AuthedComplaintsComplaintIdRouteImport } from './routes/_authed/complaints/$complaintId'
 import { Route as AuthedComplaintsNewRouteImport } from './routes/_authed/complaints/new'
+import { Route as AuthedDocsIndexRouteImport } from './routes/_authed/docs/index'
+import { Route as AuthedDocsTopicRouteImport } from './routes/_authed/docs/$topic'
 import { Route as AuthedRequestsIndexRouteImport } from './routes/_authed/requests/index'
 import { Route as AuthedRequestsRequestIdRouteImport } from './routes/_authed/requests/$requestId'
 import { Route as AuthedRequestsNewRouteImport } from './routes/_authed/requests/new'
@@ -59,6 +62,11 @@ const AuthedAssetsRoute = AuthedAssetsRouteImport.update({
 const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedDeveloperRoute = AuthedDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedInventoryRoute = AuthedInventoryRouteImport.update({
@@ -162,6 +170,16 @@ const AuthedComplaintsNewRoute = AuthedComplaintsNewRouteImport.update({
   path: '/complaints/new',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedDocsIndexRoute = AuthedDocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedDocsTopicRoute = AuthedDocsTopicRouteImport.update({
+  id: '/docs/$topic',
+  path: '/docs/$topic',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedRequestsIndexRoute = AuthedRequestsIndexRouteImport.update({
   id: '/requests/',
   path: '/requests/',
@@ -183,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/approvals': typeof AuthedApprovalsRoute
   '/assets': typeof AuthedAssetsRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/developer': typeof AuthedDeveloperRoute
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
   '/maintenance': typeof AuthedMaintenanceRoute
@@ -201,9 +220,11 @@ export interface FileRoutesByFullPath {
   '/asset/$code': typeof AuthedAssetCodeRoute
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
+  '/docs/$topic': typeof AuthedDocsTopicRoute
   '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/requests/new': typeof AuthedRequestsNewRoute
   '/complaints/': typeof AuthedComplaintsIndexRoute
+  '/docs/': typeof AuthedDocsIndexRoute
   '/requests/': typeof AuthedRequestsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -211,6 +232,7 @@ export interface FileRoutesByTo {
   '/approvals': typeof AuthedApprovalsRoute
   '/assets': typeof AuthedAssetsRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/developer': typeof AuthedDeveloperRoute
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
   '/maintenance': typeof AuthedMaintenanceRoute
@@ -229,9 +251,11 @@ export interface FileRoutesByTo {
   '/asset/$code': typeof AuthedAssetCodeRoute
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
+  '/docs/$topic': typeof AuthedDocsTopicRoute
   '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/requests/new': typeof AuthedRequestsNewRoute
   '/complaints': typeof AuthedComplaintsIndexRoute
+  '/docs': typeof AuthedDocsIndexRoute
   '/requests': typeof AuthedRequestsIndexRoute
 }
 export interface FileRoutesById {
@@ -241,6 +265,7 @@ export interface FileRoutesById {
   '/_authed/approvals': typeof AuthedApprovalsRoute
   '/_authed/assets': typeof AuthedAssetsRoute
   '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/_authed/developer': typeof AuthedDeveloperRoute
   '/_authed/inventory': typeof AuthedInventoryRoute
   '/_authed/labels': typeof AuthedLabelsRoute
   '/_authed/maintenance': typeof AuthedMaintenanceRoute
@@ -260,9 +285,11 @@ export interface FileRoutesById {
   '/_authed/asset/$code': typeof AuthedAssetCodeRoute
   '/_authed/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/_authed/complaints/new': typeof AuthedComplaintsNewRoute
+  '/_authed/docs/$topic': typeof AuthedDocsTopicRoute
   '/_authed/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/_authed/requests/new': typeof AuthedRequestsNewRoute
   '/_authed/complaints/': typeof AuthedComplaintsIndexRoute
+  '/_authed/docs/': typeof AuthedDocsIndexRoute
   '/_authed/requests/': typeof AuthedRequestsIndexRoute
 }
 export interface FileRouteTypes {
@@ -272,6 +299,7 @@ export interface FileRouteTypes {
     | '/approvals'
     | '/assets'
     | '/dashboard'
+    | '/developer'
     | '/inventory'
     | '/labels'
     | '/maintenance'
@@ -290,9 +318,11 @@ export interface FileRouteTypes {
     | '/asset/$code'
     | '/complaints/$complaintId'
     | '/complaints/new'
+    | '/docs/$topic'
     | '/requests/$requestId'
     | '/requests/new'
     | '/complaints/'
+    | '/docs/'
     | '/requests/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -300,6 +330,7 @@ export interface FileRouteTypes {
     | '/approvals'
     | '/assets'
     | '/dashboard'
+    | '/developer'
     | '/inventory'
     | '/labels'
     | '/maintenance'
@@ -318,9 +349,11 @@ export interface FileRouteTypes {
     | '/asset/$code'
     | '/complaints/$complaintId'
     | '/complaints/new'
+    | '/docs/$topic'
     | '/requests/$requestId'
     | '/requests/new'
     | '/complaints'
+    | '/docs'
     | '/requests'
   id:
     | '__root__'
@@ -329,6 +362,7 @@ export interface FileRouteTypes {
     | '/_authed/approvals'
     | '/_authed/assets'
     | '/_authed/dashboard'
+    | '/_authed/developer'
     | '/_authed/inventory'
     | '/_authed/labels'
     | '/_authed/maintenance'
@@ -348,9 +382,11 @@ export interface FileRouteTypes {
     | '/_authed/asset/$code'
     | '/_authed/complaints/$complaintId'
     | '/_authed/complaints/new'
+    | '/_authed/docs/$topic'
     | '/_authed/requests/$requestId'
     | '/_authed/requests/new'
     | '/_authed/complaints/'
+    | '/_authed/docs/'
     | '/_authed/requests/'
   fileRoutesById: FileRoutesById
 }
@@ -394,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthedDashboardRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/developer': {
+      id: '/_authed/developer'
+      path: '/developer'
+      fullPath: '/developer'
+      preLoaderRoute: typeof AuthedDeveloperRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/inventory': {
@@ -536,6 +579,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedComplaintsNewRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/docs/': {
+      id: '/_authed/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof AuthedDocsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/docs/$topic': {
+      id: '/_authed/docs/$topic'
+      path: '/docs/$topic'
+      fullPath: '/docs/$topic'
+      preLoaderRoute: typeof AuthedDocsTopicRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/requests/': {
       id: '/_authed/requests/'
       path: '/requests'
@@ -564,6 +621,7 @@ interface AuthedRouteChildren {
   AuthedApprovalsRoute: typeof AuthedApprovalsRoute
   AuthedAssetsRoute: typeof AuthedAssetsRoute
   AuthedDashboardRoute: typeof AuthedDashboardRoute
+  AuthedDeveloperRoute: typeof AuthedDeveloperRoute
   AuthedInventoryRoute: typeof AuthedInventoryRoute
   AuthedLabelsRoute: typeof AuthedLabelsRoute
   AuthedMaintenanceRoute: typeof AuthedMaintenanceRoute
@@ -579,9 +637,11 @@ interface AuthedRouteChildren {
   AuthedAssetCodeRoute: typeof AuthedAssetCodeRoute
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
   AuthedComplaintsNewRoute: typeof AuthedComplaintsNewRoute
+  AuthedDocsTopicRoute: typeof AuthedDocsTopicRoute
   AuthedRequestsRequestIdRoute: typeof AuthedRequestsRequestIdRoute
   AuthedRequestsNewRoute: typeof AuthedRequestsNewRoute
   AuthedComplaintsIndexRoute: typeof AuthedComplaintsIndexRoute
+  AuthedDocsIndexRoute: typeof AuthedDocsIndexRoute
   AuthedRequestsIndexRoute: typeof AuthedRequestsIndexRoute
 }
 
@@ -589,6 +649,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedApprovalsRoute: AuthedApprovalsRoute,
   AuthedAssetsRoute: AuthedAssetsRoute,
   AuthedDashboardRoute: AuthedDashboardRoute,
+  AuthedDeveloperRoute: AuthedDeveloperRoute,
   AuthedInventoryRoute: AuthedInventoryRoute,
   AuthedLabelsRoute: AuthedLabelsRoute,
   AuthedMaintenanceRoute: AuthedMaintenanceRoute,
@@ -604,9 +665,11 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAssetCodeRoute: AuthedAssetCodeRoute,
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,
   AuthedComplaintsNewRoute: AuthedComplaintsNewRoute,
+  AuthedDocsTopicRoute: AuthedDocsTopicRoute,
   AuthedRequestsRequestIdRoute: AuthedRequestsRequestIdRoute,
   AuthedRequestsNewRoute: AuthedRequestsNewRoute,
   AuthedComplaintsIndexRoute: AuthedComplaintsIndexRoute,
+  AuthedDocsIndexRoute: AuthedDocsIndexRoute,
   AuthedRequestsIndexRoute: AuthedRequestsIndexRoute,
 }
 

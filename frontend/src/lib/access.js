@@ -1,5 +1,7 @@
 import {
+  BookOpen,
   Boxes,
+  Code2,
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
@@ -157,6 +159,24 @@ export const MODULES = [
     summary: "Scheduled maintenance that raises work orders when an asset is due.",
     plan: "Phase 2 — schedules.",
     access: { admin: "full", technician: "full", asset_manager: "full" },
+  },
+  {
+    // How the app works, in plain Hinglish. Everyone signed in can read it.
+    key: "docs",
+    path: "/docs",
+    label: "Guide",
+    Icon: BookOpen,
+    summary: "How each part of the app works, in simple words, with pictures.",
+    level: () => "full",
+  },
+  {
+    // The API, drawn from the server's own description of it.
+    key: "developer",
+    path: "/developer",
+    label: "Developer",
+    Icon: Code2,
+    summary: "Every endpoint this app talks to, what it needs, and who may call it.",
+    level: (u) => (can(u, "users.manage") || can(u, "permissions.manage") ? "full" : null),
   },
   {
     key: "setup",

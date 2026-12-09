@@ -1,0 +1,445 @@
+import { Bell, Boxes, ClipboardCheck, ClipboardList, MessageSquareWarning, Network, Package, ScanQrCode, UsersRound, Wrench } from "lucide-react";
+
+// The product guide, in plain Hinglish — for the people who use the app, not
+// for developers. (The API lives on the Developer page.)
+//
+// Blocks a topic can hold:
+//   { h }      a heading
+//   { p }      a paragraph
+//   { steps }  a numbered list
+//   { dia }    a picture, as plain text
+//   { note }   a highlighted line worth remembering
+//   { table }  { head: [], rows: [[]] }
+//   { links }  [{ to, label }]  — where to go in the app
+
+export const TOPICS = [
+  // ------------------------------------------------------------------ start
+  {
+    id: "shuruaat",
+    title: "Shuruaat",
+    blurb: "App hai kya, aur saari cheezein aapas me kaise judi hain.",
+    Icon: Network,
+    who: "Sabke liye",
+    blocks: [
+      { p: "Ye app company ke laptop, monitor, phone aur software ka hisaab rakhti hai — kiske paas kya hai, kisne kya maanga, aur kya kharab pada hai." },
+      { h: "Char main cheezein" },
+      {
+        table: {
+          head: ["Cheez", "Matlab"],
+          rows: [
+            ["Request", "Kisi ne kuch maanga — laptop, mouse, software"],
+            ["Asset", "Ek asli cheez jo kisi ke paas hai — ek laptop, ek monitor"],
+            ["Complaint", "Kisi cheez me problem aa gayi"],
+            ["Notification", "Aapko batana ki aapka koi kaam atka hai"],
+          ],
+        },
+      },
+      { h: "Ye sab jude kaise hain" },
+      {
+        flow: [
+          { t: "AAP", s: "aapka account", tone: "start" },
+          { t: "REQUEST", s: "aapne kuch maanga", via: "maangte ho" },
+          { t: "ASSET", s: "laptop, monitor", via: "mil gaya" },
+          { t: "COMPLAINT", s: "kharab ho gaya", via: "dikkat aayi" },
+          { t: "TECHNICIAN", s: "theek karne wala", via: "admin bhejta hai" },
+        ],
+      },
+      { note: "Ek line me: maango → mile → kharab ho → theek ho. App har step record karti hai." },
+      { h: "Aap kaun ho, aur aapko kya dikhega" },
+      {
+        table: {
+          head: ["Aap", "Aapka kaam"],
+          rows: [
+            ["Employee", "Cheezein maangna, problem batana, apna saamaan dekhna"],
+            ["Manager", "Apni team ki requests approve karna, team ka saamaan dekhna"],
+            ["Admin", "Sab kuch — log jodna, requests bhejna, complaints sambhalna"],
+            ["Asset manager", "Stock rakhna, nayi cheezein add karna aur baantna"],
+            ["Procurer", "Kharid ka hisaab, prices dekhna"],
+            ["Technician", "Assets aur stock dekhna"],
+          ],
+        },
+      },
+      { note: "Aapko sidebar me sirf wahi pages dikhenge jo aapke kaam ke hain. Jo nahi dikh raha, uska matlab aapko uski zaroorat nahi — ya admin se maang sakte ho." },
+    ],
+  },
+
+  // ------------------------------------------------------------------ requests
+  {
+    id: "requests",
+    title: "Requests — kuch maangna",
+    blurb: "Laptop ya software maangna, aur dekhna ki wo kahan tak pahunchi.",
+    Icon: ClipboardList,
+    who: "Employee, Manager, Admin",
+    blocks: [
+      { h: "Request kaise bhejein" },
+      {
+        steps: [
+          "Sidebar me Requests kholo, phir New request dabao.",
+          "Jo chahiye wo product chuno. Ek request me 20 tak cheezein daal sakte ho.",
+          "Kitni chahiye wo likho. Software me hamesha 1 hi hota hai — ek banda, ek seat.",
+          "Kab tak chahiye (optional) aur koi baat kehni ho to Remarks me likho.",
+          "Send dabao. Bas.",
+        ],
+      },
+      { h: "Uske baad kya hota hai" },
+      {
+        flow: [
+          { t: "Aapne bheji", tone: "start" },
+          { t: "Submitted", s: "admin ke paas", tone: "wait" },
+          { t: "In review", s: "manager dekh raha hai", tone: "wait", via: "admin manager chunta hai" },
+        ],
+      },
+      {
+        branch: {
+          q: "Manager ab kya karega?",
+          paths: [
+            { label: "Stock me hai", steps: [{ t: "Aapko mil gaya", tone: "ok" }] },
+            {
+              label: "Stock me nahi hai",
+              steps: [
+                { t: "Awaiting stock", s: "mangwaya ja raha hai", tone: "wait" },
+                { t: "Aa gaya, mil gaya", tone: "ok" },
+              ],
+            },
+            { label: "Theek nahi laga", steps: [{ t: "Rejected", s: "wajah ke saath", tone: "bad" }] },
+          ],
+        },
+      },
+      {
+        flow: [{ t: "Fulfilled", s: "sab mil gaya, request band", tone: "ok" }],
+      },
+      { note: "Manager khud request bheje to usko kisi doosre manager ke paas nahi bheja jaata — seedha admin dekhta hai. Unke upar koi manager hota hi nahi." },
+      { links: [{ to: "/requests", label: "Requests kholo" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ approvals
+  {
+    id: "approvals",
+    title: "Approvals aur To review",
+    blurb: "Admin request kis manager ko bheje, aur manager use kaise poora kare.",
+    Icon: ClipboardCheck,
+    who: "Admin, Manager",
+    blocks: [
+      { h: "Admin: Approvals page" },
+      { p: "Jo bhi nayi request aati hai wo pehle yahan rukti hai. Aapko manager chunna hai jo use dekhega." },
+      {
+        table: {
+          head: ["Tab", "Isme kya hai"],
+          rows: [
+            ["Needs a manager", "Nayi requests — manager chuno aur Send dabao"],
+            ["From managers", "Manager ki apni requests — ye aap khud handle karoge"],
+            ["In progress", "Jo manager ya asset manager ke paas chal rahi hain"],
+          ],
+        },
+      },
+      { note: "Koi manager hai hi nahi? Koi baat nahi — request khol ke admin seedha stock se de sakta hai." },
+      { h: "Manager: To review page" },
+      { p: "Jo requests aapko bheji gayi hain wo yahan aati hain. Request kholo, phir har line ke saath ye teen kaam kar sakte ho:" },
+      {
+        table: {
+          head: ["Button", "Kab dabao"],
+          rows: [
+            ["Assign", "Stock me hai — de do"],
+            ["Ask asset manager", "Stock me nahi hai — note likh ke mangwao"],
+            ["Reject", "Nahi dena — wajah likhni padegi"],
+          ],
+        },
+      },
+      { h: "Kaunsa laptop dena hai, wo bhi aap chun sakte ho" },
+      { p: "Assign dabane se pehle neeche stock ki list khulti hai. Har unit ke saath uska number, serial aur warranty dikhti hai. Jis par click karoge wahi exact laptop employee ko milega." },
+      {
+        flow: [
+          { t: "Request kholo", tone: "start" },
+          { t: "Stock ki list khulti hai", s: "number, serial, warranty" },
+          { t: "Jo unit deni hai wo chuno", via: "click" },
+          { t: "Assign dabao", s: "wahi exact laptop employee ko", tone: "ok" },
+        ],
+      },
+      { note: "Reject tabhi ho sakta hai jab ek bhi cheez hand over na hui ho. Ek baar de di to wapas lena Assets page se hoga." },
+      { links: [{ to: "/approvals", label: "Approvals" }, { to: "/review", label: "To review" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ assets
+  {
+    id: "assets",
+    title: "Assets — kiske paas kya hai",
+    blurb: "Apna saamaan, team ka saamaan, aur har cheez ka poora record.",
+    Icon: Package,
+    who: "Sabke liye (jitna aapko dikhna chahiye utna)",
+    blocks: [
+      { p: "Assets page pe wo saari cheezein hain jo company ne kharidi hain. Aapko kitna dikhega wo aapke kaam pe depend karta hai." },
+      {
+        table: {
+          head: ["Aap", "Aapko dikhta hai"],
+          rows: [
+            ["Employee", "Sirf aapka apna saamaan"],
+            ["Manager", "Apna + jo aapne diya + aapki team ke paas kya hai"],
+            ["Asset manager / Procurer", "Sab kuch, aur de-le bhi sakte ho"],
+            ["Technician", "Sab kuch, par sirf dekhne ke liye"],
+          ],
+        },
+      },
+      { h: "Hardware aur Software alag kyun hain" },
+      {
+        compare: {
+          sides: [
+            {
+              h: "Hardware",
+              sub: "Jaise Dell Latitude 5440",
+              items: ["Har laptop ka apna row", "Apna serial number", "Apna QR sticker", "Ek waqt me ek banda", "Poora record: kiske paas kab tak raha"],
+            },
+            {
+              h: "Software",
+              sub: "Jaise Microsoft 365",
+              items: ["Ek licence, usme kai seats", "Har bande ko ek seat", "Seat wapas lo to record bana rehta hai"],
+            },
+          ],
+        },
+      },
+      { h: "QR sticker — sabse kaam ki cheez" },
+      { p: "Har laptop pe ek sticker lagta hai. Scan page kholke uska QR scan karo (ya code type kar do) — turant khul jaayega: ye kya hai, kiske paas hai, warranty kab tak hai, aur aaj tak kiske-kiske paas raha." },
+      { note: "Stickers ek saath print karne ke liye Assets → Hardware → Print labels." },
+      { h: "Koi company chhod de to" },
+      { p: "Admin uska account band karta hai, to uska saara saamaan apne aap stock me wapas aa jaata hai — par record me likha rehta hai ki wo unke paas tha. Wapas join kar le to jo cheezein abhi bhi stock me padi hain wo unhe wapas mil jaati hain." },
+      { links: [{ to: "/assets", label: "Assets" }, { to: "/scan", label: "Scan" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ inventory
+  {
+    id: "inventory",
+    title: "Inventory — stock",
+    blurb: "Kitna bacha hai, aur kis cheez ka intezaar ho raha hai.",
+    Icon: Boxes,
+    who: "Asset manager, Admin, Procurer",
+    blocks: [
+      { p: "Inventory page do cheezein batata hai: kis cheez ka kitna stock bacha hai, aur kaunsi requests stock ke intezaar me ruki hui hain." },
+      {
+        flow: [
+          { t: "Manager ne kaha", s: "stock me nahi hai", tone: "wait" },
+          { t: "Inventory ke queue me", s: "note: kitne chahiye, kiske liye", tone: "wait" },
+          { t: "Aap stock mangwate ho" },
+          { t: "Add stock dabao", s: "serial numbers daalo" },
+          { t: "Seedha employee ke naam", s: "dobara bhejna nahi padta", tone: "ok" },
+        ],
+      },
+      { note: "Serial number na pata ho to khaali chhod sakte ho — baad me Assets page se bhar dena." },
+      { links: [{ to: "/inventory", label: "Inventory" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ complaints
+  {
+    id: "complaints",
+    title: "Complaints — problem batana",
+    blurb: "Laptop ya software me dikkat? Photo ke saath bata do.",
+    Icon: MessageSquareWarning,
+    who: "Employee, Manager, Admin",
+    blocks: [
+      { h: "Complaint kaise daalein" },
+      {
+        steps: [
+          "Complaints → New complaint.",
+          "Batao Hardware ki problem hai ya Software ki.",
+          "Apni cheezon me se chuno kaunsi kharab hai. List me na ho to Other chuno.",
+          "Kitni urgent hai — Low, Medium ya High.",
+          "Chhoti si title aur detail me kya ho raha hai.",
+          "Photo ya video lagao — chaho to wahin se camera khol ke kheench lo.",
+          "Send dabao.",
+        ],
+      },
+      { h: "Camera wahin app me khul jaata hai" },
+      { p: "Take photo ya Record video dabao — camera app ke andar hi khulta hai. Video 25 second tak ka ho sakta hai; app use apne aap chhota rakhti hai taaki upload ho jaaye. Photo bhi apne aap chhoti ho jaati hai." },
+      { note: "Camera sirf https ya localhost pe chalta hai. Na chale to phone ka apna camera khul jaayega — wo bhi theek hai." },
+      { h: "Complaint ka safar" },
+      {
+        flow: [
+          { t: "Aapne daali", tone: "start" },
+          { t: "Open", s: "abhi kisi ne pakdi nahi", tone: "wait" },
+          { t: "In progress", s: "koi laga hua hai", via: "admin kisi ko bhejta hai", tone: "wait" },
+          { t: "Resolved", s: "kya kiya wo likha hua", via: "theek ho gaya", tone: "ok" },
+          { t: "Closed", s: "aapne confirm kiya", via: "aapki baari", tone: "ok" },
+        ],
+      },
+      { h: "Kaun dekh sakta hai" },
+      {
+        table: {
+          head: ["Kaun", "Kya dikhta hai"],
+          rows: [
+            ["Aap", "Apni complaints"],
+            ["Aapka manager", "Apni team ki complaints (dekh sakte hain, badal nahi sakte)"],
+            ["Admin", "Sabki complaints, aur status badal sakte hain"],
+          ],
+        },
+      },
+      { note: "Jiska manager set nahi hai, uski complaint sirf admin ko dikhegi. Admin se bolo ki Setup me aapka manager set kar de." },
+      { links: [{ to: "/complaints", label: "Complaints" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ repair
+  {
+    id: "repair",
+    title: "Repair — kaun theek karega",
+    blurb: "Warranty dekh kar decide hota hai ki cheez kahan jaayegi.",
+    Icon: Wrench,
+    who: "Admin",
+    blocks: [
+      { p: "Complaint aane ke baad admin decide karta hai ki kaun theek karega. App warranty khud check karke sahi option dikhati hai." },
+      {
+        branch: {
+          q: "Kaun theek karega?",
+          paths: [
+            { label: "Andar ka banda", steps: [{ t: "In-house", s: "apne hi office ka banda" }], note: "Chhoti dikkat ke liye." },
+            {
+              label: "Warranty bachi hui hai",
+              steps: [{ t: "Brand ka service", s: "Dell, HP, Lenovo ka apna", tone: "ok" }],
+              note: "Company ka paisa nahi lagta.",
+            },
+            {
+              label: "Warranty khatam",
+              steps: [{ t: "Authorised centre", s: "ya paas wali dukaan", tone: "wait" }],
+              note: "Ab kharcha company ka.",
+            },
+          ],
+        },
+      },
+      { note: "Warranty khatam ho gayi ho to brand service nahi chun sakte — app rok degi. Us case me authorised centre ya local shop hi chalega." },
+      { h: "Technicians ki list" },
+      { p: "Technicians page pe un sab ke naam aur phone number hain jo cheezein theek karte hain. Teen tarah ke:" },
+      {
+        table: {
+          head: ["Kism", "Kab bulate hain"],
+          rows: [
+            ["Brand service", "Jab tak warranty hai — Dell, HP, Lenovo ka apna service"],
+            ["Authorised centre", "Warranty khatam — approved service centre"],
+            ["Local shop", "Warranty khatam — paas wali dukaan"],
+          ],
+        },
+      },
+      { note: "Ye list koi bhi sambhal sakta hai — admin ko hi karna zaroori nahi. Admin kisi office wale ko sirf itni permission de sakta hai ki wo phone number update karta rahe, baaki kuch na dekhe." },
+      { links: [{ to: "/technicians", label: "Technicians" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ notifications
+  {
+    id: "notifications",
+    title: "Notifications aur counts",
+    blurb: "Bell, aur menu ke aage wale chhote numbers.",
+    Icon: Bell,
+    who: "Sabke liye",
+    blocks: [
+      { h: "Bell" },
+      { p: "Upar right me bell hai. Jab aapka koi kaam aata hai to wahan number aa jaata hai. Click karo, list khulti hai, kisi line pe click karne se wahi cheez khul jaati hai." },
+      {
+        table: {
+          head: ["Kya hua", "Kisko pata chalta hai"],
+          rows: [
+            ["Nayi request aayi", "Admin ko"],
+            ["Request manager ko bheji", "Us manager ko"],
+            ["Stock mangwaya gaya", "Asset manager ko"],
+            ["Request poori ya reject hui", "Jisne maangi thi"],
+            ["Nayi complaint aayi", "Admin aur uske manager ko"],
+            ["Complaint repair pe gayi ya theek hui", "Jisne complaint ki thi"],
+          ],
+        },
+      },
+      { note: "Jo kaam aap khud karte ho, uski notification aapko nahi aati." },
+      { h: "Menu ke numbers — do alag matlab" },
+      {
+        compare: {
+          sides: [
+            {
+              h: "Nayi khabar",
+              sub: "Complaints (3), Requests (2)",
+              items: ["Jo aapne abhi dekha nahi", "Cheez kholte hi number gir jaata hai", "Bell me 'Mark all read' se bhi saaf"],
+            },
+            {
+              h: "Aap pe atka kaam",
+              sub: "Approvals (5), To review (2), Inventory (7)",
+              items: ["Sirf dekhne se nahi girta", "Kaam karne pe hi girta hai", "Jaise manager chun diya, ya stock de diya"],
+            },
+          ],
+        },
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ users
+  {
+    id: "users",
+    title: "Log aur unki permissions",
+    blurb: "Account banana, role dena, aur ek bande ko extra access dena.",
+    Icon: UsersRound,
+    who: "Admin",
+    blocks: [
+      { h: "Naya banda jodna" },
+      {
+        steps: [
+          "Setup → Add user.",
+          "Naam, email aur ek pehla password daalo (wo baad me khud badal lega).",
+          "Role chuno, aur kiske under rahega (Reports to) wo bhi.",
+          "Add user dabao. Password usko khud bhej do.",
+        ],
+      },
+      { note: "56 log ho gaye? Upar role wale box pe click karke filter kar lo, ya search box me naam/email daal do." },
+      { h: "Role ek shuruaat hai, deewar nahi" },
+      { p: "Role se har bande ko ek default set milta hai. Uske upar aap kisi ek bande ko extra access de sakte ho — ya uska koi access cheen bhi sakte ho — bina baaki kisi ko chhede." },
+      {
+        sum: {
+          rows: [
+            { t: "Role ka default", s: "jaise Employee ko jo milta hai" },
+            { sign: "+", t: "Jo aapne extra diya", s: "us ek bande ko" },
+            { sign: "−", t: "Jo aapne hata diya", s: "us ek bande se" },
+          ],
+          result: "Wo banda kya-kya kar sakta hai",
+        },
+      },
+      { h: "Kis cheez ka dhyan rakhein" },
+      {
+        table: {
+          head: ["Permission", "Soch ke dena"],
+          rows: [
+            ["Scan, labels, inventory dekhna", "Aaram se de sakte ho"],
+            ["Prices dekhna, stock add karna", "Soch ke"],
+            ["Asset dena-lena, requests approve karna", "Sirf bharose wale ko"],
+            ["Users manage karna", "Sirf bharose wale ko"],
+          ],
+        },
+      },
+      { note: "Admin ke paas hamesha sab kuch rehta hai. Koi apni khud ki permissions nahi badal sakta. Har badlaav record hota hai — kisne, kab, kya kiya." },
+      { h: "Banda chhod kar jaaye to" },
+      { p: "Setup me Deactivate dabao. Wo turant logout ho jaata hai, uska saara saamaan stock me wapas aa jaata hai, aur agar wo manager tha to uski team aur uski pending requests admin ke paas aa jaati hain." },
+      { links: [{ to: "/setup", label: "Setup" }] },
+    ],
+  },
+
+  // ------------------------------------------------------------------ account
+  {
+    id: "account",
+    title: "Apna account",
+    blurb: "Login, ek se zyada account, aur profile.",
+    Icon: ScanQrCode,
+    who: "Sabke liye",
+    blocks: [
+      { h: "Login" },
+      { p: "Email aur password se, ya Google / Microsoft / Zoho se. Agar admin ne aapka account band kar diya hai to login nahi hoga." },
+      { h: "Ek se zyada account" },
+      { p: "Agar aapke paas do login hain (jaise admin bhi aur employee bhi), to dono ek saath chalu rakh sakte ho." },
+      {
+        flow: [
+          { t: "Apne naam pe click", s: "sidebar me, sabse neeche", tone: "start" },
+          { t: "List khulti hai", s: "jo account sign in hain" },
+          { t: "Jis pe jaana hai uspe click" },
+          { t: "Switch ho gaya", s: "password dobara nahi poochha", tone: "ok" },
+        ],
+      },
+      { note: "Switch karne pe password dobara nahi poochha jaata. Sign out karne pe is device ke saare account sign out ho jaate hain." },
+    ],
+  },
+];
+
+export const topicById = (id) => TOPICS.find((t) => t.id === id);

@@ -164,3 +164,13 @@
     animation: none;
   }
 }
+
+/* ---- Phones ---- */
+
+@media (max-width: 560px) {
+  /* The width rule above already fits any screen; only the list needs to be
+     shorter so the panel can't run past the bottom of a phone. */
+  .bell__list {
+    max-height: 56vh;
+  }
+}

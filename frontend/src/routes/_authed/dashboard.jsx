@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, ClipboardList, Hourglass, History, Loader, Package, UserCheck, Wrench } from "lucide-react";
+import { CheckCircle2, ClipboardList, History, Hourglass, Loader, Package, PackageCheck, UserCheck, Wrench } from "lucide-react";
 import { UserAvatar } from "../../components/UserAvatar";
 import { sessionQuery } from "../../queries/session";
 import { requestsQuery } from "../../queries/requests";
+import { hardwareQuery } from "../../queries/assets";
 import { guard } from "../../lib/guard";
 import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/access";
 import { formatDate, formatINR } from "../../lib/format";
@@ -14,22 +15,14 @@ import { SkeletonList } from "../../components/Skeleton";
 export const Route = createFileRoute("/_authed/dashboard")({
   beforeLoad: guard("dashboard"),
   loader: ({ context }) => {
-    // Only roles that can open Requests ask the server for them.
+    // Only ask for what this person is allowed to open.
     if (accessFor(context.user, "requests")) context.queryClient.prefetchQuery(requestsQuery());
+    if (accessFor(context.user, "assets")) context.queryClient.prefetchQuery(hardwareQuery());
   },
   component: DashboardPage,
 });
 
 const ICON = { size: 16, strokeWidth: 1.75 };
-
-// Roles without request access yet: asset data isn't wired up, so the figures
-// show a dash, not a made-up number.
-const ASSET_STATS = [
-  { label: "Total assets", Icon: Package },
-  { label: "Assigned to you", Icon: UserCheck },
-  { label: "In repair", Icon: Wrench },
-  { label: "Due for service", Icon: CalendarClock },
-];
 
 function DashboardPage() {
   const { user: contextUser } = Route.useRouteContext();
@@ -37,6 +30,8 @@ function DashboardPage() {
   const user = session?.user ?? contextUser;
   const first = (user.name || "").split(" ")[0] || "there";
   const requestAccess = accessFor(user, "requests");
+  const assetAccess = accessFor(user, "assets");
+  const seesAllAssets = assetAccess === "full" || assetAccess === "view";
 
   return (
     <>
@@ -45,7 +40,7 @@ function DashboardPage() {
         <p>{requestAccess === "own" ? "Your requests at a glance." : "Here's what's happening with NimitTech's assets."}</p>
       </div>
 
-      {requestAccess ? <RequestStats own={requestAccess === "own"} /> : <PlaceholderStats />}
+      {requestAccess ? <RequestStats own={requestAccess === "own"} /> : seesAllAssets ? <AssetStats /> : <PlaceholderStats />}
 
       <div className="split">
         {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user)} prices={canSeePrices(user)} /> : <NoActivity />}
@@ -86,12 +81,44 @@ function RequestStats({ own }) {
   const count = (pred) => (isPending ? "—" : list.filter(pred).length);
   const stats = [
     { label: own ? "Your requests" : "All requests", Icon: ClipboardList, value: isPending ? "—" : list.length, hint: "Raised so far" },
-    { label: "Being reviewed", Icon: Hourglass, value: count((r) => r.status === "Submitted" || r.status === "In review"), hint: "With the admin or a manager" },
+    {
+      label: "Being reviewed",
+      Icon: Hourglass,
+      value: count((r) => r.status === "Submitted" || r.status === "In review"),
+      hint: "With the admin or a manager",
+    },
     { label: "Awaiting stock", Icon: Loader, value: count((r) => r.status === "Awaiting stock"), hint: "With the asset manager" },
     { label: "Fulfilled", Icon: CheckCircle2, value: count((r) => r.status === "Fulfilled"), hint: "Everything handed over" },
   ];
   return (
     <section className="stats" aria-label="Requests summary">
+      {stats.map(({ label, Icon, value, hint }) => (
+        <div key={label} className="stat">
+          <span className="stat__label">
+            <Icon {...ICON} />
+            {label}
+          </span>
+          <div className="stat__value">{value}</div>
+          <div className="stat__hint">{hint}</div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** Every laptop, for the roles that look after them. */
+function AssetStats() {
+  const { data, isPending } = useQuery(hardwareQuery());
+  const list = data ?? [];
+  const count = (pred) => (isPending ? "—" : list.filter(pred).length);
+  const stats = [
+    { label: "Total assets", Icon: Package, value: isPending ? "—" : list.length, hint: "Laptops and devices on the register" },
+    { label: "In stock", Icon: PackageCheck, value: count((a) => a.status === "In stock"), hint: "Ready to hand out" },
+    { label: "With people", Icon: UserCheck, value: count((a) => a.status === "Assigned"), hint: "Out with someone" },
+    { label: "In repair", Icon: Wrench, value: count((a) => a.status === "In repair"), hint: "Away being fixed" },
+  ];
+  return (
+    <section className="stats" aria-label="Assets summary">
       {stats.map(({ label, Icon, value, hint }) => (
         <div key={label} className="stat">
           <span className="stat__label">
@@ -163,22 +190,9 @@ function RecentRequests({ own, canRaise, prices }) {
   );
 }
 
-function PlaceholderStats() {
-  return (
-    <section className="stats" aria-label="Summary">
-      {ASSET_STATS.map(({ label, Icon }) => (
-        <div key={label} className="stat">
-          <span className="stat__label">
-            <Icon {...ICON} />
-            {label}
-          </span>
-          <div className="stat__value">—</div>
-          <div className="stat__hint">No data yet</div>
-        </div>
-      ))}
-    </section>
-  );
-}
+// Someone with neither requests nor assets (a vendor, for now): four dashes
+// said nothing, so the row is left out entirely.
+const PlaceholderStats = () => null;
 
 function NoActivity() {
   return (
