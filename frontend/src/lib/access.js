@@ -176,7 +176,7 @@ export const MODULES = [
     label: "Developer",
     Icon: Code2,
     summary: "Every endpoint this app talks to, what it needs, and who may call it.",
-    level: (u) => (can(u, "users.manage") || can(u, "permissions.manage") ? "full" : null),
+    level: (u) => (can(u, "permissions.manage") ? "full" : null),
   },
   {
     key: "setup",

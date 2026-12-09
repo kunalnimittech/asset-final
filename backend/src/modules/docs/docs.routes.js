@@ -2,6 +2,7 @@ import { Router } from "express";
 import { openapi } from "./openapi.js";
 import { DIAGRAMS } from "./diagrams.js";
 import { requireAuth } from "../../middleware/auth.js";
+import { requirePermission } from "../../lib/permissions.js";
 import { isDev } from "../../config/env.js";
 
 // /api/openapi.json  the spec, for Postman, Insomnia, Swagger, codegen
@@ -12,7 +13,9 @@ import { isDev } from "../../config/env.js";
 // have to be signed in to read it; on your laptop it is open.
 
 const router = Router();
-const gate = isDev ? (_req, _res, next) => next() : requireAuth;
+const gate = isDev
+  ? (_req, _res, next) => next()
+  : [requireAuth, requirePermission("permissions.manage")];
 
 router.get("/openapi.json", gate, (_req, res) => res.json(openapi()));
 router.get("/docs", gate, (_req, res) => res.type("html").send(page(openapi())));
