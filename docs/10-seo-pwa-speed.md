@@ -16,26 +16,26 @@
 ### Kya-kya laga hai
 | Cheez | Kahan | Kaam |
 |---|---|---|
-| `<title>`, description | `index.html` | search result me dikhta hai |
+| `<title>`, description | `index.html` + route `head` | title/snippet ke liye; Google apna snippet bhi bana sakta hai |
 | Open Graph + Twitter | `index.html` | WhatsApp/LinkedIn pe link ka preview card |
 | `og-image.png` (1200x630) | `public/` | preview card ki photo (Nimit logo + tagline) |
 | JSON-LD | `index.html` | Google ko batata hai: NimitTech = Organization, app = WebApplication |
-| Per-page title | route `head` + `lib/seo.js` | "Requests · NimitTech Assets" |
-| canonical | home + signup | "asli URL yahi hai" — duplicate se bachao |
-| noindex | login, 404, poora app | search me na aaye |
-| `robots.txt` | build pe bante | kya crawl karo, kya nahi |
-| `sitemap.xml` | build pe bante | `/` aur `/signup` |
+| Per-page title/description | route `head` + `lib/seo.js` | har page ka title aur, where needed, description |
+| canonical | homepage route `head` | "asli URL yahi hai" — duplicate se bachao; shell me global canonical nahi, kyunki har SPA path wahi HTML leta hai |
+| noindex | login, signup, 404, poora app | search me na aaye |
+| `robots.txt` | build pe banta | pages crawlable; API paths excluded |
+| `sitemap.xml` | build pe banta | sirf `/` — canonical aur indexable page |
 
 **Example `robots.txt`:**
 ```
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /requests
-...
+Disallow: /api/
 Sitemap: https://<site>/sitemap.xml
 ```
-**Dhyan:** `/assets` disallow **nahi** kiya — kyunki Vite ki saari JS/CSS `/assets/` folder me hai. Block kiya to Google page render hi nahi kar paayega = SEO khatam. App ka Assets page waise bhi login ke peeche + noindex hai.
+Private app pages have `noindex` in their route metadata and require sign-in. Keep them crawlable: if `robots.txt` blocks a page, Google cannot read its `noindex` directive and may still list the URL. `/api/` is excluded because API responses are not search pages.
+
+The sitemap lists only canonical pages intended for search results. It omits `lastmod` because a build timestamp is not the same as a verified content update.
 
 ### Do `<title>` wala jugaad
 `index.html` ka static title (JS-less crawlers ke liye) + React ka route title = do titles → browser pehla dikhata. Isliye `main.jsx` start hote hi `title[data-static]` hata deta hai.

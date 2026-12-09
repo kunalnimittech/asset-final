@@ -4,30 +4,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-// Public pages search engines may list (everything else is behind sign-in).
-const SITEMAP = ["/", "/signup"];
-// The signed-in app: kept out of search results (robots.txt + noindex).
-const PRIVATE = [
-  "/dashboard",
-  "/requests",
-  "/approvals",
-  "/complaints",
-  "/procurements",
-  // NOT "/assets": that prefix is also Vite's /assets/ folder (all JS and CSS).
-  // Blocking it would stop Google rendering the site. The Assets page is
-  // behind sign-in and marked noindex instead.
-  "/inventory",
-  "/work-orders",
-  "/maintenance",
-  "/technicians",
-  "/developer",
-  "/docs",
-  "/setup",
-  "/preferences",
-  "/profile",
-  "/settings",
-  "/api/",
-];
+// Only canonical pages intended for search results belong in the sitemap.
+const SITEMAP = ["/"];
 
 /**
  * SEO + PWA, done at build time:
@@ -75,19 +53,18 @@ function seoAndPwa(siteUrl) {
       this.emitFile({
         type: "asset",
         fileName: "robots.txt",
-        source: ["User-agent: *", "Allow: /", ...PRIVATE.map((p) => `Disallow: ${p}`), "", `Sitemap: ${siteUrl}/sitemap.xml`, ""].join(
-          "\n",
-        ),
+        // Pages must remain crawlable for search engines to read their route-level
+        // noindex tags. API endpoints are not search content.
+        source: ["User-agent: *", "Allow: /", "Disallow: /api/", "", `Sitemap: ${siteUrl}/sitemap.xml`, ""].join("\n"),
       });
 
-      const today = new Date().toISOString().slice(0, 10);
       this.emitFile({
         type: "asset",
         fileName: "sitemap.xml",
         source: [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...SITEMAP.map((p) => `  <url><loc>${siteUrl}${p === "/" ? "/" : p}</loc><lastmod>${today}</lastmod></url>`),
+          ...SITEMAP.map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`),
           "</urlset>",
           "",
         ].join("\n"),

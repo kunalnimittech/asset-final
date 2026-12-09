@@ -12,7 +12,7 @@ import { pageHead } from "../../lib/seo";
 const MIN_PASSWORD = 8;
 
 export const Route = createFileRoute("/_site/signup")({
-  head: () => pageHead({ title: "Create your account", path: "/signup" }),
+  head: () => pageHead({ title: "Create your account", path: "/signup", index: false }),
   validateSearch: (search) => ({ redirect: safeRedirect(search.redirect) }),
   beforeLoad: async ({ context, search }) => {
     const session = await getSessionSafe(context.queryClient);

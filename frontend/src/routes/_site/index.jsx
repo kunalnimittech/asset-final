@@ -11,7 +11,13 @@ const FeatureGrid = lazy(() => import("../../features/bento/FeatureGrid").then((
 
 // Public landing page. Signed-in users get a shortcut to the dashboard.
 export const Route = createFileRoute("/_site/")({
-  head: () => pageHead({ title: "NimitTech Assets — Track every company asset", path: "/" }),
+  head: () =>
+    pageHead({
+      title: "NimitTech Assets | Asset Management Software",
+      description:
+        "Track company laptops, software licences and equipment from purchase to retirement. Manage requests, assignments, inventory, repairs and maintenance in one place.",
+      path: "/",
+    }),
   component: HomePage,
 });
 

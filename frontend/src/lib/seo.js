@@ -8,13 +8,14 @@ const NAME = "NimitTech Assets";
 /**
  * @param {object} o
  * @param {string} o.title     the page's own title; " · NimitTech Assets" is added unless it already names the app
+ * @param {string} [o.description]  a page-specific search snippet
  * @param {string} [o.path]    public path for the canonical link, e.g. "/signup"
  * @param {boolean} [o.index]  false = keep out of search results (noindex)
  */
-export function pageHead({ title, path, index = true }) {
+export function pageHead({ title, description, path, index = true }) {
   const full = title.includes(NAME) ? title : `${title} · ${NAME}`;
   return {
-    meta: [{ title: full }, ...(index ? [] : [{ name: "robots", content: "noindex, nofollow" }])],
-    links: path && SITE ? [{ rel: "canonical", href: `${SITE}${path}` }] : [],
+    meta: [{ title: full }, ...(description ? [{ name: "description", content: description }] : []), ...(index ? [] : [{ name: "robots", content: "noindex, nofollow" }])],
+    links: index && path && SITE ? [{ rel: "canonical", href: `${SITE}${path}` }] : [],
   };
 }
