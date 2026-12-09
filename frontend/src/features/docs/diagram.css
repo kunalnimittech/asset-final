@@ -1,281 +1,176 @@
-/* The guide's pictures. Boxes and arrows, built from the app's own tokens so
-   they match in both themes. A row when there is room; a column on a phone,
-   with the arrows turned to point down. */
+/* Relationship diagrams use SVG nodes and connectors, retaining legible text
+   on small screens by scrolling inside the diagram rather than scaling down. */
 
 .dg {
   margin: 20px 0;
-}
-
-/* ---- a chain ----
-   Top to bottom, always. Side by side it wrapped half way through and the
-   next line started with a dangling arrow, which read as broken. */
-
-.dg-flow {
-  display: grid;
-  justify-items: start;
-}
-
-.dg-step {
-  display: grid;
-  justify-items: start;
   min-width: 0;
-  max-width: 100%;
 }
-
-.dg-node {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.dg-node strong {
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-.dg-node span {
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
-.dg-node[data-tone="start"] {
-  background: var(--accent-wash);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.dg-node[data-tone="start"] strong {
-  color: var(--accent-text);
-}
-
-.dg-node[data-tone="wait"] {
-  background: var(--warn-soft);
-  box-shadow: inset 0 0 0 1px var(--warn);
-}
-
-.dg-node[data-tone="wait"] strong {
-  color: var(--warn-text);
-}
-
-.dg-node[data-tone="ok"] {
-  background: var(--ok-soft);
-  box-shadow: inset 0 0 0 1px var(--ok);
-}
-
-.dg-node[data-tone="ok"] strong {
-  color: var(--ok);
-}
-
-.dg-node[data-tone="bad"] {
-  background: var(--danger-soft);
-  box-shadow: inset 0 0 0 1px var(--danger);
-}
-
-.dg-node[data-tone="bad"] strong {
-  color: var(--danger);
-}
-
-/* The arrow carries the breathing room between two boxes, and its reason
-   sits beside it rather than squeezed underneath. */
-.dg-arrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0 10px 22px;
-  color: var(--ink-3);
-}
-
-.dg-arrow svg {
-  flex: none;
-  transform: rotate(90deg);
-}
-
-.dg-arrow em {
-  font-size: 12px;
-  font-style: normal;
-  line-height: 1.3;
-}
-
-/* ---- a question with ways out ---- */
-
-.dg-q {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--dash);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.dg-paths {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
-}
-
-.dg-path {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  padding: 14px;
-  border-radius: 10px;
-  background: var(--wash);
-  /* A dashed line says "one of these", a solid one says "then this" */
-  box-shadow: inset 0 0 0 1px var(--dash);
-}
-
-.dg-path__label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.dg-path__note {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
-/* ---- two things side by side ---- */
-
-.dg-compare {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 10px;
-}
-
-.dg-side {
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.dg-side h4 {
-  margin: 0 0 2px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-
-.dg-side p {
-  margin: 0 0 8px !important;
-  font-size: 13px !important;
-  color: var(--ink-3) !important;
-}
-
-.dg-side ul {
-  margin: 0;
-  padding-left: 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-.dg-side li {
-  margin: 3px 0;
-}
-
-/* ---- a sum ---- */
-
-.dg-sum {
-  display: grid;
-  gap: 2px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.dg-sum__row {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 8px;
-  align-items: baseline;
-  font-size: 13.5px;
-}
-
-.dg-sum__row b {
-  font-weight: 600;
-  text-align: center;
-  color: var(--ink-3);
-}
-
-.dg-sum__row b[data-sign="+"] {
-  color: var(--ok);
-}
-
-.dg-sum__row b[data-sign="−"] {
-  color: var(--danger);
-}
-
-.dg-sum__row em {
-  display: block;
-  font-style: normal;
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
-.dg-sum__row--total {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--dash);
-  font-weight: 600;
-}
-
-/* ---- phones: everything becomes a column, arrows point down ---- */
-
-@media (max-width: 560px) {
-  .dg-step,
-  .dg-node {
-    width: 100%;
-  }
-
-  .dg-arrow {
-    padding-left: 16px;
-  }
-}
-
-/* ---- Mermaid: the real diagrams ---- */
 
 .mmd {
-  margin: 18px 0;
-  padding: 18px 14px;
+  max-width: 100%;
+  padding: 14px;
   border-radius: 12px;
   overflow-x: auto;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  text-align: center;
+  background: var(--wash);
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
 }
 
 .mmd svg {
-  max-width: 100%;
+  display: block;
+  max-width: none;
   height: auto;
+  overflow: visible;
 }
 
-/* The small second line inside a node */
-.mmd small {
-  font-size: 11.5px;
-  opacity: 0.75;
+.mmd__card rect {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.mmd__card[data-tone="start"] rect {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+}
+
+.mmd__card[data-tone="wait"] rect {
+  fill: var(--warn-soft);
+  stroke: var(--warn);
+}
+
+.mmd__card[data-tone="ok"] rect {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+
+.mmd__card[data-tone="bad"] rect {
+  fill: var(--danger-soft);
+  stroke: var(--danger);
+}
+
+.mmd__title {
+  fill: var(--ink);
+  font: 600 13px/1.3 var(--sans);
+}
+
+.mmd__card[data-tone="start"] .mmd__title {
+  fill: var(--accent-text);
+}
+
+.mmd__card[data-tone="wait"] .mmd__title {
+  fill: var(--warn-text);
+}
+
+.mmd__card[data-tone="ok"] .mmd__title {
+  fill: var(--ok);
+}
+
+.mmd__card[data-tone="bad"] .mmd__title {
+  fill: var(--danger);
+}
+
+.mmd__detail {
+  fill: var(--ink-3);
+  font: 400 11px/1.35 var(--sans);
+}
+
+.mmd__relation line {
+  stroke: var(--dash);
+  stroke-width: 2;
+}
+
+.mmd__relation circle {
+  fill: var(--accent);
+}
+
+.mmd__question rect {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mmd__question text {
+  fill: var(--ink);
+  font: 600 13px/1.3 var(--sans);
+}
+
+.mmd__branch-label {
+  fill: var(--ink-3);
+  font: 600 10px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mmd__note {
+  fill: var(--ink-3);
+  font: 400 10px/1.35 var(--sans);
+}
+
+.mmd__bullet circle {
+  fill: var(--accent);
+}
+
+.mmd__bullet text {
+  fill: var(--ink-2);
+  font: 400 11px/1.35 var(--sans);
+}
+
+.mmd__versus circle {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.mmd__versus text {
+  fill: var(--accent-text);
+  font: 700 9px/1 var(--sans);
+}
+
+.mmd__sum-sign {
+  fill: var(--surface);
+  stroke: var(--dash);
+  stroke-width: 1.5;
+}
+
+.mmd__sum-sign[data-sign="+"] {
+  stroke: var(--ok);
+}
+
+.mmd__sum-sign[data-sign="−"] {
+  stroke: var(--danger);
+}
+
+.mmd__sum-sign-text {
+  fill: var(--ink-3);
+  font: 600 14px/1 var(--sans);
+}
+
+.mmd__sum-title {
+  fill: var(--ink);
+  font: 600 12px/1.3 var(--sans);
+}
+
+.mmd__sum-detail {
+  fill: var(--ink-3);
+  font: 400 10px/1.3 var(--sans);
+}
+
+.mmd__sum-result rect {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mmd__sum-result text {
+  fill: var(--accent-text);
+  font: 600 12px/1.3 var(--sans);
 }
 
 @media (max-width: 560px) {
   .mmd {
     margin-inline: -16px;
-    border-radius: 0;
     padding: 14px 10px;
+    border-radius: 0;
   }
 }

@@ -1,4 +1,5 @@
 import { Bell, Boxes, ClipboardCheck, ClipboardList, MessageSquareWarning, Network, Package, ScanQrCode, UsersRound, Wrench } from "lucide-react";
+import { can } from "../../lib/access";
 
 // The product guide, in plain Hinglish — for the people who use the app, not
 // for developers. (The API lives on the Developer page.)
@@ -20,6 +21,7 @@ export const TOPICS = [
     blurb: "App hai kya, aur saari cheezein aapas me kaise judi hain.",
     Icon: Network,
     who: "Sabke liye",
+    audience: ["common"],
     blocks: [
       { p: "Ye app company ke laptop, monitor, phone aur software ka hisaab rakhti hai — kiske paas kya hai, kisne kya maanga, aur kya kharab pada hai." },
       { h: "Char main cheezein" },
@@ -70,6 +72,8 @@ export const TOPICS = [
     blurb: "Laptop ya software maangna, aur dekhna ki wo kahan tak pahunchi.",
     Icon: ClipboardList,
     who: "Employee, Manager, Admin",
+    audience: ["employee", "manager", "asset_manager", "procurer", "admin"],
+    permissions: ["requests.create", "requests.view_all", "requests.route", "requests.review"],
     blocks: [
       { h: "Request kaise bhejein" },
       {
@@ -120,6 +124,8 @@ export const TOPICS = [
     blurb: "Admin request kis manager ko bheje, aur manager use kaise poora kare.",
     Icon: ClipboardCheck,
     who: "Admin, Manager",
+    audience: ["manager", "admin"],
+    permissions: ["requests.route", "requests.review"],
     blocks: [
       { h: "Admin: Approvals page" },
       { p: "Jo bhi nayi request aati hai wo pehle yahan rukti hai. Aapko manager chunna hai jo use dekhega." },
@@ -168,6 +174,8 @@ export const TOPICS = [
     blurb: "Apna saamaan, team ka saamaan, aur har cheez ka poora record.",
     Icon: Package,
     who: "Sabke liye (jitna aapko dikhna chahiye utna)",
+    audience: ["employee", "manager", "asset_manager", "procurer", "technician", "admin"],
+    permissions: ["assets.view_all", "assets.manage", "assets.labels", "assets.scan"],
     blocks: [
       { p: "Assets page pe wo saari cheezein hain jo company ne kharidi hain. Aapko kitna dikhega wo aapke kaam pe depend karta hai." },
       {
@@ -214,6 +222,8 @@ export const TOPICS = [
     blurb: "Kitna bacha hai, aur kis cheez ka intezaar ho raha hai.",
     Icon: Boxes,
     who: "Asset manager, Admin, Procurer",
+    audience: ["asset_manager", "procurer", "technician", "admin"],
+    permissions: ["inventory.view", "requests.restock"],
     blocks: [
       { p: "Inventory page do cheezein batata hai: kis cheez ka kitna stock bacha hai, aur kaunsi requests stock ke intezaar me ruki hui hain." },
       {
@@ -237,6 +247,8 @@ export const TOPICS = [
     blurb: "Laptop ya software me dikkat? Photo ke saath bata do.",
     Icon: MessageSquareWarning,
     who: "Employee, Manager, Admin",
+    audience: ["employee", "manager", "admin"],
+    permissions: ["complaints.create", "complaints.view_all", "complaints.manage", "complaints.assign"],
     blocks: [
       { h: "Complaint kaise daalein" },
       {
@@ -286,6 +298,8 @@ export const TOPICS = [
     blurb: "Warranty dekh kar decide hota hai ki cheez kahan jaayegi.",
     Icon: Wrench,
     who: "Admin",
+    audience: ["admin", "technician"],
+    permissions: ["complaints.assign", "technicians.view", "technicians.manage"],
     blocks: [
       { p: "Complaint aane ke baad admin decide karta hai ki kaun theek karega. App warranty khud check karke sahi option dikhati hai." },
       {
@@ -331,6 +345,7 @@ export const TOPICS = [
     blurb: "Bell, aur menu ke aage wale chhote numbers.",
     Icon: Bell,
     who: "Sabke liye",
+    audience: ["common"],
     blocks: [
       { h: "Bell" },
       { p: "Upar right me bell hai. Jab aapka koi kaam aata hai to wahan number aa jaata hai. Click karo, list khulti hai, kisi line pe click karne se wahi cheez khul jaati hai." },
@@ -375,6 +390,8 @@ export const TOPICS = [
     blurb: "Account banana, role dena, aur ek bande ko extra access dena.",
     Icon: UsersRound,
     who: "Admin",
+    audience: ["admin"],
+    permissions: ["users.manage", "permissions.manage"],
     blocks: [
       { h: "Naya banda jodna" },
       {
@@ -424,6 +441,7 @@ export const TOPICS = [
     blurb: "Login, ek se zyada account, aur profile.",
     Icon: ScanQrCode,
     who: "Sabke liye",
+    audience: ["common"],
     blocks: [
       { h: "Login" },
       { p: "Email aur password se, ya Google / Microsoft / Zoho se. Agar admin ne aapka account band kar diya hai to login nahi hoga." },
@@ -443,3 +461,27 @@ export const TOPICS = [
 ];
 
 export const topicById = (id) => TOPICS.find((t) => t.id === id);
+
+/** A role sees the common guide plus its own guide. Managers also see employee guides. */
+export function topicsForUser(user) {
+  if (!user) return [];
+  if (user.role === "admin") return TOPICS;
+
+  const own = user.role === "manager" ? ["common", "employee", "manager"] : ["common", user.role];
+  return TOPICS.filter(
+    (topic) =>
+      topic.audience?.some((audience) => own.includes(audience)) ||
+      topic.permissions?.some((permission) => can(user, permission)),
+  );
+}
+
+export function topicVisibleToUser(topic, user) {
+  if (!topic || !user) return false;
+  if (user.role === "admin") return true;
+  const own = user.role === "manager" ? ["common", "employee", "manager"] : ["common", user.role];
+  return (
+    topic.audience?.some((audience) => own.includes(audience)) ||
+    topic.permissions?.some((permission) => can(user, permission)) ||
+    false
+  );
+}

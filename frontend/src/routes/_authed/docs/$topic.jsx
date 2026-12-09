@@ -2,14 +2,15 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { Blocks } from "../../../features/docs/Blocks";
-import { TOPICS, topicById } from "../../../features/docs/content";
+import { topicsForUser, topicById, topicVisibleToUser } from "../../../features/docs/content";
 import "../../../features/requests/requests.css";
 import "../../../features/docs/docs.css";
 
 export const Route = createFileRoute("/_authed/docs/$topic")({
   beforeLoad: ({ context, params }) => {
     const result = guard("docs")({ context });
-    if (!topicById(params.topic)) throw notFound();
+    const topic = topicById(params.topic);
+    if (!topic || !topicVisibleToUser(topic, context.user)) throw notFound();
     return result;
   },
   notFoundComponent: NotHere,
@@ -33,11 +34,13 @@ function NotHere() {
 
 /** One part of the app, explained. */
 function TopicPage() {
+  const { user } = Route.useRouteContext();
   const { topic } = Route.useParams();
   const t = topicById(topic);
-  const at = TOPICS.findIndex((x) => x.id === topic);
-  const next = TOPICS[at + 1];
-  const prev = TOPICS[at - 1];
+  const visibleTopics = topicsForUser(user);
+  const at = visibleTopics.findIndex((x) => x.id === topic);
+  const next = visibleTopics[at + 1];
+  const prev = visibleTopics[at - 1];
 
   return (
     <>
