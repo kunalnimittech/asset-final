@@ -2,6 +2,7 @@
 // amount in it — pagination, the menu counts, the bell, list speed.
 //
 //   npm run dev:load                 ~44 people, 150 requests, 80 complaints
+//   npm run dev:load-assets          laptops only: no made-up people at all
 //   npm run dev:load -- --scale=3    three times as much
 //   npm run dev:load -- --remove     take all of it back out
 //
@@ -37,6 +38,9 @@ const arg = (name, fallback) => {
 };
 const SCALE = arg("scale", 1);
 const REMOVE = process.argv.includes("--remove");
+// Just stock to play with: no made-up people, requests or complaints. The
+// laptops that go out are handed to whoever already has an account.
+const ASSETS_ONLY = process.argv.includes("--assets");
 
 const DAY = 86_400_000;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -123,17 +127,18 @@ async function add() {
   const admin = await prisma.user.findFirst({ where: { role: "admin" }, select: { id: true } });
 
   // --- technicians
-  await prisma.technician.createMany({
+  if (!ASSETS_ONLY)
+    await prisma.technician.createMany({
     data: TECHNICIANS.map(([name, kind, brand, company, phone]) => ({ name, kind, brand, company, phone, notes: TECH_NOTE, createdById: admin?.id ?? null })),
-    skipDuplicates: true,
-  });
+      skipDuplicates: true,
+    });
   const technicians = await prisma.technician.findMany({ where: { notes: TECH_NOTE }, select: { id: true, kind: true } });
 
   // --- people (one password hash, reused: hashing 40 times is slow and pointless here)
+  const managerCount = ASSETS_ONLY ? 0 : 4 * SCALE;
+  const employeeCount = ASSETS_ONLY ? 0 : 40 * SCALE;
   const ctx = await auth.$context;
-  const hash = await ctx.password.hash(PASSWORD);
-  const managerCount = 4 * SCALE;
-  const employeeCount = 40 * SCALE;
+  const hash = employeeCount ? await ctx.password.hash(PASSWORD) : "";
   const taken = new Set((await prisma.user.findMany({ where: { email: { endsWith: DOMAIN } }, select: { email: true } })).map((u) => u.email));
   let n = 0;
   const makePerson = (role) => {
@@ -148,16 +153,20 @@ async function add() {
   const managers = Array.from({ length: managerCount }, () => makePerson("manager"));
   const employees = Array.from({ length: employeeCount }, () => makePerson("employee"));
   const people = [...managers, ...employees];
-  await prisma.user.createMany({ data: managers });
-  await prisma.user.createMany({ data: employees.map((e) => ({ ...e, reportingToId: pick(managers).id })) });
-  await prisma.account.createMany({ data: people.map((u) => ({ id: randomUUID(), userId: u.id, accountId: u.id, providerId: "credential", password: hash })) });
+  if (people.length) {
+    await prisma.user.createMany({ data: managers });
+    await prisma.user.createMany({ data: employees.map((e) => ({ ...e, reportingToId: pick(managers).id })) });
+    await prisma.account.createMany({ data: people.map((u) => ({ id: randomUUID(), userId: u.id, accountId: u.id, providerId: "credential", password: hash })) });
+  }
+  // Who the laptops go to: the people just made, or the real accounts already there.
+  const holders = people.length ? employees : await prisma.user.findMany({ where: { status: "Active" }, select: { id: true } });
 
   // --- laptops, most of them with someone
   const assetCount = 120 * SCALE;
   const made = [];
   for (let i = 0; i < assetCount; i++) {
     const product = pick(hardware);
-    const holder = chance(0.6) ? pick(employees) : null;
+    const holder = holders.length && chance(0.6) ? pick(holders) : null;
     made.push({
       productId: product.id,
       serialNumber: `${SERIAL}${String(i + 1).padStart(5, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
@@ -183,7 +192,7 @@ async function add() {
   });
 
   // --- requests, spread across every step of the flow
-  const requestCount = 150 * SCALE;
+  const requestCount = ASSETS_ONLY ? 0 : 150 * SCALE;
   const STATES = [
     ...Array(35).fill("Submitted"),
     ...Array(25).fill("In review"),
@@ -237,7 +246,7 @@ async function add() {
   }
 
   // --- complaints at every step, some already with a technician
-  const complaintCount = 80 * SCALE;
+  const complaintCount = ASSETS_ONLY ? 0 : 80 * SCALE;
   const held = await prisma.asset.findMany({ where: { serialNumber: { startsWith: SERIAL }, assignedToId: { not: null } }, select: { id: true, assignedToId: true, assetNo: true, warrantyTill: true, product: { select: { brand: true, productName: true } } } });
   const C_STATES = [...Array(30).fill("Open"), ...Array(30).fill("In progress"), ...Array(25).fill("Resolved"), ...Array(15).fill("Closed")];
   for (let i = 0; i < complaintCount && held.length; i++) {
@@ -271,7 +280,7 @@ async function add() {
   }
 
   // --- a bell full of news for the admin
-  if (admin) {
+  if (admin && !ASSETS_ONLY) {
     const openOnes = await prisma.complaint.findMany({ where: { status: "Open", raisedBy: { email: { endsWith: DOMAIN } } }, take: 12, select: { id: true, complaintNo: true, title: true, raisedBy: { select: { id: true, name: true } } } });
     const waiting = await prisma.assetRequest.findMany({ where: { status: "Submitted", requestedBy: { email: { endsWith: DOMAIN } } }, take: 12, select: { id: true, requestNo: true, requestedBy: { select: { id: true, name: true } } } });
     await prisma.notification.createMany({
@@ -291,7 +300,8 @@ async function add() {
     technicians: technicians.length,
   };
   console.log(`Added in ${((Date.now() - t0) / 1000).toFixed(1)}s:`, totals);
-  console.log(`Sign in as any of them with ${PASSWORD} (e.g. load1${DOMAIN}).`);
+  if (people.length) console.log(`Sign in as any of them with ${PASSWORD} (e.g. load1${DOMAIN}).`);
+  else console.log("Laptops only — no made-up people. Take them all out again with: npm run dev:unload");
 }
 
 await (REMOVE ? remove() : add());

@@ -14,6 +14,7 @@
     "dev:seed": "node scripts/seed-dev.js",
     "dev:fresh": "node scripts/seed-dev.js --fresh",
     "dev:load": "node scripts/seed-load.js",
+    "dev:load-assets": "node scripts/seed-load.js --assets",
     "dev:unload": "node scripts/seed-load.js --remove",
     "db:generate": "prisma generate && node scripts/compile-prisma-client.mjs",
     "db:migrate": "prisma migrate dev && npm run db:generate",
