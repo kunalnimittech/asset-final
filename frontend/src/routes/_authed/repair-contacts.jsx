@@ -5,32 +5,32 @@ import { Phone, Plus, Wrench, X } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
-import { KINDS, KIND_LABEL, techniciansQuery } from "../../queries/technicians";
+import { KINDS, KIND_LABEL, repairContactsQuery } from "../../queries/repair";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/complaints/complaints.css";
 
-export const Route = createFileRoute("/_authed/technicians")({
-  beforeLoad: guard("technicians"),
-  loader: ({ context }) => context.queryClient.prefetchQuery(techniciansQuery),
-  component: TechniciansPage,
+export const Route = createFileRoute("/_authed/repair-contacts")({
+  beforeLoad: guard("repair"),
+  loader: ({ context }) => context.queryClient.prefetchQuery(repairContactsQuery),
+  component: RepairContactsPage,
 });
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 const EMPTY = { name: "", kind: "company", brand: "", company: "", phone: "", email: "", address: "", notes: "" };
 const TABS = [{ id: "all", label: "Everyone" }, ...KINDS.map((k) => ({ id: k.id, label: k.label }))];
 
-/** The phone book of people who fix things: brand service, centres and shops. */
-function TechniciansPage() {
+/** The phone book of people we call when something breaks. */
+function RepairContactsPage() {
   const { user } = Route.useRouteContext();
-  const technicians = useQuery(techniciansQuery);
+  const contacts = useQuery(repairContactsQuery);
   const [tab, setTab] = useState("all");
-  const [editing, setEditing] = useState(null); // a technician, {} for a new one, or null
-  const mayEdit = can(user, "technicians.manage");
+  const [editing, setEditing] = useState(null); // a contact, {} for a new one, or null
+  const mayEdit = can(user, "repair.manage");
 
-  const all = technicians.data ?? [];
+  const all = contacts.data ?? [];
   const shown = tab === "all" ? all : all.filter((t) => t.kind === tab);
   const page = usePage(shown, { reset: tab });
 
@@ -38,18 +38,18 @@ function TechniciansPage() {
     <>
       <div className="page-head page-head--action">
         <div>
-          <h1>Technicians</h1>
+          <h1>Repair contacts</h1>
           <p>Who to call when something breaks. The brand's own service is used while an item is under warranty; after that it goes to a centre or a shop.</p>
         </div>
         {mayEdit && !editing && (
           <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
             <Plus {...ICON} />
-            Add technician
+            Add contact
           </button>
         )}
       </div>
 
-      {editing && <TechnicianForm technician={editing} onDone={() => setEditing(null)} />}
+      {editing && <ContactForm contact={editing} onDone={() => setEditing(null)} />}
 
       <section className="panel">
         {all.length > 0 && (
@@ -65,9 +65,9 @@ function TechniciansPage() {
           </div>
         )}
 
-        {technicians.isPending && (
+        {contacts.isPending && (
           <SkeletonTable
-            what="technicians"
+            what="repair contacts"
             cols={[
               { label: "Name", kind: "two" },
               { label: "Kind", kind: "chip" },
@@ -78,12 +78,12 @@ function TechniciansPage() {
             ].filter(Boolean)}
           />
         )}
-        {technicians.isError && (
+        {contacts.isError && (
           <div className="panel__body">
-            <p className="form-error">{technicians.error.message}</p>
+            <p className="form-error">{contacts.error.message}</p>
           </div>
         )}
-        {technicians.data && shown.length === 0 && (
+        {contacts.data && shown.length === 0 && (
           <div className="empty">
             <span className="empty__icon">
               <Wrench size={20} strokeWidth={1.75} />
@@ -149,7 +149,7 @@ function TechniciansPage() {
                 </tbody>
               </table>
             </div>
-            <Pager page={page} noun="technicians" />
+            <Pager page={page} noun="contacts" />
           </>
         )}
       </section>
@@ -158,31 +158,31 @@ function TechniciansPage() {
 }
 
 /** Add someone, or change their details. Brand only matters for brand service. */
-function TechnicianForm({ technician, onDone }) {
-  const existing = Boolean(technician.id);
-  const [form, setForm] = useState({ ...EMPTY, ...Object.fromEntries(Object.entries(technician).map(([k, v]) => [k, v ?? ""])) });
+function ContactForm({ contact, onDone }) {
+  const existing = Boolean(contact.id);
+  const [form, setForm] = useState({ ...EMPTY, ...Object.fromEntries(Object.entries(contact).map(([k, v]) => [k, v ?? ""])) });
   const queryClient = useQueryClient();
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const done = () => {
-    queryClient.invalidateQueries({ queryKey: ["technicians"] });
+    queryClient.invalidateQueries({ queryKey: ["repair-contacts"] });
     onDone();
   };
 
   const save = useMutation({
     mutationFn: () =>
-      api(existing ? `/technicians/${technician.id}` : "/technicians", {
+      api(existing ? `/repair-contacts/${contact.id}` : "/repair-contacts", {
         method: existing ? "PATCH" : "POST",
         body: { ...form, brand: form.kind === "company" ? form.brand : "" },
       }),
     onSuccess: done,
   });
-  const remove = useMutation({ mutationFn: () => api(`/technicians/${technician.id}`, { method: "DELETE" }), onSuccess: done });
+  const remove = useMutation({ mutationFn: () => api(`/repair-contacts/${contact.id}`, { method: "DELETE" }), onSuccess: done });
 
   return (
     <section className="panel" style={{ marginBottom: 20 }}>
       <div className="panel__head panel__head--row">
         <div>
-          <h2>{existing ? form.name || "Technician" : "Add technician"}</h2>
+          <h2>{existing ? form.name || "Contact" : "Add repair contact"}</h2>
           <p>{KINDS.find((k) => k.id === form.kind)?.hint}</p>
         </div>
         <button type="button" className="btn btn--ghost btn--icon" aria-label="Close" onClick={onDone}>
@@ -273,7 +273,7 @@ function TechnicianForm({ technician, onDone }) {
             Cancel
           </button>
           <button type="submit" className="btn btn--primary" disabled={save.isPending}>
-            {save.isPending ? "Saving…" : existing ? "Save" : "Add technician"}
+            {save.isPending ? "Saving…" : existing ? "Save" : "Add contact"}
           </button>
         </div>
       </form>

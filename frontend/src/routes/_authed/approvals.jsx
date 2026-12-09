@@ -92,6 +92,9 @@ function SendTo({ request: r }) {
   const people = useQuery(peopleQuery());
   const queryClient = useQueryClient();
   const [managerId, setManagerId] = useState(r.requestedBy.reportingTo?.id ?? "");
+  // Somebody who could review this one. Until there is one, the request stays
+  // with the admin — who can open it and hand the stock over themselves.
+  const managers = (people.data ?? []).filter((p) => isManager(p) && p.id !== r.requestedBy.id);
   const send = useMutation({
     mutationFn: () => api(`/requests/${r.id}/route`, { method: "POST", body: { managerId } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["requests"] }),
@@ -104,20 +107,29 @@ function SendTo({ request: r }) {
         send.mutate();
       }}
     >
-      <select className="select" value={managerId} onChange={(e) => setManagerId(e.target.value)} aria-label={`Manager for ${r.requestNo}`}>
-        <option value="">Manager…</option>
-        {(people.data ?? [])
-          .filter((p) => isManager(p) && p.id !== r.requestedBy.id)
-          .map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
+      <select
+        className="select"
+        value={managerId}
+        onChange={(e) => setManagerId(e.target.value)}
+        disabled={managers.length === 0}
+        aria-label={`Manager for ${r.requestNo}`}
+      >
+        <option value="">{managers.length ? "Manager…" : "No managers yet"}</option>
+        {managers.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
       </select>
       <button type="submit" className="btn btn--compact btn--primary" disabled={!managerId || send.isPending} title="Send to manager">
         <Send {...ICON} />
         Send
       </button>
+      {people.data && managers.length === 0 && (
+        <span className="send-to__error muted">
+          Nobody has the Manager role yet. Open {r.requestNo} and hand it over yourself, or give someone the role in Setup.
+        </span>
+      )}
       {send.isError && <span className="form-error send-to__error">{send.error.message}</span>}
     </form>
   );

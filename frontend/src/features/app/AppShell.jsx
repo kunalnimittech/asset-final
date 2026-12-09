@@ -107,7 +107,7 @@ export function AppShell() {
           </button>
           <p className="app-top__title">{pageTitleFor(pathname)}</p>
           <div className="app-top__end">
-            <NotificationBell />
+            <NotificationBell user={user} />
             <ThemeToggle />
           </div>
         </header>

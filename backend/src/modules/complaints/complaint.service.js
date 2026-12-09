@@ -23,9 +23,9 @@ export const PRIORITIES = ["Low", "Medium", "High"];
 const KINDS = ["HARDWARE", "SOFTWARE"];
 const MAX_ATTACHMENTS = 6;
 const TTL = 300;
-const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.TECHNICIANS];
+const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.REPAIR];
 // How a complaint gets fixed. "internal" is one of our own people; the rest
-// are technicians from the directory (modules/technicians).
+// come from the repair contacts directory (modules/repair).
 export const ROUTES = Object.freeze({ INTERNAL: "internal", WARRANTY: "warranty", OFFICIAL: "official", UNOFFICIAL: "unofficial" });
 // Which kind of technician each route needs.
 const ROUTE_KIND = Object.freeze({ warranty: "company", official: "official", unofficial: "unofficial" });
@@ -126,7 +126,7 @@ const loadDetail = (id) =>
       asset: { select: { id: true, assetNo: true, barcode: true, serialNumber: true, warrantyTill: true, product: productBrief } },
       repairRoute: true,
       assignedAt: true,
-      technician: { select: { id: true, name: true, kind: true, brand: true, company: true, phone: true, email: true, status: true } },
+      repairContact: { select: { id: true, name: true, kind: true, brand: true, company: true, phone: true, email: true, status: true } },
       handler: { select: { id: true, name: true, email: true, image: true } },
       licenseSeat: { select: { id: true, license: { select: { product: productBrief } } } },
       attachments: {
@@ -414,8 +414,8 @@ export async function update(idParam, user, body = {}) {
  * Decide who fixes this complaint:
  *
  *   { route: "internal", handlerId }   one of our own people
- *   { route: "warranty", technicianId }    the brand's service, in warranty
- *   { route: "official" | "unofficial", technicianId }   out of warranty
+ *   { route: "warranty", repairContactId }   the brand's service, in warranty
+ *   { route: "official" | "unofficial", repairContactId }   out of warranty
  *
  * Picking someone moves an Open complaint to In progress. Choosing again
  * simply hands it to someone else, with a line in the timeline either way.
@@ -447,7 +447,7 @@ export async function assign(idParam, user, body = {}) {
       select: { id: true, name: true },
     });
     if (!handler) throw ApiError.badRequest("Choose who in-house is fixing it");
-    data = { handlerId: handler.id, technicianId: null };
+    data = { handlerId: handler.id, repairContactId: null };
     who = handler.name;
   } else {
     // The brand's own service is only for something still in warranty.
@@ -457,14 +457,14 @@ export async function assign(idParam, user, body = {}) {
         throw ApiError.badRequest("This isn't under warranty, so the brand won't cover it. Pick an authorised centre or a local shop.");
       }
     }
-    const t = await prisma.technician.findUnique({
-      where: { id: Number(body.technicianId) || 0 },
+    const t = await prisma.repairContact.findUnique({
+      where: { id: Number(body.repairContactId ?? body.technicianId) || 0 },
       select: { id: true, name: true, kind: true, company: true, status: true },
     });
-    if (!t) throw ApiError.badRequest("Choose a technician");
+    if (!t) throw ApiError.badRequest("Choose a repair contact");
     if (t.status !== "Active") throw ApiError.badRequest(`${t.name} is marked inactive. Pick someone else, or make them active again.`);
     if (t.kind !== ROUTE_KIND[route]) throw ApiError.badRequest(`${t.name} isn't ${ROUTE_LABEL[route]}. Pick someone from that list.`);
-    data = { technicianId: t.id, handlerId: null };
+    data = { repairContactId: t.id, handlerId: null };
     who = t.company ? `${t.name} (${t.company})` : t.name;
   }
 

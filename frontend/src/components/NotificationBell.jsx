@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ClipboardList, MessageSquareWarning } from "lucide-react";
+import { Bell, ClipboardList, Megaphone, MessageSquareWarning, Send } from "lucide-react";
 import { api } from "../lib/api";
 import { notificationsQuery } from "../queries/notifications";
+import { can } from "../lib/access";
 import "./notifications.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
-const KIND_ICON = { request: ClipboardList, complaint: MessageSquareWarning };
+const KIND_ICON = { request: ClipboardList, complaint: MessageSquareWarning, notice: Megaphone };
 
 /** "3 min ago", "2 h ago", "Tue" — short enough to sit beside the title. */
 function ago(iso) {
@@ -20,12 +21,26 @@ function ago(iso) {
 }
 
 /** The bell in the top bar: a count, and a list that opens the thing it's about. */
-export function NotificationBell() {
+export function NotificationBell({ user }) {
   const [open, setOpen] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
   const root = useRef(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data } = useQuery(notificationsQuery());
+
+  // An announcement goes to everybody at once, so it is kept behind its own
+  // permission and asks before sending.
+  const announce = useMutation({
+    mutationFn: () => api("/notifications/announce", { method: "POST", body: { title, body: note } }),
+    onSuccess: () => {
+      setTitle("");
+      setNote("");
+      setWriting(false);
+    },
+  });
 
   const read = useMutation({
     mutationFn: (ids) => api("/notifications/read", { method: "POST", body: ids ? { ids } : {} }),
@@ -48,8 +63,10 @@ export function NotificationBell() {
   const unread = data?.unread ?? 0;
 
   const openOne = (n) => {
-    setOpen(false);
     if (!n.readAt) read.mutate([n.id]);
+    // An announcement has nowhere to go: reading it is the whole point.
+    if (!n.link) return;
+    setOpen(false);
     navigate({ to: n.link });
   };
 
@@ -83,6 +100,36 @@ export function NotificationBell() {
             )}
           </div>
 
+          {writing && (
+            <form
+              className="bell__write"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (window.confirm(`Send "${title.trim()}" to everybody?`)) announce.mutate();
+              }}
+            >
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="What do people need to know?"
+                maxLength={120}
+                aria-label="Announcement title"
+                autoFocus
+              />
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder="More detail (optional)" aria-label="Announcement message" />
+              {announce.isError && <p className="form-error">{announce.error.message}</p>}
+              <div className="bell__writeRow">
+                <button type="button" className="btn btn--compact" onClick={() => setWriting(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn--compact btn--primary" disabled={title.trim().length < 3 || announce.isPending}>
+                  <Send size={14} strokeWidth={1.75} />
+                  {announce.isPending ? "Sending…" : "Send to everyone"}
+                </button>
+              </div>
+            </form>
+          )}
+
           {rows.length === 0 ? (
             <p className="bell__empty">Nothing yet. Requests and complaints that need you show up here.</p>
           ) : (
@@ -105,6 +152,13 @@ export function NotificationBell() {
                 );
               })}
             </ul>
+          )}
+
+          {can(user, "notices.send") && !writing && (
+            <button type="button" className="bell__announce" onClick={() => setWriting(true)}>
+              <Megaphone size={14} strokeWidth={1.75} />
+              Send an announcement
+            </button>
           )}
         </div>
       )}

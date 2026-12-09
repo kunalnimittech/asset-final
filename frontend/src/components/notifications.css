@@ -174,3 +174,61 @@
     max-height: 56vh;
   }
 }
+
+/* ---- An announcement: one message into everybody's bell ---- */
+
+.bell__announce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  font: 500 12.5px/1 var(--sans);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.bell__announce:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.bell__write {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--wash);
+}
+
+.bell__write input,
+.bell__write textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--ring-strong);
+  font: 400 13px/1.4 var(--sans);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.bell__write input:focus-visible,
+.bell__write textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.bell__write .form-error {
+  margin: 0;
+}
+
+.bell__writeRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

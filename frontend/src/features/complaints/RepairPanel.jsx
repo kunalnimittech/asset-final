@@ -4,17 +4,17 @@ import { Building2, Phone, ShieldCheck, ShieldOff, Store, UserRound, Wrench } fr
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { peopleQuery } from "../../queries/assets";
-import { techniciansQuery, KIND_LABEL, ROUTE_LABEL } from "../../queries/technicians";
+import { repairContactsQuery, KIND_LABEL, ROUTE_LABEL } from "../../queries/repair";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-// Which kind of technician each route needs (matches the backend).
+// Which kind of repair contact each route needs (matches the backend).
 const ROUTE_KIND = { warranty: "company", official: "official", unofficial: "unofficial" };
 
 /**
  * "Who fixes this?" — the admin's two questions, in order:
  *
- *   1. in-house, or an outside technician?
+ *   1. in-house, or an outside repair contact?
  *   2. outside: in warranty -> the brand's service;
  *               out of warranty -> an authorised centre or a local shop.
  *
@@ -27,16 +27,16 @@ export function RepairPanel({ complaint: c, onDone }) {
   const [outside, setOutside] = useState(c.repairRoute ? c.repairRoute !== "internal" : true);
   const [kindRoute, setKindRoute] = useState(c.repairRoute && c.repairRoute !== "internal" ? c.repairRoute : "official");
   const [handlerId, setHandlerId] = useState(c.handler?.id ?? "");
-  const [technicianId, setTechnicianId] = useState(c.technician?.id ? String(c.technician.id) : "");
+  const [contactId, setContactId] = useState(c.repairContact?.id ? String(c.repairContact.id) : "");
 
-  const technicians = useQuery({ ...techniciansQuery, enabled: outside });
+  const contacts = useQuery({ ...repairContactsQuery, enabled: outside });
   const people = useQuery({ ...peopleQuery(), enabled: !outside });
 
   const send = useMutation({
     mutationFn: () =>
       api(`/complaints/${c.id}/assign`, {
         method: "POST",
-        body: outside ? { route, technicianId: Number(technicianId) } : { route: "internal", handlerId },
+        body: outside ? { route, repairContactId: Number(contactId) } : { route: "internal", handlerId },
       }),
     onSuccess: async (updated) => {
       queryClient.setQueryData(["complaints", String(c.id)], updated);
@@ -49,13 +49,13 @@ export function RepairPanel({ complaint: c, onDone }) {
   const inWarranty = Boolean(c.warranty?.under);
   const route = outside ? (inWarranty ? "warranty" : kindRoute) : "internal";
   const wanted = ROUTE_KIND[route];
-  const all = technicians.data ?? [];
+  const all = contacts.data ?? [];
   // The brand's own people first when we know the make.
   const list = all
     .filter((t) => t.kind === wanted && t.status === "Active")
     .sort((a, b) => Number(b.brand === c.warranty?.brand) - Number(a.brand === c.warranty?.brand) || a.name.localeCompare(b.name));
-  const picked = list.find((t) => String(t.id) === technicianId);
-  const ready = outside ? Boolean(technicianId) : Boolean(handlerId);
+  const picked = list.find((t) => String(t.id) === contactId);
+  const ready = outside ? Boolean(contactId) : Boolean(handlerId);
 
   if (!choosing && c.repairRoute) {
     return (
@@ -89,7 +89,7 @@ export function RepairPanel({ complaint: c, onDone }) {
         <div className="kind-switch kind-switch--full" role="radiogroup" aria-label="Who fixes this">
           {[
             { id: "in", label: "Someone in-house", Icon: UserRound },
-            { id: "out", label: "Outside technician", Icon: Wrench },
+            { id: "out", label: "Outside contact", Icon: Wrench },
           ].map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -153,7 +153,7 @@ export function RepairPanel({ complaint: c, onDone }) {
                     aria-selected={kindRoute === id}
                     onClick={() => {
                       setKindRoute(id);
-                      setTechnicianId("");
+                      setContactId("");
                     }}
                   >
                     <Icon {...ICON} />
@@ -165,8 +165,8 @@ export function RepairPanel({ complaint: c, onDone }) {
 
             <label className="form-field">
               <span>{KIND_LABEL[wanted]}</span>
-              <select className="select select--field" value={technicianId} onChange={(e) => setTechnicianId(e.target.value)} disabled={list.length === 0}>
-                <option value="">{list.length ? "Pick a technician…" : "Nobody on the list yet"}</option>
+              <select className="select select--field" value={contactId} onChange={(e) => setContactId(e.target.value)} disabled={list.length === 0}>
+                <option value="">{list.length ? "Pick a contact…" : "Nobody on the list yet"}</option>
                 {list.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -183,9 +183,9 @@ export function RepairPanel({ complaint: c, onDone }) {
                 {picked.email && <span className="muted">· {picked.email}</span>}
               </p>
             )}
-            {technicians.data && list.length === 0 && (
+            {contacts.data && list.length === 0 && (
               <p className="form-hint">
-                No {KIND_LABEL[wanted].toLowerCase()} on the list. Add one in <strong>Technicians</strong>.
+                No {KIND_LABEL[wanted].toLowerCase()} on the list. Add one in <strong>Repair contacts</strong>.
               </p>
             )}
           </>
@@ -209,7 +209,7 @@ export function RepairPanel({ complaint: c, onDone }) {
 
 /** Who has it now: name, what kind they are, and how to reach them. */
 function FixerCard({ complaint: c }) {
-  const t = c.technician;
+  const t = c.repairContact;
   return (
     <div className="rep__card">
       <span className="rep__icon" aria-hidden>

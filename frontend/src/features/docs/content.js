@@ -13,6 +13,7 @@ import { can } from "../../lib/access";
 //   { table }  { head: [], rows: [[]] }
 //   { links }  [{ to, label }]  — where to go in the app
 
+
 export const TOPICS = [
   // ------------------------------------------------------------------ start
   {
@@ -43,7 +44,7 @@ export const TOPICS = [
           { t: "REQUEST", s: "aapne kuch maanga", via: "maangte ho" },
           { t: "ASSET", s: "laptop, monitor", via: "mil gaya" },
           { t: "COMPLAINT", s: "kharab ho gaya", via: "dikkat aayi" },
-          { t: "TECHNICIAN", s: "theek karne wala", via: "admin bhejta hai" },
+          { t: "REPAIR CONTACT", s: "theek karne wala", via: "admin bhejta hai" },
         ],
       },
       { note: "Ek line me: maango → mile → kharab ho → theek ho. App har step record karti hai." },
@@ -57,7 +58,7 @@ export const TOPICS = [
             ["Admin", "Sab kuch — log jodna, requests bhejna, complaints sambhalna"],
             ["Asset manager", "Stock rakhna, nayi cheezein add karna aur baantna"],
             ["Procurer", "Kharid ka hisaab, prices dekhna"],
-            ["Technician", "Assets aur stock dekhna"],
+            ["Technician", "Assets dekhna, aur jo complaints unhe di jaayein"],
           ],
         },
       },
@@ -299,7 +300,7 @@ export const TOPICS = [
     Icon: Wrench,
     who: "Admin",
     audience: ["admin", "technician"],
-    permissions: ["complaints.assign", "technicians.view", "technicians.manage"],
+    permissions: ["complaints.assign", "repair.view", "repair.manage"],
     blocks: [
       { p: "Complaint aane ke baad admin decide karta hai ki kaun theek karega. App warranty khud check karke sahi option dikhati hai." },
       {
@@ -321,8 +322,8 @@ export const TOPICS = [
         },
       },
       { note: "Warranty khatam ho gayi ho to brand service nahi chun sakte — app rok degi. Us case me authorised centre ya local shop hi chalega." },
-      { h: "Technicians ki list" },
-      { p: "Technicians page pe un sab ke naam aur phone number hain jo cheezein theek karte hain. Teen tarah ke:" },
+      { h: "Repair contacts ki list" },
+      { p: "Repair contacts page pe un sab ke naam aur phone number hain jo cheezein theek karte hain. Teen tarah ke:" },
       {
         table: {
           head: ["Kism", "Kab bulate hain"],
@@ -334,7 +335,7 @@ export const TOPICS = [
         },
       },
       { note: "Ye list koi bhi sambhal sakta hai — admin ko hi karna zaroori nahi. Admin kisi office wale ko sirf itni permission de sakta hai ki wo phone number update karta rahe, baaki kuch na dekhe." },
-      { links: [{ to: "/technicians", label: "Technicians" }] },
+      { links: [{ to: "/repair-contacts", label: "Repair contacts" }] },
     ],
   },
 
@@ -363,6 +364,9 @@ export const TOPICS = [
         },
       },
       { note: "Jo kaam aap khud karte ho, uski notification aapko nahi aati." },
+      { h: "Admin: sabko ek saath kuch batana" },
+      { p: "Bell kholo, neeche \"Send an announcement\" dabao. Title likho, chaho to thodi detail, aur bhej do — wo sabke bell me pahunch jaata hai. Jise aap bhej rahe ho wo list me aapko khud nahi dikhega." },
+      { note: "Ye sirf unke paas hota hai jinke paas \"Send an announcement\" ki permission ho. Bhejne se pehle ek baar confirm poochha jaata hai, kyunki ye sabko jaata hai." },
       { h: "Menu ke numbers — do alag matlab" },
       {
         compare: {

@@ -114,7 +114,7 @@ export const DIAGRAMS = {
             |
     +-------+--------------------------+
     |                                  |
-  in-house                    outside technician
+  in-house                    outside repair contact
     |                                  |
     |                      is it still under warranty?
     |                                  |
@@ -140,7 +140,7 @@ export const DIAGRAMS = {
    Not actually fixed?  ->  they reopen it  ->  back to [Open]
 `,
 
-  Technicians: `
+  "Repair contacts": `
    Three kinds, and when each is used:
 
    company      the brand's own service     used while the item
@@ -153,7 +153,7 @@ export const DIAGRAMS = {
                                              has ended
 
    None of them can sign in. This is a phone book, kept by
-   whoever has "technicians.manage" - which can be an office
+   whoever has "repair.manage" - which can be an office
    person with no other access at all.
 `,
 
@@ -172,6 +172,9 @@ export const DIAGRAMS = {
    complaint reopened    ->  whoever handles complaints
 
    Nobody is ever told about their own action.
+
+   An admin can also write one themselves ("Send an announcement"
+   in the bell): it lands in everybody's bell at once.
 
    The bell shows unread news. The numbers beside the menu
    are two different things:

@@ -2,7 +2,8 @@ import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 
-// The directory of people who fix things, with their phone numbers.
+// The repair contacts: the people we call when something breaks, with their
+// phone numbers. They cannot sign in — this is a phone book.
 //
 //   company    the product brand's own service — used while it's in warranty
 //   official   an authorised service centre — out of warranty
@@ -35,17 +36,17 @@ const toRow = ({ _count, ...t }) => ({ ...t, jobs: _count.complaints });
 
 function toId(value) {
   const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) throw ApiError.notFound("Technician not found");
+  if (!Number.isInteger(id) || id < 1) throw ApiError.notFound("Repair contact not found");
   return id;
 }
 
 /** Everyone in the directory, brand service first, then by name. */
 export const list = () =>
   cached(
-    "technicians:all",
+    "repair-contacts:all",
     TTL,
-    () => prisma.technician.findMany({ select: fields, orderBy: [{ kind: "asc" }, { name: "asc" }] }).then((rows) => rows.map(toRow)),
-    { tags: [TAG.TECHNICIANS, TAG.USERS] },
+    () => prisma.repairContact.findMany({ select: fields, orderBy: [{ kind: "asc" }, { name: "asc" }] }).then((rows) => rows.map(toRow)),
+    { tags: [TAG.REPAIR, TAG.USERS] },
   );
 
 function validate(data, { partial = false } = {}) {
@@ -71,7 +72,7 @@ const clean = (v) => (typeof v === "string" ? v.trim() || null : null);
 
 export async function create(data = {}, actor) {
   validate(data);
-  const technician = await prisma.technician.create({
+  const technician = await prisma.repairContact.create({
     data: {
       name: data.name.trim(),
       kind: data.kind,
@@ -86,17 +87,17 @@ export async function create(data = {}, actor) {
     },
     select: fields,
   });
-  await bump(TAG.TECHNICIANS);
+  await bump(TAG.REPAIR);
   return toRow(technician);
 }
 
 export async function update(idParam, data = {}, _actor) {
   const id = toId(idParam);
   validate(data, { partial: true });
-  const current = await prisma.technician.findUnique({ where: { id }, select: { id: true, kind: true } });
-  if (!current) throw ApiError.notFound("Technician not found");
+  const current = await prisma.repairContact.findUnique({ where: { id }, select: { id: true, kind: true } });
+  if (!current) throw ApiError.notFound("Repair contact not found");
   const kind = data.kind ?? current.kind;
-  const technician = await prisma.technician.update({
+  const technician = await prisma.repairContact.update({
     where: { id },
     data: {
       ...(data.name !== undefined && { name: data.name.trim() }),
@@ -111,7 +112,7 @@ export async function update(idParam, data = {}, _actor) {
     },
     select: fields,
   });
-  await bump(TAG.TECHNICIANS);
+  await bump(TAG.REPAIR);
   return toRow(technician);
 }
 
@@ -120,6 +121,6 @@ export async function remove(idParam) {
   const id = toId(idParam);
   const jobs = await prisma.complaint.count({ where: { technicianId: id } });
   if (jobs > 0) throw ApiError.conflict(`They're on ${jobs} complaint${jobs === 1 ? "" : "s"}. Set them to Inactive instead of deleting.`);
-  await prisma.technician.delete({ where: { id } });
-  await bump(TAG.TECHNICIANS);
+  await prisma.repairContact.delete({ where: { id } });
+  await bump(TAG.REPAIR);
 }

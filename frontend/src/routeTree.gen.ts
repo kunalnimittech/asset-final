@@ -21,11 +21,11 @@ import { Route as AuthedMaintenanceRouteImport } from './routes/_authed/maintena
 import { Route as AuthedPreferencesRouteImport } from './routes/_authed/preferences'
 import { Route as AuthedProcurementsRouteImport } from './routes/_authed/procurements'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
+import { Route as AuthedRepairContactsRouteImport } from './routes/_authed/repair-contacts'
 import { Route as AuthedReviewRouteImport } from './routes/_authed/review'
 import { Route as AuthedScanRouteImport } from './routes/_authed/scan'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedSetupRouteImport } from './routes/_authed/setup'
-import { Route as AuthedTechniciansRouteImport } from './routes/_authed/technicians'
 import { Route as AuthedWorkOrdersRouteImport } from './routes/_authed/work-orders'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteHomeRouteImport } from './routes/_site/home'
@@ -99,6 +99,11 @@ const AuthedProfileRoute = AuthedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedRepairContactsRoute = AuthedRepairContactsRouteImport.update({
+  id: '/repair-contacts',
+  path: '/repair-contacts',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedReviewRoute = AuthedReviewRouteImport.update({
   id: '/review',
   path: '/review',
@@ -117,11 +122,6 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
 const AuthedSetupRoute = AuthedSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedTechniciansRoute = AuthedTechniciansRouteImport.update({
-  id: '/technicians',
-  path: '/technicians',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedWorkOrdersRoute = AuthedWorkOrdersRouteImport.update({
@@ -208,11 +208,11 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
+  '/repair-contacts': typeof AuthedRepairContactsRoute
   '/review': typeof AuthedReviewRoute
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
-  '/technicians': typeof AuthedTechniciansRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
@@ -239,11 +239,11 @@ export interface FileRoutesByTo {
   '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
+  '/repair-contacts': typeof AuthedRepairContactsRoute
   '/review': typeof AuthedReviewRoute
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
-  '/technicians': typeof AuthedTechniciansRoute
   '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
@@ -272,11 +272,11 @@ export interface FileRoutesById {
   '/_authed/preferences': typeof AuthedPreferencesRoute
   '/_authed/procurements': typeof AuthedProcurementsRoute
   '/_authed/profile': typeof AuthedProfileRoute
+  '/_authed/repair-contacts': typeof AuthedRepairContactsRoute
   '/_authed/review': typeof AuthedReviewRoute
   '/_authed/scan': typeof AuthedScanRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/setup': typeof AuthedSetupRoute
-  '/_authed/technicians': typeof AuthedTechniciansRoute
   '/_authed/work-orders': typeof AuthedWorkOrdersRoute
   '/_site/home': typeof SiteHomeRoute
   '/_site/login': typeof SiteLoginRoute
@@ -306,11 +306,11 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/procurements'
     | '/profile'
+    | '/repair-contacts'
     | '/review'
     | '/scan'
     | '/settings'
     | '/setup'
-    | '/technicians'
     | '/work-orders'
     | '/home'
     | '/login'
@@ -337,11 +337,11 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/procurements'
     | '/profile'
+    | '/repair-contacts'
     | '/review'
     | '/scan'
     | '/settings'
     | '/setup'
-    | '/technicians'
     | '/work-orders'
     | '/home'
     | '/login'
@@ -369,11 +369,11 @@ export interface FileRouteTypes {
     | '/_authed/preferences'
     | '/_authed/procurements'
     | '/_authed/profile'
+    | '/_authed/repair-contacts'
     | '/_authed/review'
     | '/_authed/scan'
     | '/_authed/settings'
     | '/_authed/setup'
-    | '/_authed/technicians'
     | '/_authed/work-orders'
     | '/_site/home'
     | '/_site/login'
@@ -481,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedProfileRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/repair-contacts': {
+      id: '/_authed/repair-contacts'
+      path: '/repair-contacts'
+      fullPath: '/repair-contacts'
+      preLoaderRoute: typeof AuthedRepairContactsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/review': {
       id: '/_authed/review'
       path: '/review'
@@ -507,13 +514,6 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof AuthedSetupRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/technicians': {
-      id: '/_authed/technicians'
-      path: '/technicians'
-      fullPath: '/technicians'
-      preLoaderRoute: typeof AuthedTechniciansRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/work-orders': {
@@ -628,11 +628,11 @@ interface AuthedRouteChildren {
   AuthedPreferencesRoute: typeof AuthedPreferencesRoute
   AuthedProcurementsRoute: typeof AuthedProcurementsRoute
   AuthedProfileRoute: typeof AuthedProfileRoute
+  AuthedRepairContactsRoute: typeof AuthedRepairContactsRoute
   AuthedReviewRoute: typeof AuthedReviewRoute
   AuthedScanRoute: typeof AuthedScanRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSetupRoute: typeof AuthedSetupRoute
-  AuthedTechniciansRoute: typeof AuthedTechniciansRoute
   AuthedWorkOrdersRoute: typeof AuthedWorkOrdersRoute
   AuthedAssetCodeRoute: typeof AuthedAssetCodeRoute
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
@@ -656,11 +656,11 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedPreferencesRoute: AuthedPreferencesRoute,
   AuthedProcurementsRoute: AuthedProcurementsRoute,
   AuthedProfileRoute: AuthedProfileRoute,
+  AuthedRepairContactsRoute: AuthedRepairContactsRoute,
   AuthedReviewRoute: AuthedReviewRoute,
   AuthedScanRoute: AuthedScanRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSetupRoute: AuthedSetupRoute,
-  AuthedTechniciansRoute: AuthedTechniciansRoute,
   AuthedWorkOrdersRoute: AuthedWorkOrdersRoute,
   AuthedAssetCodeRoute: AuthedAssetCodeRoute,
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,

@@ -104,7 +104,7 @@ const schemas = {
       itemLabel: { type: "string", description: "What it is about, as it read at the time." },
       raisedBy: ref("Person"),
       repairRoute: { type: "string", nullable: true, enum: ["internal", "warranty", "official", "unofficial"] },
-      technician: { ...ref("Technician"), nullable: true },
+      repairContact: { ...ref("RepairContact"), nullable: true },
       handler: { ...ref("Person"), nullable: true, description: "The in-house person fixing it." },
       warranty: {
         type: "object",
@@ -115,7 +115,7 @@ const schemas = {
       can: { type: "object", description: "What the person asking may do here. The server checks again on every action.", additionalProperties: { type: "boolean" } },
     },
   },
-  Technician: {
+  RepairContact: {
     type: "object",
     description: "Someone outside the company who repairs things. They cannot sign in — this is a phone book.",
     properties: {
@@ -503,12 +503,12 @@ const paths = {
         "- `warranty` — the brand's own service. Only while the item really is in warranty\n" +
         "- `official` — an authorised service centre\n" +
         "- `unofficial` — a local repair shop\n\n" +
-        "The last three take a `technicianId`, and its kind has to match the route. Picking somebody moves an open complaint to **In progress**.",
+        "The last three take a `repairContactId`, and its kind has to match the route. Picking somebody moves an open complaint to **In progress**.",
       params: [id],
       body: {
         type: "object",
         required: ["route"],
-        properties: { route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] }, technicianId: { type: "integer" }, handlerId: { type: "string" } },
+        properties: { route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] }, repairContactId: { type: "integer" }, handlerId: { type: "string" } },
       },
       returns: ref("Complaint"),
     }),
@@ -538,26 +538,26 @@ const paths = {
   },
 
   // ---- Technicians
-  "/technicians": {
-    get: op({ tag: "Technicians", summary: "The repair phone book", who: "`technicians.view`, `technicians.manage` or `complaints.assign`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("Technician") }),
+  "/repair-contacts": {
+    get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage` or `complaints.assign`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),
     post: op({
-      tag: "Technicians",
+      tag: "Repair contacts",
       summary: "Add one",
-      who: "`technicians.manage` — which can be given to an office person who needs nothing else.",
+      who: "`repair.manage` — which can be given to an office person who needs nothing else.",
       description: "Name, kind and phone are required. `brand` only matters for brand service.",
       body: { type: "object", required: ["name", "kind", "phone"], properties: { name: { type: "string" }, kind: { type: "string", enum: ["company", "official", "unofficial"] }, phone: { type: "string" }, brand: { type: "string" }, company: { type: "string" }, email: { type: "string" }, notes: { type: "string" } } },
-      returns: ref("Technician"),
+      returns: ref("RepairContact"),
       codes: { 201: { description: "Added" } },
     }),
   },
-  "/technicians/{id}": {
-    patch: op({ tag: "Technicians", summary: "Change one", who: "`technicians.manage`.", description: "Including switching them to Inactive.", params: [pathParam("id", "The technician", "integer")], body: ref("Technician"), returns: ref("Technician") }),
+  "/repair-contacts/{id}": {
+    patch: op({ tag: "Repair contacts", summary: "Change one", who: "`repair.manage`.", description: "Including switching them to Inactive.", params: [pathParam("id", "The repair contact", "integer")], body: ref("RepairContact"), returns: ref("RepairContact") }),
     delete: op({
-      tag: "Technicians",
+      tag: "Repair contacts",
       summary: "Remove one",
-      who: "`technicians.manage`.",
+      who: "`repair.manage`.",
       description: "Only while no complaint points at them. Otherwise set them to Inactive, so the record survives.",
-      params: [pathParam("id", "The technician", "integer")],
+      params: [pathParam("id", "The repair contact", "integer")],
       codes: { 204: { description: "Removed" }, 409: { description: "They are on a complaint; set them Inactive instead" } },
     }),
   },
@@ -579,6 +579,27 @@ const paths = {
       who: "anyone signed in.",
       description: "`ids` marks those. `link` marks everything pointing at one page — the app sends this when you open a request or a complaint, so the bell and the menu number both drop. An empty body marks everything.",
       body: { type: "object", properties: { ids: { type: "array", items: { type: "integer" } }, link: { type: "string", example: "/complaints/7" } } },
+    }),
+  },
+  "/notifications/announce": {
+    post: op({
+      tag: "Notifications",
+      summary: "Tell everybody something",
+      who: "`notices.send`.",
+      description:
+        "One message, straight into every signed-in person's bell. Only active people get it, and the sender is left out — they know what they wrote.\n\n" +
+        "`link` is optional; without one the bell simply marks it read when opened, instead of taking them somewhere.",
+      body: {
+        type: "object",
+        required: ["title"],
+        properties: {
+          title: { type: "string", minLength: 3, maxLength: 120 },
+          body: { type: "string", maxLength: 500, nullable: true },
+          link: { type: "string", nullable: true, description: "Somewhere in the app, e.g. /requests" },
+        },
+      },
+      returns: { type: "object", properties: { sent: { type: "integer", description: "How many people were told" } } },
+      codes: { 201: { description: "Sent" }, 409: { description: "There is nobody else to tell" } },
     }),
   },
   "/counts": {
@@ -619,7 +640,7 @@ export const openapi = () => ({
     { name: "Requests", description: "Asking for things, and the journey from asked to handed over." },
     { name: "Assets", description: "Laptops, devices and software seats: who holds them and their history." },
     { name: "Complaints", description: "Reported problems, their photos, and who is fixing them." },
-    { name: "Technicians", description: "The phone book of people who repair things." },
+    { name: "Repair contacts", description: "The phone book of people we call when something breaks." },
     { name: "Notifications", description: "The bell, and the numbers beside the menu." },
   ],
   components: {

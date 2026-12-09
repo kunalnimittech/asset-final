@@ -100,12 +100,12 @@ export const MODULES = [
   },
   {
     // Who to call when something breaks: brand service, centres and shops.
-    key: "technicians",
-    path: "/technicians",
-    label: "Technicians",
+    key: "repair",
+    path: "/repair-contacts",
+    label: "Repair contacts",
     Icon: Wrench,
     summary: "The people who fix things, with their phone numbers: brand service, authorised centres and local shops.",
-    level: (u) => (can(u, "technicians.manage") ? "full" : can(u, "technicians.view") ? "view" : null),
+    level: (u) => (can(u, "repair.manage") ? "full" : can(u, "repair.view") ? "view" : null),
   },
   {
     key: "procurements",
