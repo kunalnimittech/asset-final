@@ -10,7 +10,7 @@ import { fileSize, formatDate, formatDateTime } from "../../../lib/format";
 import { complaintQuery, PRIORITIES, PRIORITY_TONE } from "../../../queries/complaints";
 import { StatusChip } from "../../../features/requests/StatusChip";
 import { MediaPicker } from "../../../features/complaints/MediaPicker";
-import { RepairPanel } from "../../../features/complaints/RepairPanel";
+import { WorkOrderPanel } from "../../../features/complaints/WorkOrderPanel";
 import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
 import "../../../features/complaints/complaints.css";
@@ -117,7 +117,7 @@ function ComplaintPage() {
         </div>
 
         <div className="stack">
-          {c.can.assign && <RepairPanel complaint={c} onDone={refresh} />}
+          {(c.can.assign || (c.workOrders ?? []).length > 0) && <WorkOrderPanel complaint={c} onDone={refresh} />}
           {c.can.manage && <AdminPanel complaint={c} onDone={refresh} />}
 
           <section className="panel">

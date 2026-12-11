@@ -9,11 +9,13 @@ import { ROLES } from "../../constants/roles.js";
 // are waiting on *you*. Keyed by the module keys in frontend/src/lib/access.js,
 // so the sidebar can read them straight off.
 //
-// Counts only, no rows: the whole answer is four integers, cached for a
-// minute and dropped the moment a request or complaint changes.
+// Counts only, no rows: the whole answer is a handful of integers, cached for
+// a minute and dropped the moment a request, complaint or work order changes.
 
 const TTL = 60;
 const OPEN_REQUESTS = ["In review", "Awaiting stock"];
+// Work orders that are still somebody's problem (see work-order.service.js).
+const LIVE_WORK = ["Open", "In progress", "On hold"];
 
 const router = Router();
 
@@ -22,12 +24,16 @@ router.get("/", requireAuth, async (req, res) => {
   const routes = can(user, "requests.route");
   const restocks = can(user, "requests.restock") || can(user, "inventory.view");
   const manager = user.role === ROLES.MANAGER;
+  // Whoever runs work orders counts every live job; a technician counts their
+  // own; a manager counts their team's. Everybody else has none to count.
+  const allWork = can(user, "workorders.manage") || can(user, "workorders.view_all");
+  const ownWork = can(user, "workorders.work");
 
   const counts = await cached(
-    `counts:v2:${user.id}:${[routes, restocks, manager].map(Number).join("")}`,
+    `counts:v3:${user.id}:${[routes, restocks, manager, allWork, ownWork].map(Number).join("")}`,
     TTL,
     async () => {
-      const [approvals, review, inventory, unread] = await Promise.all([
+      const [approvals, review, inventory, workOrders, unread] = await Promise.all([
         // With the admin: not sent to a manager yet, or raised by a manager.
         routes
           ? prisma.assetRequest.count({ where: { OR: [{ status: "Submitted" }, { status: "In review", reportingToId: null }] } })
@@ -38,15 +44,25 @@ router.get("/", requireAuth, async (req, res) => {
         restocks
           ? prisma.requestItem.count({ where: { itemStatus: "Awaiting stock", request: { status: { in: OPEN_REQUESTS } } } })
           : 0,
+        // Jobs waiting on them. This one is a real queue, not a "new" badge:
+        // a technician's whole job list is what they still have to do.
+        allWork || ownWork || manager
+          ? prisma.workOrder.count({
+              where: {
+                status: { in: LIVE_WORK },
+                ...(allWork ? {} : { OR: [{ assigneeId: user.id }, ...(manager ? [{ complaint: { raisedBy: { reportingToId: user.id } } }] : [])] }),
+              },
+            })
+          : 0,
         // News they haven't opened yet, split by what it's about. Opening the
         // request or complaint clears its own, so these behave like a "new"
         // badge rather than a queue.
         prisma.notification.groupBy({ by: ["kind"], where: { userId: user.id, readAt: null }, _count: { _all: true } }),
       ]);
       const unreadOf = (kind) => unread.find((u) => u.kind === kind)?._count._all ?? 0;
-      return { approvals, review, inventory, complaints: unreadOf("complaint"), requests: unreadOf("request") };
+      return { approvals, review, inventory, "work-orders": workOrders, complaints: unreadOf("complaint"), requests: unreadOf("request") };
     },
-    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS] },
+    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS] },
   );
 
   res.json(counts);

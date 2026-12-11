@@ -18,7 +18,6 @@ import { Route as AuthedDeveloperRouteImport } from './routes/_authed/developer'
 import { Route as AuthedInventoryRouteImport } from './routes/_authed/inventory'
 import { Route as AuthedLabelsRouteImport } from './routes/_authed/labels'
 import { Route as AuthedMaintenanceRouteImport } from './routes/_authed/maintenance'
-import { Route as AuthedPreferencesRouteImport } from './routes/_authed/preferences'
 import { Route as AuthedProcurementsRouteImport } from './routes/_authed/procurements'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
 import { Route as AuthedRepairContactsRouteImport } from './routes/_authed/repair-contacts'
@@ -26,7 +25,6 @@ import { Route as AuthedReviewRouteImport } from './routes/_authed/review'
 import { Route as AuthedScanRouteImport } from './routes/_authed/scan'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedSetupRouteImport } from './routes/_authed/setup'
-import { Route as AuthedWorkOrdersRouteImport } from './routes/_authed/work-orders'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteHomeRouteImport } from './routes/_site/home'
 import { Route as SiteLoginRouteImport } from './routes/_site/login'
@@ -40,6 +38,9 @@ import { Route as AuthedDocsTopicRouteImport } from './routes/_authed/docs/$topi
 import { Route as AuthedRequestsIndexRouteImport } from './routes/_authed/requests/index'
 import { Route as AuthedRequestsRequestIdRouteImport } from './routes/_authed/requests/$requestId'
 import { Route as AuthedRequestsNewRouteImport } from './routes/_authed/requests/new'
+import { Route as AuthedWorkOrdersIndexRouteImport } from './routes/_authed/work-orders/index'
+import { Route as AuthedWorkOrdersWorkOrderIdRouteImport } from './routes/_authed/work-orders/$workOrderId'
+import { Route as AuthedWorkOrdersNewRouteImport } from './routes/_authed/work-orders/new'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -84,11 +85,6 @@ const AuthedMaintenanceRoute = AuthedMaintenanceRouteImport.update({
   path: '/maintenance',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedPreferencesRoute = AuthedPreferencesRouteImport.update({
-  id: '/preferences',
-  path: '/preferences',
-  getParentRoute: () => AuthedRoute,
-} as any)
 const AuthedProcurementsRoute = AuthedProcurementsRouteImport.update({
   id: '/procurements',
   path: '/procurements',
@@ -122,11 +118,6 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
 const AuthedSetupRoute = AuthedSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedWorkOrdersRoute = AuthedWorkOrdersRouteImport.update({
-  id: '/work-orders',
-  path: '/work-orders',
   getParentRoute: () => AuthedRoute,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -195,6 +186,22 @@ const AuthedRequestsNewRoute = AuthedRequestsNewRouteImport.update({
   path: '/requests/new',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedWorkOrdersIndexRoute = AuthedWorkOrdersIndexRouteImport.update({
+  id: '/work-orders/',
+  path: '/work-orders/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWorkOrdersWorkOrderIdRoute =
+  AuthedWorkOrdersWorkOrderIdRouteImport.update({
+    id: '/work-orders/$workOrderId',
+    path: '/work-orders/$workOrderId',
+    getParentRoute: () => AuthedRoute,
+  } as any)
+const AuthedWorkOrdersNewRoute = AuthedWorkOrdersNewRouteImport.update({
+  id: '/work-orders/new',
+  path: '/work-orders/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -205,7 +212,6 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
   '/maintenance': typeof AuthedMaintenanceRoute
-  '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
   '/repair-contacts': typeof AuthedRepairContactsRoute
@@ -213,7 +219,6 @@ export interface FileRoutesByFullPath {
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
-  '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
@@ -223,9 +228,12 @@ export interface FileRoutesByFullPath {
   '/docs/$topic': typeof AuthedDocsTopicRoute
   '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/requests/new': typeof AuthedRequestsNewRoute
+  '/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
+  '/work-orders/new': typeof AuthedWorkOrdersNewRoute
   '/complaints/': typeof AuthedComplaintsIndexRoute
   '/docs/': typeof AuthedDocsIndexRoute
   '/requests/': typeof AuthedRequestsIndexRoute
+  '/work-orders/': typeof AuthedWorkOrdersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
@@ -236,7 +244,6 @@ export interface FileRoutesByTo {
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
   '/maintenance': typeof AuthedMaintenanceRoute
-  '/preferences': typeof AuthedPreferencesRoute
   '/procurements': typeof AuthedProcurementsRoute
   '/profile': typeof AuthedProfileRoute
   '/repair-contacts': typeof AuthedRepairContactsRoute
@@ -244,7 +251,6 @@ export interface FileRoutesByTo {
   '/scan': typeof AuthedScanRoute
   '/settings': typeof AuthedSettingsRoute
   '/setup': typeof AuthedSetupRoute
-  '/work-orders': typeof AuthedWorkOrdersRoute
   '/home': typeof SiteHomeRoute
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
@@ -254,9 +260,12 @@ export interface FileRoutesByTo {
   '/docs/$topic': typeof AuthedDocsTopicRoute
   '/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/requests/new': typeof AuthedRequestsNewRoute
+  '/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
+  '/work-orders/new': typeof AuthedWorkOrdersNewRoute
   '/complaints': typeof AuthedComplaintsIndexRoute
   '/docs': typeof AuthedDocsIndexRoute
   '/requests': typeof AuthedRequestsIndexRoute
+  '/work-orders': typeof AuthedWorkOrdersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -269,7 +278,6 @@ export interface FileRoutesById {
   '/_authed/inventory': typeof AuthedInventoryRoute
   '/_authed/labels': typeof AuthedLabelsRoute
   '/_authed/maintenance': typeof AuthedMaintenanceRoute
-  '/_authed/preferences': typeof AuthedPreferencesRoute
   '/_authed/procurements': typeof AuthedProcurementsRoute
   '/_authed/profile': typeof AuthedProfileRoute
   '/_authed/repair-contacts': typeof AuthedRepairContactsRoute
@@ -277,7 +285,6 @@ export interface FileRoutesById {
   '/_authed/scan': typeof AuthedScanRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/setup': typeof AuthedSetupRoute
-  '/_authed/work-orders': typeof AuthedWorkOrdersRoute
   '/_site/home': typeof SiteHomeRoute
   '/_site/login': typeof SiteLoginRoute
   '/_site/signup': typeof SiteSignupRoute
@@ -288,9 +295,12 @@ export interface FileRoutesById {
   '/_authed/docs/$topic': typeof AuthedDocsTopicRoute
   '/_authed/requests/$requestId': typeof AuthedRequestsRequestIdRoute
   '/_authed/requests/new': typeof AuthedRequestsNewRoute
+  '/_authed/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
+  '/_authed/work-orders/new': typeof AuthedWorkOrdersNewRoute
   '/_authed/complaints/': typeof AuthedComplaintsIndexRoute
   '/_authed/docs/': typeof AuthedDocsIndexRoute
   '/_authed/requests/': typeof AuthedRequestsIndexRoute
+  '/_authed/work-orders/': typeof AuthedWorkOrdersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -303,7 +313,6 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/labels'
     | '/maintenance'
-    | '/preferences'
     | '/procurements'
     | '/profile'
     | '/repair-contacts'
@@ -311,7 +320,6 @@ export interface FileRouteTypes {
     | '/scan'
     | '/settings'
     | '/setup'
-    | '/work-orders'
     | '/home'
     | '/login'
     | '/signup'
@@ -321,9 +329,12 @@ export interface FileRouteTypes {
     | '/docs/$topic'
     | '/requests/$requestId'
     | '/requests/new'
+    | '/work-orders/$workOrderId'
+    | '/work-orders/new'
     | '/complaints/'
     | '/docs/'
     | '/requests/'
+    | '/work-orders/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -334,7 +345,6 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/labels'
     | '/maintenance'
-    | '/preferences'
     | '/procurements'
     | '/profile'
     | '/repair-contacts'
@@ -342,7 +352,6 @@ export interface FileRouteTypes {
     | '/scan'
     | '/settings'
     | '/setup'
-    | '/work-orders'
     | '/home'
     | '/login'
     | '/signup'
@@ -352,9 +361,12 @@ export interface FileRouteTypes {
     | '/docs/$topic'
     | '/requests/$requestId'
     | '/requests/new'
+    | '/work-orders/$workOrderId'
+    | '/work-orders/new'
     | '/complaints'
     | '/docs'
     | '/requests'
+    | '/work-orders'
   id:
     | '__root__'
     | '/_authed'
@@ -366,7 +378,6 @@ export interface FileRouteTypes {
     | '/_authed/inventory'
     | '/_authed/labels'
     | '/_authed/maintenance'
-    | '/_authed/preferences'
     | '/_authed/procurements'
     | '/_authed/profile'
     | '/_authed/repair-contacts'
@@ -374,7 +385,6 @@ export interface FileRouteTypes {
     | '/_authed/scan'
     | '/_authed/settings'
     | '/_authed/setup'
-    | '/_authed/work-orders'
     | '/_site/home'
     | '/_site/login'
     | '/_site/signup'
@@ -385,9 +395,12 @@ export interface FileRouteTypes {
     | '/_authed/docs/$topic'
     | '/_authed/requests/$requestId'
     | '/_authed/requests/new'
+    | '/_authed/work-orders/$workOrderId'
+    | '/_authed/work-orders/new'
     | '/_authed/complaints/'
     | '/_authed/docs/'
     | '/_authed/requests/'
+    | '/_authed/work-orders/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -460,13 +473,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedMaintenanceRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/preferences': {
-      id: '/_authed/preferences'
-      path: '/preferences'
-      fullPath: '/preferences'
-      preLoaderRoute: typeof AuthedPreferencesRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/procurements': {
       id: '/_authed/procurements'
       path: '/procurements'
@@ -514,13 +520,6 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof AuthedSetupRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/work-orders': {
-      id: '/_authed/work-orders'
-      path: '/work-orders'
-      fullPath: '/work-orders'
-      preLoaderRoute: typeof AuthedWorkOrdersRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_site/': {
@@ -614,6 +613,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRequestsNewRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/work-orders/': {
+      id: '/_authed/work-orders/'
+      path: '/work-orders'
+      fullPath: '/work-orders/'
+      preLoaderRoute: typeof AuthedWorkOrdersIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/work-orders/$workOrderId': {
+      id: '/_authed/work-orders/$workOrderId'
+      path: '/work-orders/$workOrderId'
+      fullPath: '/work-orders/$workOrderId'
+      preLoaderRoute: typeof AuthedWorkOrdersWorkOrderIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/work-orders/new': {
+      id: '/_authed/work-orders/new'
+      path: '/work-orders/new'
+      fullPath: '/work-orders/new'
+      preLoaderRoute: typeof AuthedWorkOrdersNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
@@ -625,7 +645,6 @@ interface AuthedRouteChildren {
   AuthedInventoryRoute: typeof AuthedInventoryRoute
   AuthedLabelsRoute: typeof AuthedLabelsRoute
   AuthedMaintenanceRoute: typeof AuthedMaintenanceRoute
-  AuthedPreferencesRoute: typeof AuthedPreferencesRoute
   AuthedProcurementsRoute: typeof AuthedProcurementsRoute
   AuthedProfileRoute: typeof AuthedProfileRoute
   AuthedRepairContactsRoute: typeof AuthedRepairContactsRoute
@@ -633,16 +652,18 @@ interface AuthedRouteChildren {
   AuthedScanRoute: typeof AuthedScanRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSetupRoute: typeof AuthedSetupRoute
-  AuthedWorkOrdersRoute: typeof AuthedWorkOrdersRoute
   AuthedAssetCodeRoute: typeof AuthedAssetCodeRoute
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
   AuthedComplaintsNewRoute: typeof AuthedComplaintsNewRoute
   AuthedDocsTopicRoute: typeof AuthedDocsTopicRoute
   AuthedRequestsRequestIdRoute: typeof AuthedRequestsRequestIdRoute
   AuthedRequestsNewRoute: typeof AuthedRequestsNewRoute
+  AuthedWorkOrdersWorkOrderIdRoute: typeof AuthedWorkOrdersWorkOrderIdRoute
+  AuthedWorkOrdersNewRoute: typeof AuthedWorkOrdersNewRoute
   AuthedComplaintsIndexRoute: typeof AuthedComplaintsIndexRoute
   AuthedDocsIndexRoute: typeof AuthedDocsIndexRoute
   AuthedRequestsIndexRoute: typeof AuthedRequestsIndexRoute
+  AuthedWorkOrdersIndexRoute: typeof AuthedWorkOrdersIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -653,7 +674,6 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedInventoryRoute: AuthedInventoryRoute,
   AuthedLabelsRoute: AuthedLabelsRoute,
   AuthedMaintenanceRoute: AuthedMaintenanceRoute,
-  AuthedPreferencesRoute: AuthedPreferencesRoute,
   AuthedProcurementsRoute: AuthedProcurementsRoute,
   AuthedProfileRoute: AuthedProfileRoute,
   AuthedRepairContactsRoute: AuthedRepairContactsRoute,
@@ -661,16 +681,18 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedScanRoute: AuthedScanRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSetupRoute: AuthedSetupRoute,
-  AuthedWorkOrdersRoute: AuthedWorkOrdersRoute,
   AuthedAssetCodeRoute: AuthedAssetCodeRoute,
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,
   AuthedComplaintsNewRoute: AuthedComplaintsNewRoute,
   AuthedDocsTopicRoute: AuthedDocsTopicRoute,
   AuthedRequestsRequestIdRoute: AuthedRequestsRequestIdRoute,
   AuthedRequestsNewRoute: AuthedRequestsNewRoute,
+  AuthedWorkOrdersWorkOrderIdRoute: AuthedWorkOrdersWorkOrderIdRoute,
+  AuthedWorkOrdersNewRoute: AuthedWorkOrdersNewRoute,
   AuthedComplaintsIndexRoute: AuthedComplaintsIndexRoute,
   AuthedDocsIndexRoute: AuthedDocsIndexRoute,
   AuthedRequestsIndexRoute: AuthedRequestsIndexRoute,
+  AuthedWorkOrdersIndexRoute: AuthedWorkOrdersIndexRoute,
 }
 
 const AuthedRouteWithChildren =

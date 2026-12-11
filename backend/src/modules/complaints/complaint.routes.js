@@ -16,8 +16,8 @@ router.get("/my-items", async (req, res) => res.json(await complaints.myItems(re
 router.post("/", requirePermission("complaints.create"), async (req, res) => res.status(201).json(await complaints.create(req.user, req.body)));
 router.get("/:id", async (req, res) => res.json(await complaints.getById(req.params.id, req.user)));
 router.patch("/:id", async (req, res) => res.json(await complaints.update(req.params.id, req.user, req.body)));
-// Who fixes it: { route, handlerId | technicianId }.
-router.post("/:id/assign", async (req, res) => res.json(await complaints.assign(req.params.id, req.user, req.body)));
+// Who fixes it isn't here any more: raise a work order instead
+// (POST /api/work-orders with this complaint's id).
 
 // Photos and videos: multipart/form-data, one file per request in the field "file".
 router.post("/:id/attachments", oneMedia("file"), async (req, res) =>

@@ -32,9 +32,13 @@ export const PERMISSIONS = Object.freeze([
   { key: "complaints.create", group: "Complaints", label: "Raise complaints", hint: "Report a problem with their own laptop or software", risk: "low" },
   { key: "complaints.view_all", group: "Complaints", label: "See all complaints", hint: "Everyone's, not just their own and their team's", risk: "low" },
   { key: "complaints.manage", group: "Complaints", label: "Handle complaints", hint: "Change status and priority, resolve with a note, remove photos", risk: "medium" },
-  { key: "complaints.assign", group: "Complaints", label: "Send for repair", hint: "Decide who fixes it: someone in-house, or a repair contact from the directory", risk: "medium" },
+  { key: "complaints.assign", group: "Complaints", label: "Send for repair", hint: "Raise a work order off a complaint and hand it to whoever fixes it", risk: "medium" },
   { key: "repair.view", group: "Complaints", label: "See the repair contacts", hint: "Names and phone numbers of the people who fix things", risk: "low" },
   { key: "repair.manage", group: "Complaints", label: "Edit the repair contacts", hint: "Add and change repair contacts and their phone numbers", risk: "low" },
+  // Work orders
+  { key: "workorders.work", group: "Work orders", label: "Do the work", hint: "Work on the jobs given to them: start, hold, finish with a note", risk: "low" },
+  { key: "workorders.view_all", group: "Work orders", label: "See all work orders", hint: "Everyone's jobs, not just the ones given to them", risk: "low" },
+  { key: "workorders.manage", group: "Work orders", label: "Raise and assign work orders", hint: "Decide who fixes what, set a due date, cancel a job", risk: "medium" },
   // Setup
   { key: "notices.send", group: "Setup", label: "Send an announcement", hint: "A message that lands in everybody's bell at once", risk: "medium" },
   { key: "users.manage", group: "Setup", label: "Manage users", hint: "Add people, change roles and managers, deactivate", risk: "high" },
@@ -50,9 +54,13 @@ export const ADMIN_ONLY = Object.freeze(["permissions.manage"]);
 // What each role can do by default.
 export const ROLE_PERMISSIONS = Object.freeze({
   [ROLES.ADMIN]: PERMISSION_KEYS,
-  [ROLES.EMPLOYEE]: ["requests.create", "complaints.create"],  // Fixes things. Stock is somebody else's job, so "inventory.view" is not
-  // theirs by default — an admin gives it to the ones who need it.
-  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "repair.view", "complaints.view_all"],
+  [ROLES.EMPLOYEE]: ["requests.create", "complaints.create"],
+  // Fixes things, and only the things handed to them. No "complaints.view_all":
+  // a technician reaches a problem through their own WORK ORDER, which carries
+  // the complaint's description and photos, never through the complaints list.
+  // Stock is somebody else's job, so "inventory.view" is not theirs by default
+  // either — an admin gives both to the ones who need them.
+  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "repair.view", "workorders.work", "complaints.create"],
   [ROLES.MANAGER]: ["requests.create", "complaints.create", "assets.scan"],
   [ROLES.ASSET_MANAGER]: [
     "requests.view_all",
@@ -64,6 +72,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "inventory.view",
     "prices.view",
     "repair.view",
+    "workorders.view_all",
+    "workorders.manage",
   ],
   [ROLES.PROCURER]: [
     "requests.create",

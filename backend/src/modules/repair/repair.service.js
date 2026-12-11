@@ -29,10 +29,11 @@ const fields = {
   status: true,
   createdAt: true,
   createdBy: { select: { id: true, name: true } },
-  _count: { select: { complaints: true } },
+  _count: { select: { workOrders: true } },
 };
 
-const toRow = ({ _count, ...t }) => ({ ...t, jobs: _count.complaints });
+/** "jobs" is how many work orders have ever been sent their way. */
+const toRow = ({ _count, ...t }) => ({ ...t, jobs: _count.workOrders });
 
 function toId(value) {
   const id = Number(value);
@@ -46,7 +47,8 @@ export const list = () =>
     "repair-contacts:all",
     TTL,
     () => prisma.repairContact.findMany({ select: fields, orderBy: [{ kind: "asc" }, { name: "asc" }] }).then((rows) => rows.map(toRow)),
-    { tags: [TAG.REPAIR, TAG.USERS] },
+    // "jobs" counts work orders, so a job moving changes this list too.
+    { tags: [TAG.REPAIR, TAG.USERS, TAG.WORK_ORDERS] },
   );
 
 function validate(data, { partial = false } = {}) {
@@ -116,11 +118,11 @@ export async function update(idParam, data = {}, _actor) {
   return toRow(technician);
 }
 
-/** Delete only while nothing points at them; otherwise switch them off. */
+/** Delete only while no work order points at them; otherwise switch them off. */
 export async function remove(idParam) {
   const id = toId(idParam);
-  const jobs = await prisma.complaint.count({ where: { technicianId: id } });
-  if (jobs > 0) throw ApiError.conflict(`They're on ${jobs} complaint${jobs === 1 ? "" : "s"}. Set them to Inactive instead of deleting.`);
+  const jobs = await prisma.workOrder.count({ where: { repairContactId: id } });
+  if (jobs > 0) throw ApiError.conflict(`They're on ${jobs} work order${jobs === 1 ? "" : "s"}. Set them to Inactive instead of deleting.`);
   await prisma.repairContact.delete({ where: { id } });
   await bump(TAG.REPAIR);
 }

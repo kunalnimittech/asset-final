@@ -40,6 +40,7 @@ export const TAG = Object.freeze({
   COMPLAINTS: "complaints", // complaints, their photos and timeline
   PERMISSIONS: "permissions", // one person's extra / removed permissions
   REPAIR: "repair", // the directory of people we call when something breaks
+  WORK_ORDERS: "work-orders", // the jobs: who is fixing what, and how far along
   NOTIFICATIONS: "notifications", // the bell
 });
 

@@ -192,13 +192,17 @@ p {
   border: 0;
   border-radius: 9px;
   background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--ring), var(--shadow-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--ring),
+    var(--shadow-sm);
   font: 500 14px/1 var(--sans);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn:hover {
@@ -217,7 +221,9 @@ p {
 
 .btn--primary {
   background: var(--accent-fill);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(31, 94, 255, 0.3);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(31, 94, 255, 0.3);
   color: #fff;
 }
 
@@ -446,7 +452,9 @@ p {
   border: 0;
   border-radius: 10px;
   background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--ring-strong), var(--shadow-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--ring-strong),
+    var(--shadow-sm);
   font: 15px/1 var(--sans);
   color: var(--ink);
   transition: box-shadow 0.15s ease;
@@ -458,7 +466,9 @@ p {
 
 .form-field input:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accent-soft);
 }
 
 .form-pair {
@@ -470,6 +480,16 @@ p {
 .form-hint {
   margin-top: -8px;
   font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* A hint that lives inside the field, under its control. It isn't the field's
+   label, so it drops the label weight and colour; and it isn't pulled up,
+   because the -8px above is for a hint sitting outside the field. */
+.form-field > .form-hint {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
   color: var(--ink-3);
 }
 
@@ -557,8 +577,12 @@ p {
   background: var(--hline);
 }
 
-.band::before { top: 0; }
-.band::after { bottom: 0; }
+.band::before {
+  top: 0;
+}
+.band::after {
+  bottom: 0;
+}
 
 /* The band brings its own lines, so its neighbours drop theirs */
 .hero::after,
@@ -611,13 +635,18 @@ p {
     opacity: 0;
     transform: translateY(-6px);
     visibility: hidden;
-    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0s 0.18s;
   }
   .site-menu[data-open] {
     opacity: 1;
     transform: none;
     visibility: visible;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
   }
 }
 

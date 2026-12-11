@@ -5,7 +5,9 @@ import { TAG, bump, cacheEnabled, cacheStatus, cached } from "../../lib/cache.js
 import { ApiError } from "../../utils/ApiError.js";
 import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
 import { restoreToUser, returnAllFromUser } from "../assets/stock.js";
+import { handOffWorkOrders } from "../work-orders/work-order.service.js";
 import { can } from "../../lib/permissions.js";
+import { EFFECT, roleDefaults } from "../../constants/permissions.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
 const publicFields = {
@@ -144,6 +146,12 @@ export async function update(id, data = {}, actor) {
   const deactivating = data.status === USER_STATUS.INACTIVE && current.status !== USER_STATUS.INACTIVE;
   const reactivating = data.status === USER_STATUS.ACTIVE && current.status === USER_STATUS.INACTIVE;
   const handedOff = demotingManager || (deactivating && current.role === ROLES.MANAGER);
+  // Someone who fixes things is switched off, or moves to a role that doesn't:
+  // their live work orders go back to the admin, unassigned. The jobs stay, with
+  // their history and the complaints they belong to. A role change that keeps
+  // the job (or a permission granted to them by hand) leaves their work alone.
+  const movingRole = data.role !== undefined && data.role !== current.role;
+  const dropsWork = deactivating || (movingRole && !(await stillFixesThings(id, data.role)));
   // Sessions live in Redis too. Ending them must reach Redis, or a cached
   // session would keep a deactivated person signed in: refuse while it's down.
   if (deactivating && cacheEnabled && !(await cacheStatus()).ok) {
@@ -151,6 +159,7 @@ export async function update(id, data = {}, actor) {
   }
 
   let returned = { assets: 0, seats: 0 };
+  let handedBackJobs = 0;
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id },
@@ -164,6 +173,7 @@ export async function update(id, data = {}, actor) {
       select: publicFields,
     });
     if (handedOff) await handOffManagerWork(tx, id, currentUserId);
+    if (dropsWork) handedBackJobs = await handOffWorkOrders(tx, id, currentUserId);
     // Switched off: everything they hold goes back to stock; history stays.
     if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
     // Switched on again: whatever came off them, and is still in stock, goes back.
@@ -183,8 +193,23 @@ export async function update(id, data = {}, actor) {
   }
   await bump(TAG.USERS);
   if (handedOff) await bump(TAG.REQUESTS);
+  if (handedBackJobs) await bump(TAG.WORK_ORDERS);
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   return user;
+}
+
+/**
+ * Would this person still be allowed to work on work orders in that role?
+ * Their role's defaults, or a permission an admin gave them by hand.
+ */
+async function stillFixesThings(id, role) {
+  if (role === ROLES.ADMIN || roleDefaults(role).includes("workorders.work")) return true;
+  const now = new Date();
+  const own = await prisma.userPermission.findFirst({
+    where: { userId: id, permission: "workorders.work", effect: EFFECT.GRANT, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    select: { id: true },
+  });
+  return Boolean(own);
 }
 
 /**

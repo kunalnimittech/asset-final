@@ -98,15 +98,14 @@ Har user ka **ek hi role** hota hai. Naya user hamesha **Employee** banta hai. R
 | Assets | full | own | own | full | full | view | |
 | Scan | full | | full | full | full | | |
 | Complaints | full | own | own + team (view) | | | | |
-| Technicians | full | | | view | | view | |
+| Repair contacts | full | | | view | | view | |
 | Inventory | full | | | full | view | view | |
 | Procurements * | full | | | | full | | |
-| Work orders * | full | | | full | | full | |
+| Work orders | full | | view (team) | full | | own | |
 | Maintenance * | full | | | full | | full | |
 | Setup | full | | | | | | |
-| App preferences * | full | | | | | | |
 
-\* = page abhi bana nahi (plan mein — Phase 1/2/5).
+\* = page abhi bana nahi (plan mein — Phase 1/2).
 
 Frontend menu chhupana security nahi hai — backend har route pe `requireRole(...)` se dobara check karta hai.
 
@@ -167,7 +166,7 @@ Frontend menu chhupana security nahi hai — backend har route pe `requireRole(.
 ## Abhi khuli baatein
 
 - **Vendor** aur **Asset manager** ka access SOW table mein nahi hai — abhi ka setup ek "starting assumption" hai (`access.js` mein likha hai). Confirm karna hai.
-- Procurements, Work orders, Maintenance, App preferences — pages abhi placeholder hain.
+- Procurements aur Maintenance — pages abhi placeholder hain. App preferences hata diya gaya.
 
 ---
 

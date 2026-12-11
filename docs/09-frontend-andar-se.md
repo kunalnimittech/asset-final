@@ -45,8 +45,8 @@
       +-- asset/$code.jsx               /asset/NT-...       asset card (guard scan)
       +-- setup.jsx                     /setup              admin: users
       +-- profile.jsx, settings.jsx     sab ke liye
-      +-- procurements, work-orders,    "Not built yet" -> ModulePage
-          maintenance, preferences
+      +-- work-orders/                  /work-orders        the jobs: list, one job, new
+      +-- procurements, maintenance     "Not built yet" -> ModulePage
 ```
 
 `_` se shuru = **pathless layout** (URL me nahi aata, bas wrapper hai).

@@ -103,15 +103,41 @@ const schemas = {
       status: { type: "string", enum: ["Open", "In progress", "Resolved", "Closed"] },
       itemLabel: { type: "string", description: "What it is about, as it read at the time." },
       raisedBy: ref("Person"),
-      repairRoute: { type: "string", nullable: true, enum: ["internal", "warranty", "official", "unofficial"] },
-      repairContact: { ...ref("RepairContact"), nullable: true },
-      handler: { ...ref("Person"), nullable: true, description: "The in-house person fixing it." },
+      workOrders: { type: "array", description: "The jobs raised off it, newest first. Who fixes it lives there, not here.", items: ref("WorkOrder") },
       warranty: {
         type: "object",
         nullable: true,
         description: "Read off the asset, so the repair choice can be checked.",
         properties: { till: { type: "string", format: "date-time", nullable: true }, under: { type: "boolean" }, brand: { type: "string", nullable: true } },
       },
+      can: { type: "object", description: "What the person asking may do here. The server checks again on every action.", additionalProperties: { type: "boolean" } },
+    },
+  },
+  WorkOrder: {
+    type: "object",
+    description:
+      "The job, as opposed to the complaint. A complaint is what somebody reported; a work order is what somebody was told to do about it. " +
+      "Splitting them is what lets a technician see their own work without seeing anybody's complaint.",
+    properties: {
+      id: { type: "integer" },
+      workOrderNo: { type: "string", example: "WO-00007" },
+      kind: { type: "string", enum: ["repair", "maintenance"], description: "repair = something is broken; maintenance = servicing that is due." },
+      title: { type: "string" },
+      details: { type: "string", nullable: true, description: "What whoever raised it wants done." },
+      itemLabel: { type: "string", description: "What it is about, as it read at the time." },
+      priority: { type: "string", enum: ["Low", "Medium", "High"] },
+      status: { type: "string", enum: ["Open", "In progress", "On hold", "Done", "Cancelled"] },
+      route: {
+        type: "string",
+        enum: ["internal", "warranty", "official", "unofficial"],
+        description: "internal = one of our own users, who signs in and updates it. The rest are repair contacts, who cannot sign in.",
+      },
+      assignee: { ...ref("Person"), nullable: true, description: "The in-house person doing it (internal route)." },
+      repairContact: { ...ref("RepairContact"), nullable: true, description: "The outside contact doing it (every other route)." },
+      complaint: { type: "object", nullable: true, description: "The complaint it came from, with its description and photos. Null for a job raised on its own." },
+      dueOn: { type: "string", format: "date-time", nullable: true },
+      workNote: { type: "string", nullable: true, description: "What was actually done. Copied onto the complaint as its answer." },
+      cost: { type: "number", nullable: true, description: "What it cost, in INR." },
       can: { type: "object", description: "What the person asking may do here. The server checks again on every action.", additionalProperties: { type: "boolean" } },
     },
   },
@@ -130,14 +156,14 @@ const schemas = {
       company: { type: "string", nullable: true },
       phone: { type: "string" },
       status: { type: "string", enum: ["Active", "Inactive"] },
-      jobs: { type: "integer", description: "How many complaints they are on." },
+      jobs: { type: "integer", description: "How many work orders have been sent their way." },
     },
   },
   Notification: {
     type: "object",
     properties: {
       id: { type: "integer" },
-      kind: { type: "string", enum: ["request", "complaint"] },
+      kind: { type: "string", enum: ["request", "complaint", "notice", "work_order"] },
       title: { type: "string" },
       body: { type: "string", nullable: true },
       link: { type: "string", description: "The page it opens, e.g. /complaints/7" },
@@ -153,6 +179,7 @@ const schemas = {
       inventory: { type: "integer", description: "Lines waiting for stock." },
       complaints: { type: "integer", description: "Complaint news not opened yet." },
       requests: { type: "integer", description: "Request news not opened yet." },
+      "work-orders": { type: "integer", description: "Jobs still live: every one of them, or just this person's." },
     },
   },
   Permission: {
@@ -420,7 +447,7 @@ const paths = {
     }),
   },
   "/assets/people": {
-    get: op({ tag: "Assets", summary: "Who can receive things", who: "`assets.manage`, `requests.route`, `users.manage` or `complaints.assign`.", description: "Active people, names only.", returns: arrayOf("Person") }),
+    get: op({ tag: "Assets", summary: "Who can receive things", who: "`assets.manage`, `requests.route`, `users.manage`, `complaints.assign` or `workorders.manage`.", description: "Active people, names only.", returns: arrayOf("Person") }),
   },
   "/assets/given": { get: op({ tag: "Assets", summary: "What has been handed out", who: "managers (what they gave) and asset staff (everything).", description: "Returned items stay on the list, marked as returned." }) },
   "/assets/team": { get: op({ tag: "Assets", summary: "What my team holds", who: "managers.", description: "Everything the people reporting to them have right now." }) },
@@ -492,27 +519,6 @@ const paths = {
       returns: ref("Complaint"),
     }),
   },
-  "/complaints/{id}/assign": {
-    post: op({
-      tag: "Complaints",
-      summary: "Decide who fixes it",
-      who: "`complaints.assign` or `complaints.manage`.",
-      description:
-        "Four ways:\n" +
-        "- `internal` — somebody in-house, with `handlerId`\n" +
-        "- `warranty` — the brand's own service. Only while the item really is in warranty\n" +
-        "- `official` — an authorised service centre\n" +
-        "- `unofficial` — a local repair shop\n\n" +
-        "The last three take a `repairContactId`, and its kind has to match the route. Picking somebody moves an open complaint to **In progress**.",
-      params: [id],
-      body: {
-        type: "object",
-        required: ["route"],
-        properties: { route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] }, repairContactId: { type: "integer" }, handlerId: { type: "string" } },
-      },
-      returns: ref("Complaint"),
-    }),
-  },
   "/complaints/{id}/attachments": {
     post: {
       tags: ["Complaints"],
@@ -537,9 +543,121 @@ const paths = {
     }),
   },
 
+  // ---- Work orders
+  "/work-orders": {
+    get: op({
+      tag: "Work orders",
+      summary: "Work orders",
+      who:
+        "anyone signed in — the answer is scoped instead of refused. Every job with `workorders.manage` or `workorders.view_all`; " +
+        "a manager also sees their team's, read only; everybody else sees only the jobs given to them.",
+      description: "One row per job: who is fixing what, how far along it is, and what complaint it came from.",
+      returns: arrayOf("WorkOrder"),
+    }),
+    post: op({
+      tag: "Work orders",
+      summary: "Raise a job",
+      who: "`workorders.manage`. `complaints.assign` as well, but only off a complaint.",
+      description:
+        "Two shapes:\n" +
+        "- **Off a complaint** — send `complaintId`. The item, the title and the priority come off the complaint, and an open complaint moves to **In progress**.\n" +
+        "- **On its own** — send `assetId`, `licenseSeatId` or `other`, plus a `title`. For servicing that is due, or something found broken in stock.\n\n" +
+        "Either way, say who does it:\n" +
+        "- `internal` — somebody in-house, with `assigneeId`. They sign in and update it themselves\n" +
+        "- `warranty` — the brand's own service. Only while the item really is in warranty\n" +
+        "- `official` — an authorised service centre\n" +
+        "- `unofficial` — a local repair shop\n\n" +
+        "The last three take a `repairContactId`, and its kind has to match the route.",
+      body: {
+        type: "object",
+        required: ["route"],
+        properties: {
+          complaintId: { type: "integer", nullable: true, description: "Off a complaint. Leave it out for a job nobody reported." },
+          kind: { type: "string", enum: ["repair", "maintenance"] },
+          title: { type: "string", minLength: 3, maxLength: 120, description: "Required on a job with no complaint." },
+          details: { type: "string", maxLength: 2000 },
+          priority: { type: "string", enum: ["Low", "Medium", "High"] },
+          route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] },
+          assigneeId: { type: "string", description: "internal route: an active user." },
+          repairContactId: { type: "integer", description: "Every other route: a contact of the matching kind." },
+          assetId: { type: "integer", nullable: true },
+          licenseSeatId: { type: "integer", nullable: true },
+          other: { type: "string", nullable: true, description: "When it is about neither (2 to 80 characters)." },
+          dueOn: { type: "string", format: "date", nullable: true },
+        },
+      },
+      codes: { 201: { description: "Raised" } },
+    }),
+  },
+  "/work-orders/{id}": {
+    get: op({
+      tag: "Work orders",
+      summary: "One job",
+      who: "whoever it was given to, anyone who may see all, or a manager whose team the complaint came from. Anybody else gets a 404, not a 403.",
+      description: "The job, plus the problem it came from — the complaint's description and photos travel with it, so it can be worked without opening the complaint.",
+      params: [id],
+      returns: ref("WorkOrder"),
+    }),
+    patch: op({
+      tag: "Work orders",
+      summary: "Move it along",
+      who: "whoever it was given to, with `workorders.work`. Also `workorders.manage`, who moves the outside jobs nobody can sign in for.",
+      description:
+        "Marking it **Done** needs a `workNote` saying what was done; that note becomes the complaint's answer.\n\n" +
+        "When the last live job on a complaint finishes, the complaint settles itself: **Resolved** if any job was done, back to **Open** if they were all cancelled.\n\n" +
+        "`priority`, `dueOn` and `details` are `workorders.manage` only.",
+      params: [id],
+      body: {
+        type: "object",
+        properties: {
+          status: { type: "string", enum: ["Open", "In progress", "On hold", "Done"] },
+          workNote: { type: "string", maxLength: 1000 },
+          cost: { type: "number", nullable: true },
+          priority: { type: "string", enum: ["Low", "Medium", "High"] },
+          dueOn: { type: "string", format: "date", nullable: true },
+          details: { type: "string", maxLength: 2000 },
+        },
+      },
+      returns: ref("WorkOrder"),
+      codes: { 409: { description: "Already done or cancelled" } },
+    }),
+  },
+  "/work-orders/{id}/reassign": {
+    post: op({
+      tag: "Work orders",
+      summary: "Hand it to somebody else",
+      who: "`workorders.manage`.",
+      description: "Same job, new fixer. Both of them are told. Picking the same person again changes nothing.",
+      params: [id],
+      body: {
+        type: "object",
+        required: ["route"],
+        properties: {
+          route: { type: "string", enum: ["internal", "warranty", "official", "unofficial"] },
+          assigneeId: { type: "string" },
+          repairContactId: { type: "integer" },
+        },
+      },
+      returns: ref("WorkOrder"),
+      codes: { 409: { description: "Already done or cancelled" } },
+    }),
+  },
+  "/work-orders/{id}/cancel": {
+    post: op({
+      tag: "Work orders",
+      summary: "Give up on it",
+      who: "`workorders.manage`.",
+      description: "The job stays on record. Its complaint goes back to **Open** unless another job on it is still live, and whoever sends complaints for repair is told.",
+      params: [id],
+      body: { type: "object", properties: { reason: { type: "string", maxLength: 500 } } },
+      returns: ref("WorkOrder"),
+      codes: { 409: { description: "Already done or cancelled" } },
+    }),
+  },
+
   // ---- Technicians
   "/repair-contacts": {
-    get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage` or `complaints.assign`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),
+    get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage`, `complaints.assign` or `workorders.manage`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),
     post: op({
       tag: "Repair contacts",
       summary: "Add one",
@@ -639,7 +757,8 @@ export const openapi = () => ({
     { name: "Catalog", description: "The products that can be asked for." },
     { name: "Requests", description: "Asking for things, and the journey from asked to handed over." },
     { name: "Assets", description: "Laptops, devices and software seats: who holds them and their history." },
-    { name: "Complaints", description: "Reported problems, their photos, and who is fixing them." },
+    { name: "Complaints", description: "Reported problems and their photos. Who fixes them is a work order." },
+    { name: "Work orders", description: "The jobs: who is fixing what, how far along, and what it cost." },
     { name: "Repair contacts", description: "The phone book of people we call when something breaks." },
     { name: "Notifications", description: "The bell, and the numbers beside the menu." },
   ],

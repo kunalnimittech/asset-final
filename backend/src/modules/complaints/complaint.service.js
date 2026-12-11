@@ -2,7 +2,7 @@ import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { deleteFile, folderPath, imagekitEnabled, slug, uploadFile } from "../../lib/imagekit.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { ROLES, USER_STATUS } from "../../constants/roles.js";
+import { ROLES } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { VIDEO_TYPES } from "../../middleware/upload.js";
@@ -15,7 +15,11 @@ import { VIDEO_TYPES } from "../../middleware/upload.js";
 //   Admin moves it: Open -> In progress -> Resolved (with a note) -> Closed
 //   The person who raised it: confirms a fix (Closed) or reopens it
 //
-// Assigning a technician comes later; status changes are the admin's for now.
+// Who fixes it is NOT here: that is a WORK ORDER (modules/work-orders). The
+// admin raises one off the complaint, and when the work order is marked Done
+// the complaint moves to Resolved on its own, carrying the note. Doing it this
+// way is what lets a technician see their own job without seeing anybody's
+// complaint.
 
 export const STATUS = Object.freeze({ OPEN: "Open", IN_PROGRESS: "In progress", RESOLVED: "Resolved", CLOSED: "Closed" });
 const STATUSES = Object.values(STATUS);
@@ -23,22 +27,13 @@ export const PRIORITIES = ["Low", "Medium", "High"];
 const KINDS = ["HARDWARE", "SOFTWARE"];
 const MAX_ATTACHMENTS = 6;
 const TTL = 300;
-const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.REPAIR];
-// How a complaint gets fixed. "internal" is one of our own people; the rest
-// come from the repair contacts directory (modules/repair).
-export const ROUTES = Object.freeze({ INTERNAL: "internal", WARRANTY: "warranty", OFFICIAL: "official", UNOFFICIAL: "unofficial" });
-// Which kind of technician each route needs.
-const ROUTE_KIND = Object.freeze({ warranty: "company", official: "official", unofficial: "unofficial" });
-const ROUTE_LABEL = Object.freeze({
-  internal: "someone in-house",
-  warranty: "the brand's service (under warranty)",
-  official: "an authorised service centre",
-  unofficial: "a local repair shop",
-});
+const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.REPAIR, TAG.WORK_ORDERS];
+// Jobs that are still somebody's problem (mirrors work-order.service.js LIVE).
+const LIVE_WORK = ["Open", "In progress", "On hold"];
 
 // Handles complaints (status, priority, note): admin, or someone given "complaints.manage".
 const handles = (user) => can(user, "complaints.manage");
-// Decides who fixes it (the admin, or someone given "complaints.assign").
+// Raises the work order that gets it fixed ("complaints.assign").
 const assigns = (user) => handles(user) || can(user, "complaints.assign");
 // Sending a complaint for repair means reading it first, so an assigner sees them all.
 const seesAll = (user) => assigns(user) || can(user, "complaints.view_all");
@@ -124,10 +119,23 @@ const loadDetail = (id) =>
       resolvedAt: true,
       raisedBy: { select: { id: true, name: true, email: true, image: true, reportingToId: true, reportingTo: { select: { id: true, name: true } } } },
       asset: { select: { id: true, assetNo: true, barcode: true, serialNumber: true, warrantyTill: true, product: productBrief } },
-      repairRoute: true,
-      assignedAt: true,
-      repairContact: { select: { id: true, name: true, kind: true, brand: true, company: true, phone: true, email: true, status: true } },
-      handler: { select: { id: true, name: true, email: true, image: true } },
+      // The jobs raised off it, newest first: what is running, what was tried.
+      workOrders: {
+        orderBy: { id: "desc" },
+        select: {
+          id: true,
+          workOrderNo: true,
+          status: true,
+          route: true,
+          title: true,
+          workNote: true,
+          dueOn: true,
+          closedAt: true,
+          createdAt: true,
+          assignee: { select: { id: true, name: true, email: true, image: true } },
+          repairContact: { select: { id: true, name: true, kind: true, brand: true, company: true, phone: true, email: true, status: true } },
+        },
+      },
       licenseSeat: { select: { id: true, license: { select: { product: productBrief } } } },
       attachments: {
         orderBy: { id: "asc" },
@@ -150,6 +158,7 @@ export async function getById(idParam, user) {
   return {
     ...c,
     warranty,
+    // "assign" now means: may raise a work order off this complaint.
     can: {
       manage: handles(user),
       assign: assigns(user) && c.status !== STATUS.CLOSED,
@@ -345,7 +354,16 @@ export async function update(idParam, user, body = {}) {
   const id = toId(idParam, "Complaint");
   const c = await prisma.complaint.findUnique({
     where: { id },
-    select: { id: true, status: true, priority: true, resolutionNote: true, handlerId: true, raisedBy: { select: { id: true, reportingToId: true } } },
+    select: {
+      id: true,
+      complaintNo: true,
+      status: true,
+      priority: true,
+      resolutionNote: true,
+      raisedBy: { select: { id: true, reportingToId: true } },
+      // Whoever is on it right now, so a reopen reaches them too.
+      workOrders: { where: { status: { in: LIVE_WORK } }, select: { assigneeId: true } },
+    },
   });
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
 
@@ -403,100 +421,15 @@ export async function update(idParam, user, body = {}) {
     // They say it isn't fixed: back to whoever handles it, and whoever was on it.
     const payload = { kind: "complaint", title: "A complaint was reopened", body: `${user.name} says it still isn't fixed.`, link, actorId: user.id };
     await notifyPermission("complaints.manage", payload);
-    if (c.handlerId) await notify([c.handlerId], payload);
+    // Anyone still working on it hears it as well.
+    const onIt = c.workOrders.map((w) => w.assigneeId).filter(Boolean);
+    if (onIt.length) await notify(onIt, payload);
   }
   return getById(id, user);
 }
 
 // ---------------------------------------------------------------- who fixes it
-
-/**
- * Decide who fixes this complaint:
- *
- *   { route: "internal", handlerId }   one of our own people
- *   { route: "warranty", repairContactId }   the brand's service, in warranty
- *   { route: "official" | "unofficial", repairContactId }   out of warranty
- *
- * Picking someone moves an Open complaint to In progress. Choosing again
- * simply hands it to someone else, with a line in the timeline either way.
- */
-export async function assign(idParam, user, body = {}) {
-  const id = toId(idParam, "Complaint");
-  if (!assigns(user)) throw ApiError.forbidden("You can't decide who fixes a complaint");
-  const c = await prisma.complaint.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      status: true,
-      repairRoute: true,
-      raisedBy: { select: { id: true, reportingToId: true } },
-      asset: { select: { warrantyTill: true } },
-    },
-  });
-  if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
-  if (c.status === STATUS.CLOSED) throw ApiError.conflict("This complaint is closed");
-
-  const route = body.route;
-  if (!Object.values(ROUTES).includes(route)) throw ApiError.badRequest(`Choose how it gets fixed: ${Object.values(ROUTES).join(", ")}`);
-
-  let data;
-  let who;
-  if (route === ROUTES.INTERNAL) {
-    const handler = await prisma.user.findFirst({
-      where: { id: typeof body.handlerId === "string" ? body.handlerId : "", status: USER_STATUS.ACTIVE },
-      select: { id: true, name: true },
-    });
-    if (!handler) throw ApiError.badRequest("Choose who in-house is fixing it");
-    data = { handlerId: handler.id, repairContactId: null };
-    who = handler.name;
-  } else {
-    // The brand's own service is only for something still in warranty.
-    if (route === ROUTES.WARRANTY) {
-      const till = c.asset?.warrantyTill;
-      if (!till || new Date(till) <= new Date()) {
-        throw ApiError.badRequest("This isn't under warranty, so the brand won't cover it. Pick an authorised centre or a local shop.");
-      }
-    }
-    const t = await prisma.repairContact.findUnique({
-      where: { id: Number(body.repairContactId ?? body.technicianId) || 0 },
-      select: { id: true, name: true, kind: true, company: true, status: true },
-    });
-    if (!t) throw ApiError.badRequest("Choose a repair contact");
-    if (t.status !== "Active") throw ApiError.badRequest(`${t.name} is marked inactive. Pick someone else, or make them active again.`);
-    if (t.kind !== ROUTE_KIND[route]) throw ApiError.badRequest(`${t.name} isn't ${ROUTE_LABEL[route]}. Pick someone from that list.`);
-    data = { repairContactId: t.id, handlerId: null };
-    who = t.company ? `${t.name} (${t.company})` : t.name;
-  }
-
-  const started = c.status === STATUS.OPEN;
-  await prisma.$transaction([
-    prisma.complaint.update({
-      where: { id },
-      data: {
-        ...data,
-        repairRoute: route,
-        assignedAt: new Date(),
-        ...(started && { status: STATUS.IN_PROGRESS }),
-        timeline: {
-          create: [
-            { event: `${c.repairRoute ? "Handed over to" : "Sent to"} ${ROUTE_LABEL[route]}: ${who}`, eventById: user.id },
-            ...(started ? [{ event: `Status ${STATUS.OPEN} → ${STATUS.IN_PROGRESS}`, eventById: user.id }] : []),
-          ],
-        },
-      },
-    }),
-  ]);
-  await bump(TAG.COMPLAINTS);
-  const link = `/complaints/${id}`;
-  await notify([c.raisedBy.id], {
-    kind: "complaint",
-    title: "Someone is on your complaint",
-    body: `Sent to ${ROUTE_LABEL[route]}: ${who}.`,
-    link,
-    actorId: user.id,
-  });
-  if (route === ROUTES.INTERNAL) {
-    await notify([data.handlerId], { kind: "complaint", title: "A complaint is yours to fix", body: `${user.name} sent it to you.`, link, actorId: user.id });
-  }
-  return getById(id, user);
-}
+//
+// Nothing here. Raising a work order is POST /api/work-orders with this
+// complaint's id (modules/work-orders), which is also what sets the complaint
+// to In progress and, once the job is done, to Resolved.

@@ -1,0 +1,94 @@
+/* Work orders: the job, as opposed to the complaint.
+   Reuses the complaint panels (.rep*, .media*, .timeline) — this file only
+   adds what a job needs on top of them. */
+
+/* ---- The jobs listed on a complaint ---- */
+
+.wo-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+
+.wo-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+}
+
+/* ---- In the table ---- */
+
+/* The complaint a job came from, said quietly after the item */
+.wo-from {
+  color: var(--ink-3);
+}
+
+/* Past its due date and still running */
+.wo-late {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.wo-late svg {
+  translate: 0 1px;
+}
+
+/* ---- Doing the work ---- */
+
+.wo-act {
+  display: grid;
+  gap: 14px;
+}
+
+.wo-act__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Priority and due date, side by side, under the buttons */
+.wo-act__admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+/* Who has it, in the details list */
+.wo-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wo-who svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+/* ---- Hand over / cancel: one button until it's wanted ---- */
+
+.wo-danger {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* The complaint's photos, read-only on the job */
+.wo-media {
+  margin-top: 12px;
+}

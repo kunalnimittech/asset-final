@@ -11,7 +11,6 @@ import {
   MessageSquareWarning,
   Package,
   ShoppingCart,
-  SlidersHorizontal,
   UsersRound,
   Wrench,
 } from "lucide-react";
@@ -69,7 +68,14 @@ export const MODULES = [
     label: "Requests",
     Icon: ClipboardList,
     summary: "Raise an asset request with products and quantities, and track its status and timeline.",
-    level: (u) => (any(u, "requests.view_all", "requests.route", "requests.review") ? (can(u, "requests.create") ? "full" : "view") : can(u, "requests.create") ? "own" : null),
+    level: (u) =>
+      any(u, "requests.view_all", "requests.route", "requests.review")
+        ? can(u, "requests.create")
+          ? "full"
+          : "view"
+        : can(u, "requests.create")
+          ? "own"
+          : null,
   },
   {
     key: "approvals",
@@ -143,13 +149,16 @@ export const MODULES = [
     level: (u) => (can(u, "requests.restock") ? "full" : can(u, "inventory.view") ? "view" : null),
   },
   {
+    // The job, as opposed to the complaint. A technician sees only the jobs
+    // given to them; a manager sees their team's, read only; whoever runs
+    // work orders sees and raises every one of them.
     key: "work-orders",
     path: "/work-orders",
     label: "Work orders",
     Icon: Wrench,
-    summary: "Raise and close repair and inspection work orders.",
-    plan: "Phase 2 — inventory and work orders.",
-    access: { admin: "full", technician: "full", asset_manager: "full" },
+    summary: "The jobs: who is fixing what, how far along it is, and what it cost.",
+    level: (u) =>
+      can(u, "workorders.manage") ? "full" : can(u, "workorders.view_all") ? "view" : can(u, "workorders.work") ? "own" : u?.role === "manager" ? "view" : null,
   },
   {
     key: "maintenance",
@@ -185,15 +194,6 @@ export const MODULES = [
     Icon: UsersRound,
     summary: "Users and roles, departments, job titles, categories, products and vendors.",
     level: (u) => (can(u, "users.manage") ? "full" : can(u, "permissions.manage") ? "view" : null),
-  },
-  {
-    key: "preferences",
-    path: "/preferences",
-    label: "App preferences",
-    Icon: SlidersHorizontal,
-    summary: "Company name, default tax, currency and email notifications.",
-    plan: "Phase 5 — settings to be confirmed.",
-    access: { admin: "full" },
   },
 ];
 

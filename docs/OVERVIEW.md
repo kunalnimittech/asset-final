@@ -57,7 +57,7 @@ an admin can add or remove permissions for one person (see §7).
 | Manager | Reviews requests sent to them; sees their team's assets and complaints |
 | Asset manager | Keeps stock, adds new equipment, hands it out |
 | Procurer | Buying side; sees everything and prices |
-| Technician | Looks at assets and inventory (their repair flow isn't built yet) |
+| Technician | Does the jobs handed to them as work orders. Cannot see complaints |
 | Vendor | Nothing yet — the role exists, the work for it doesn't |
 
 ---
@@ -97,8 +97,9 @@ This is the map worth remembering. Arrows mean "points at".
 
 **The one sentence version:** a **request** asks for a **product**; filling it
 hands over an **asset** (hardware) or a **licence seat** (software) to a
-**user**; when that breaks, the user raises a **complaint**, which an admin
-sends to a **technician**; every step writes a **notification**.
+**user**; when that breaks, the user raises a **complaint**, off which an admin
+raises a **work order** for whoever fixes it; every step writes a
+**notification**.
 
 ---
 
@@ -204,11 +205,11 @@ people don't see doors they can't open.
         ▼
      [Open]
         │
-   admin decides who fixes it:
+   admin raises a WORK ORDER on it, and says who does it:
         │
-        ├── someone in-house ─────────────────┐
+        ├── someone in-house ─────────────────┐   (signs in, updates it)
         │                                     │
-        └── an outside technician:            │
+        └── an outside repair contact:        │   (admin updates it for them)
                │                              │
                ├── still in warranty ──▶ the brand's own service
                │                              │
@@ -217,16 +218,23 @@ people don't see doors they can't open.
                                               ▼
                                       [In progress]
                                               │
-                               fixed, with a note saying what was done
+                      work order marked Done, with a note of what was done
                                               ▼
-                                        [Resolved]
+                                        [Resolved]      ← happens on its own
                                               │
                      the person who raised it says "yes, fixed"
                                               ▼
                                          [Closed]
 
   Still not fixed?  →  they reopen it  →  back to [Open]
+  Work order cancelled, nothing else running?  →  back to [Open]
 ```
+
+A complaint can carry several work orders: the first attempt failed, the part
+never came, somebody else took over. It only reaches **Resolved** once every
+work order on it has finished and at least one is Done. **A technician never
+sees the complaint** — the description and the photos travel with the work
+order, which is the only thing they can open.
 
 Photos and videos go to **ImageKit**, filed under
 `nimittech-assets/complaints/<person>/<item>/`. Only the link is kept in our
@@ -265,14 +273,11 @@ Honest list. Nothing here is a surprise; it is what to watch out for.
 
 ### Naming that confuses people
 
-- **"Technician" means two different things.** There is a *user role* called
-  Technician (someone who can sign in) and a *directory of technicians* (repair
-  shops and service centres, with phone numbers, who cannot sign in). They are
-  unrelated tables. When someone says "assign a technician", they almost always
-  mean the directory one. **Worth renaming the directory to "Repair contacts"**
-  before more code depends on the word.
 - **"Assign" means three things:** assign a request to a manager, assign an
-  asset to a person, assign a complaint to a fixer.
+  asset to a person, assign a work order to a fixer.
+- The directory of repair shops is called **Repair contacts** in the code; the
+  table behind it is still named `technician`, and the *role* called Technician
+  is a different thing entirely (somebody who signs in and does work orders).
 
 ### Things that quietly do nothing
 
@@ -288,12 +293,11 @@ Honest list. Nothing here is a surprise; it is what to watch out for.
 
 ### Half-built
 
-- **Work orders, Preventive maintenance, Procurements, App preferences** are in
-  the menu but the pages are empty. A technician signing in has almost nothing
-  to do.
+- **Preventive maintenance and Procurements** are in the menu but the pages are
+  empty. Maintenance is partly covered already: a work order with
+  `kind: "maintenance"` is servicing that is due, raised by hand; what is
+  missing is the schedule that raises it for you.
 - **Vendor** can sign in and see a dashboard with nothing on it.
-- The technician *role* is not part of the complaint repair flow — repairs go to
-  the directory, not to a signed-in technician.
 
 ### Scale
 
@@ -321,7 +325,8 @@ backend/src/
   middleware/    auth (who are you), upload (one file at a time)
   modules/       one folder per thing, each with routes + service
                  users · roles · products · requests · assets
-                 complaints · technicians · permissions · notifications · counts
+                 complaints · work-orders · repair · permissions
+                 notifications · counts · docs
   routes/index.js  mounts every module under /api
 
 frontend/src/

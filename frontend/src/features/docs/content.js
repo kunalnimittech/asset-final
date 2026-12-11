@@ -13,7 +13,6 @@ import { can } from "../../lib/access";
 //   { table }  { head: [], rows: [[]] }
 //   { links }  [{ to, label }]  — where to go in the app
 
-
 export const TOPICS = [
   // ------------------------------------------------------------------ start
   {
@@ -25,7 +24,7 @@ export const TOPICS = [
     audience: ["common"],
     blocks: [
       { p: "Ye app company ke laptop, monitor, phone aur software ka hisaab rakhti hai — kiske paas kya hai, kisne kya maanga, aur kya kharab pada hai." },
-      { h: "Char main cheezein" },
+      { h: "Paanch main cheezein" },
       {
         table: {
           head: ["Cheez", "Matlab"],
@@ -33,6 +32,7 @@ export const TOPICS = [
             ["Request", "Kisi ne kuch maanga — laptop, mouse, software"],
             ["Asset", "Ek asli cheez jo kisi ke paas hai — ek laptop, ek monitor"],
             ["Complaint", "Kisi cheez me problem aa gayi"],
+            ["Work order", "Wo problem theek karne ka kaam, kisi ko diya hua"],
             ["Notification", "Aapko batana ki aapka koi kaam atka hai"],
           ],
         },
@@ -44,7 +44,7 @@ export const TOPICS = [
           { t: "REQUEST", s: "aapne kuch maanga", via: "maangte ho" },
           { t: "ASSET", s: "laptop, monitor", via: "mil gaya" },
           { t: "COMPLAINT", s: "kharab ho gaya", via: "dikkat aayi" },
-          { t: "REPAIR CONTACT", s: "theek karne wala", via: "admin bhejta hai" },
+          { t: "WORK ORDER", s: "theek karne ka kaam", via: "admin kisi ko deta hai" },
         ],
       },
       { note: "Ek line me: maango → mile → kharab ho → theek ho. App har step record karti hai." },
@@ -58,11 +58,13 @@ export const TOPICS = [
             ["Admin", "Sab kuch — log jodna, requests bhejna, complaints sambhalna"],
             ["Asset manager", "Stock rakhna, nayi cheezein add karna aur baantna"],
             ["Procurer", "Kharid ka hisaab, prices dekhna"],
-            ["Technician", "Assets dekhna, aur jo complaints unhe di jaayein"],
+            ["Technician", "Assets dekhna, aur jo work order unhe diye jaayein — complaints nahi"],
           ],
         },
       },
-      { note: "Aapko sidebar me sirf wahi pages dikhenge jo aapke kaam ke hain. Jo nahi dikh raha, uska matlab aapko uski zaroorat nahi — ya admin se maang sakte ho." },
+      {
+        note: "Aapko sidebar me sirf wahi pages dikhenge jo aapke kaam ke hain. Jo nahi dikh raha, uska matlab aapko uski zaroorat nahi — ya admin se maang sakte ho.",
+      },
     ],
   },
 
@@ -113,7 +115,9 @@ export const TOPICS = [
       {
         flow: [{ t: "Fulfilled", s: "sab mil gaya, request band", tone: "ok" }],
       },
-      { note: "Manager khud request bheje to usko kisi doosre manager ke paas nahi bheja jaata — seedha admin dekhta hai. Unke upar koi manager hota hi nahi." },
+      {
+        note: "Manager khud request bheje to usko kisi doosre manager ke paas nahi bheja jaata — seedha admin dekhta hai. Unke upar koi manager hota hi nahi.",
+      },
       { links: [{ to: "/requests", label: "Requests kholo" }] },
     ],
   },
@@ -154,7 +158,9 @@ export const TOPICS = [
         },
       },
       { h: "Kaunsa laptop dena hai, wo bhi aap chun sakte ho" },
-      { p: "Assign dabane se pehle neeche stock ki list khulti hai. Har unit ke saath uska number, serial aur warranty dikhti hai. Jis par click karoge wahi exact laptop employee ko milega." },
+      {
+        p: "Assign dabane se pehle neeche stock ki list khulti hai. Har unit ke saath uska number, serial aur warranty dikhti hai. Jis par click karoge wahi exact laptop employee ko milega.",
+      },
       {
         flow: [
           { t: "Request kholo", tone: "start" },
@@ -164,7 +170,12 @@ export const TOPICS = [
         ],
       },
       { note: "Reject tabhi ho sakta hai jab ek bhi cheez hand over na hui ho. Ek baar de di to wapas lena Assets page se hoga." },
-      { links: [{ to: "/approvals", label: "Approvals" }, { to: "/review", label: "To review" }] },
+      {
+        links: [
+          { to: "/approvals", label: "Approvals" },
+          { to: "/review", label: "To review" },
+        ],
+      },
     ],
   },
 
@@ -208,11 +219,20 @@ export const TOPICS = [
         },
       },
       { h: "QR sticker — sabse kaam ki cheez" },
-      { p: "Har laptop pe ek sticker lagta hai. Scan page kholke uska QR scan karo (ya code type kar do) — turant khul jaayega: ye kya hai, kiske paas hai, warranty kab tak hai, aur aaj tak kiske-kiske paas raha." },
+      {
+        p: "Har laptop pe ek sticker lagta hai. Scan page kholke uska QR scan karo (ya code type kar do) — turant khul jaayega: ye kya hai, kiske paas hai, warranty kab tak hai, aur aaj tak kiske-kiske paas raha.",
+      },
       { note: "Stickers ek saath print karne ke liye Assets → Hardware → Print labels." },
       { h: "Koi company chhod de to" },
-      { p: "Admin uska account band karta hai, to uska saara saamaan apne aap stock me wapas aa jaata hai — par record me likha rehta hai ki wo unke paas tha. Wapas join kar le to jo cheezein abhi bhi stock me padi hain wo unhe wapas mil jaati hain." },
-      { links: [{ to: "/assets", label: "Assets" }, { to: "/scan", label: "Scan" }] },
+      {
+        p: "Admin uska account band karta hai, to uska saara saamaan apne aap stock me wapas aa jaata hai — par record me likha rehta hai ki wo unke paas tha. Wapas join kar le to jo cheezein abhi bhi stock me padi hain wo unhe wapas mil jaati hain.",
+      },
+      {
+        links: [
+          { to: "/assets", label: "Assets" },
+          { to: "/scan", label: "Scan" },
+        ],
+      },
     ],
   },
 
@@ -264,17 +284,22 @@ export const TOPICS = [
         ],
       },
       { h: "Camera wahin app me khul jaata hai" },
-      { p: "Take photo ya Record video dabao — camera app ke andar hi khulta hai. Video 25 second tak ka ho sakta hai; app use apne aap chhota rakhti hai taaki upload ho jaaye. Photo bhi apne aap chhoti ho jaati hai." },
+      {
+        p: "Take photo ya Record video dabao — camera app ke andar hi khulta hai. Video 25 second tak ka ho sakta hai; app use apne aap chhota rakhti hai taaki upload ho jaaye. Photo bhi apne aap chhoti ho jaati hai.",
+      },
       { note: "Camera sirf https ya localhost pe chalta hai. Na chale to phone ka apna camera khul jaayega — wo bhi theek hai." },
       { h: "Complaint ka safar" },
       {
         flow: [
           { t: "Aapne daali", tone: "start" },
           { t: "Open", s: "abhi kisi ne pakdi nahi", tone: "wait" },
-          { t: "In progress", s: "koi laga hua hai", via: "admin kisi ko bhejta hai", tone: "wait" },
-          { t: "Resolved", s: "kya kiya wo likha hua", via: "theek ho gaya", tone: "ok" },
+          { t: "In progress", s: "work order ban gaya", via: "admin kaam kisi ko deta hai", tone: "wait" },
+          { t: "Resolved", s: "kya kiya wo likha hua", via: "work order Done hua", tone: "ok" },
           { t: "Closed", s: "aapne confirm kiya", via: "aapki baari", tone: "ok" },
         ],
+      },
+      {
+        note: "Admin aapki complaint seedha theek nahi karta — wo ek work order banata hai aur kaam kisi ko deta hai. Wo kaam Done hote hi aapki complaint apne aap Resolved ho jaati hai, aur unka note aapko dikh jaata hai.",
       },
       { h: "Kaun dekh sakta hai" },
       {
@@ -284,6 +309,7 @@ export const TOPICS = [
             ["Aap", "Apni complaints"],
             ["Aapka manager", "Apni team ki complaints (dekh sakte hain, badal nahi sakte)"],
             ["Admin", "Sabki complaints, aur status badal sakte hain"],
+            ["Jo theek karta hai", "Complaint bilkul nahi — use sirf apna work order dikhta hai"],
           ],
         },
       },
@@ -292,22 +318,81 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ repair
+  // ------------------------------------------------------------------ work orders
   {
-    id: "repair",
-    title: "Repair — kaun theek karega",
-    blurb: "Warranty dekh kar decide hota hai ki cheez kahan jaayegi.",
+    id: "work-orders",
+    title: "Work orders — kaam ka parcha",
+    blurb: "Complaint shikayat hai; work order wo kaam hai jo kisi ko diya gaya.",
     Icon: Wrench,
-    who: "Admin",
-    audience: ["admin", "technician"],
-    permissions: ["complaints.assign", "repair.view", "repair.manage"],
+    who: "Admin, Asset manager, jo theek karta hai",
+    audience: ["admin", "asset_manager", "technician", "manager"],
+    permissions: ["workorders.work", "workorders.view_all", "workorders.manage", "complaints.assign"],
     blocks: [
-      { p: "Complaint aane ke baad admin decide karta hai ki kaun theek karega. App warranty khud check karke sahi option dikhati hai." },
+      { p: "Do alag cheezein hain, aur yahi is page ki poori baat hai. Complaint employee ki awaaz hai. Work order technician ka kaam ka parcha hai." },
+      {
+        compare: {
+          sides: [
+            {
+              h: "Complaint",
+              sub: "Mera laptop kharab hai",
+              items: ["Employee banata hai", "Employee hi band karta hai", "Problem aur photo isme hoti hai"],
+            },
+            {
+              h: "Work order",
+              sub: "Yeh laptop theek karo",
+              items: ["Admin banata hai", "Jo kaam karta hai wo band karta hai", "Kharcha aur kya kiya isme likha jaata hai"],
+            },
+          ],
+        },
+      },
+      {
+        note: "Ek complaint ke zero, ek, ya kai work order ho sakte hain — pehli koshish fail hui to dusra parcha ban jaata hai. Aur ek work order bina complaint bhi ho sakta hai: time pe servicing, ya stock me pada kharab saamaan.",
+      },
+      { h: "Technician ko complaint nahi dikhti" },
+      {
+        p: "Jo cheez theek karta hai usko complaints ki list bilkul nahi dikhti. Use sirf apne work order dikhte hain. Problem ka pura description aur saari photo us work order ke andar hi aa jaati hain, to kaam karne me koi dikkat nahi — par kisi aur ki shikayat us tak nahi pahunchti.",
+      },
+      {
+        table: {
+          head: ["Kaun", "Complaints", "Work orders"],
+          rows: [
+            ["Employee", "Apni", "Nahi dikhte"],
+            ["Manager", "Apni team ki", "Apni team ke — sirf padh sakta hai"],
+            ["Jo theek karta hai", "Nahi (sirf apni khud ki daali hui)", "Sirf jo use diye gaye"],
+            ["Asset manager", "Saari", "Saare, aur bana bhi sakta hai"],
+            ["Admin", "Saari", "Saare, aur bana bhi sakta hai"],
+          ],
+        },
+      },
+      { h: "Work order ka safar" },
+      {
+        flow: [
+          { t: "Admin banata hai", tone: "start" },
+          { t: "Open", s: "mila hai, shuru nahi hua", tone: "wait" },
+          { t: "In progress", s: "kaam chal raha hai", via: "Started it", tone: "wait" },
+          { t: "Done", s: "kya kiya wo note", via: "Mark it done", tone: "ok" },
+          { t: "Complaint Resolved", s: "apne aap", via: "note complaint pe", tone: "ok" },
+        ],
+      },
+      { note: "On hold bhi hai — part ka wait ho ya saamaan service centre me pada ho. Usme kaam ruka hua dikhta hai, aur wapas In progress kar sakte ho." },
+      { h: "Kaam nahi bana to" },
+      {
+        flow: [
+          { t: "Cancelled", s: "part nahi mila, ya galat banda", tone: "wait" },
+          { t: "Complaint wapas Open", s: "admin ke paas", via: "koi kaam chal nahi raha", tone: "wait" },
+          { t: "Naya work order", s: "dusre bande ko", tone: "ok" },
+        ],
+      },
+      {
+        note: "Complaint Resolved tabhi hoti hai jab uske saare work order khatam ho jaayein aur kam se kam ek Done ho. Ek bhi khula pada hai to complaint In progress rahegi.",
+      },
+      { h: "Kaun theek karega" },
+      { p: "Work order banate waqt admin do sawaal ka jawab deta hai. App warranty khud check kar leti hai, isliye galat option dikhta hi nahi." },
       {
         branch: {
           q: "Kaun theek karega?",
           paths: [
-            { label: "Andar ka banda", steps: [{ t: "In-house", s: "apne hi office ka banda" }], note: "Chhoti dikkat ke liye." },
+            { label: "Andar ka banda", steps: [{ t: "In-house", s: "apne hi office ka banda" }], note: "Wo login karta hai, kaam khud update karta hai." },
             {
               label: "Warranty bachi hui hai",
               steps: [{ t: "Brand ka service", s: "Dell, HP, Lenovo ka apna", tone: "ok" }],
@@ -316,12 +401,28 @@ export const TOPICS = [
             {
               label: "Warranty khatam",
               steps: [{ t: "Authorised centre", s: "ya paas wali dukaan", tone: "wait" }],
-              note: "Ab kharcha company ka.",
+              note: "Ab kharcha company ka — kitna laga wo likh dete hain.",
             },
           ],
         },
       },
-      { note: "Warranty khatam ho gayi ho to brand service nahi chun sakte — app rok degi. Us case me authorised centre ya local shop hi chalega." },
+      {
+        note: "Bahar wale log app me login nahi karte. Unke work order ka status admin khud update karta rahega — timeline me saaf likha rehta hai ki admin ne unki taraf se kiya.",
+      },
+      { h: "Jo kaam kar raha hai, wo kya karta hai" },
+      {
+        steps: [
+          "Work orders → apna parcha kholo.",
+          "Problem padho aur photo dekho — sab wahin hai.",
+          "Started it dabao jab kaam shuru karo.",
+          "Part ka wait hai to Put on hold, aur baad me Back on it.",
+          "Ho jaane pe Mark it done — aur likho ki kya kiya.",
+          "Kharcha laga ho to wo bhi daal do.",
+        ],
+      },
+      {
+        note: '"Kya kiya" wala note sirf record ke liye nahi hai — wahi complaint ka jawab ban jaata hai, aur jisne shikayat ki thi usko wahi padhne milta hai. Isliye saaf likho.',
+      },
       { h: "Repair contacts ki list" },
       { p: "Repair contacts page pe un sab ke naam aur phone number hain jo cheezein theek karte hain. Teen tarah ke:" },
       {
@@ -334,8 +435,19 @@ export const TOPICS = [
           ],
         },
       },
-      { note: "Ye list koi bhi sambhal sakta hai — admin ko hi karna zaroori nahi. Admin kisi office wale ko sirf itni permission de sakta hai ki wo phone number update karta rahe, baaki kuch na dekhe." },
-      { links: [{ to: "/repair-contacts", label: "Repair contacts" }] },
+      {
+        note: "Ye list koi bhi sambhal sakta hai — admin ko hi karna zaroori nahi. Admin kisi office wale ko sirf itni permission de sakta hai ki wo phone number update karta rahe, baaki kuch na dekhe.",
+      },
+      { h: "Koi chala gaya to" },
+      {
+        p: "Jo banda kaam kar raha tha agar deactivate ho jaaye ya uska role badal jaaye, to uske chalu work order wapas admin ke paas aa jaate hain — parcha khatam nahi hota, bas uspe koi naam nahi rehta. Timeline me likha rehta hai ki aisa kyun hua, aur admin usko kisi aur ko de deta hai.",
+      },
+      {
+        links: [
+          { to: "/work-orders", label: "Work orders" },
+          { to: "/repair-contacts", label: "Repair contacts" },
+        ],
+      },
     ],
   },
 
@@ -349,7 +461,9 @@ export const TOPICS = [
     audience: ["common"],
     blocks: [
       { h: "Bell" },
-      { p: "Upar right me bell hai. Jab aapka koi kaam aata hai to wahan number aa jaata hai. Click karo, list khulti hai, kisi line pe click karne se wahi cheez khul jaati hai." },
+      {
+        p: "Upar right me bell hai. Jab aapka koi kaam aata hai to wahan number aa jaata hai. Click karo, list khulti hai, kisi line pe click karne se wahi cheez khul jaati hai.",
+      },
       {
         table: {
           head: ["Kya hua", "Kisko pata chalta hai"],
@@ -365,8 +479,12 @@ export const TOPICS = [
       },
       { note: "Jo kaam aap khud karte ho, uski notification aapko nahi aati." },
       { h: "Admin: sabko ek saath kuch batana" },
-      { p: "Bell kholo, neeche \"Send an announcement\" dabao. Title likho, chaho to thodi detail, aur bhej do — wo sabke bell me pahunch jaata hai. Jise aap bhej rahe ho wo list me aapko khud nahi dikhega." },
-      { note: "Ye sirf unke paas hota hai jinke paas \"Send an announcement\" ki permission ho. Bhejne se pehle ek baar confirm poochha jaata hai, kyunki ye sabko jaata hai." },
+      {
+        p: 'Bell kholo, neeche "Send an announcement" dabao. Title likho, chaho to thodi detail, aur bhej do — wo sabke bell me pahunch jaata hai. Jise aap bhej rahe ho wo list me aapko khud nahi dikhega.',
+      },
+      {
+        note: 'Ye sirf unke paas hota hai jinke paas "Send an announcement" ki permission ho. Bhejne se pehle ek baar confirm poochha jaata hai, kyunki ye sabko jaata hai.',
+      },
       { h: "Menu ke numbers — do alag matlab" },
       {
         compare: {
@@ -408,7 +526,9 @@ export const TOPICS = [
       },
       { note: "56 log ho gaye? Upar role wale box pe click karke filter kar lo, ya search box me naam/email daal do." },
       { h: "Role ek shuruaat hai, deewar nahi" },
-      { p: "Role se har bande ko ek default set milta hai. Uske upar aap kisi ek bande ko extra access de sakte ho — ya uska koi access cheen bhi sakte ho — bina baaki kisi ko chhede." },
+      {
+        p: "Role se har bande ko ek default set milta hai. Uske upar aap kisi ek bande ko extra access de sakte ho — ya uska koi access cheen bhi sakte ho — bina baaki kisi ko chhede.",
+      },
       {
         sum: {
           rows: [
@@ -433,7 +553,9 @@ export const TOPICS = [
       },
       { note: "Admin ke paas hamesha sab kuch rehta hai. Koi apni khud ki permissions nahi badal sakta. Har badlaav record hota hai — kisne, kab, kya kiya." },
       { h: "Banda chhod kar jaaye to" },
-      { p: "Setup me Deactivate dabao. Wo turant logout ho jaata hai, uska saara saamaan stock me wapas aa jaata hai, aur agar wo manager tha to uski team aur uski pending requests admin ke paas aa jaati hain." },
+      {
+        p: "Setup me Deactivate dabao. Wo turant logout ho jaata hai, uska saara saamaan stock me wapas aa jaata hai, aur agar wo manager tha to uski team aur uski pending requests admin ke paas aa jaati hain.",
+      },
       { links: [{ to: "/setup", label: "Setup" }] },
     ],
   },
@@ -472,20 +594,12 @@ export function topicsForUser(user) {
   if (user.role === "admin") return TOPICS;
 
   const own = user.role === "manager" ? ["common", "employee", "manager"] : ["common", user.role];
-  return TOPICS.filter(
-    (topic) =>
-      topic.audience?.some((audience) => own.includes(audience)) ||
-      topic.permissions?.some((permission) => can(user, permission)),
-  );
+  return TOPICS.filter((topic) => topic.audience?.some((audience) => own.includes(audience)) || topic.permissions?.some((permission) => can(user, permission)));
 }
 
 export function topicVisibleToUser(topic, user) {
   if (!topic || !user) return false;
   if (user.role === "admin") return true;
   const own = user.role === "manager" ? ["common", "employee", "manager"] : ["common", user.role];
-  return (
-    topic.audience?.some((audience) => own.includes(audience)) ||
-    topic.permissions?.some((permission) => can(user, permission)) ||
-    false
-  );
+  return topic.audience?.some((audience) => own.includes(audience)) || topic.permissions?.some((permission) => can(user, permission)) || false;
 }

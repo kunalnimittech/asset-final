@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Work orders — plan (approval ke liye)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.55 "Segoe UI", system-ui, sans-serif; color: #14161b; margin: 0; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 8px; padding-top: 10px; border-top: 1px solid #e3e6eb; }
+  h3 { font-size: 14px; margin: 16px 0 6px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 4px 0; }
+  .sub { color: #5b6170; margin-bottom: 14px; }
+  .lead { background: #f3f6ff; border-left: 4px solid #1f5eff; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+  .warn { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; border-radius: 6px; }
+  .ok { background: #f0fdf4; border-left: 4px solid #15803d; padding: 10px 14px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid #e3e6eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f6f8; font-size: 12px; }
+  code { font: 12px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 4px; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .box { border: 1.5px solid #9aa1ad; border-radius: 8px; padding: 8px 10px; min-width: 104px; text-align: center; background: #fff; }
+  .box b { display: block; }
+  .box small { color: #5b6170; }
+  .box.blue { border-color: #1f5eff; background: #f3f6ff; }
+  .box.green { border-color: #15803d; background: #f0fdf4; }
+  .box.amber { border-color: #d97706; background: #fffbeb; }
+  .box.red { border-color: #b91c1c; background: #fef2f2; }
+  .box.grey { border-color: #c4cad4; background: #fafbfc; color: #5b6170; }
+  .arrow { font-size: 18px; color: #686f7c; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+  .who .box { min-width: 0; }
+  .two { display: flex; gap: 14px; align-items: stretch; margin: 10px 0; }
+  .card { flex: 1; border: 1.5px solid #c4cad4; border-radius: 10px; padding: 10px 12px; background: #fafbfc; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; }
+  .card.b { border-color: #1f5eff; background: #f3f6ff; }
+  .card.g { border-color: #15803d; background: #f0fdf4; }
+  .mock { border: 1.5px solid #c4cad4; border-radius: 10px; padding: 12px; background: #fafbfc; font-size: 12px; flex: 1; }
+  .mock .ttl { font-weight: 600; margin-bottom: 8px; }
+  .mock .f { border: 1px solid #c4cad4; border-radius: 6px; background: #fff; padding: 5px 8px; margin: 4px 0 8px; color: #5b6170; }
+  .mock .seg { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+  .mock .seg span { border: 1px solid #c4cad4; border-radius: 14px; padding: 3px 10px; background: #fff; }
+  .mock .seg span.on { background: #14161b; color: #fff; border-color: #14161b; }
+  .mock .btn { display: inline-block; background: #1f5eff; color: #fff; border-radius: 6px; padding: 5px 12px; }
+  .mock .row { border-bottom: 1px dashed #c4cad4; padding: 5px 0; display: flex; justify-content: space-between; }
+  .pill { display: inline-block; border: 1px solid #c4cad4; border-radius: 12px; padding: 1px 8px; font-size: 11px; background: #fff; }
+  .page-break { break-before: page; }
+  .lane { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .lane .nm { font-weight: 600; font-size: 12px; color: #5b6170; text-align: right; }
+  .lane .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .new { background: #15803d; color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Work orders — plan</h1>
+<p class="sub">NimitTech Assets &middot; 9 Dec 2026 &middot; <b>Abhi bana nahi hai</b> — padh ke approve karo, phir code shuru hoga.</p>
+
+<p class="lead"><b>Ek line mein:</b> <b>Complaint</b> employee ki shikayat hai, <b>work order</b> technician ko diya gaya kaam hai. Technician ko complaint kabhi nahi dikhegi — use sirf apne work order dikhenge, aur work order <b>Done</b> hone pe complaint apne aap <b>Resolved</b> ho jaayegi.</p>
+
+<h2>1. Abhi kya galat hai</h2>
+<p>Abhi app mein <b>work order ka naam hi hai, kaam nahi</b>. Sidebar mein "Work orders" ka menu dikhta hai par page khaali hai. "Kaun theek karega" ka pura faisla complaint ke andar hi hota hai.</p>
+<table>
+  <tr><th>Cheez</th><th>Abhi</th><th>Dikkat</th></tr>
+  <tr><td>Work orders page</td><td>Khaali placeholder</td><td>Kuch nahi hota</td></tr>
+  <tr><td>Technician kya dekhta hai</td><td><code>complaints.view_all</code> — <b>saari</b> complaints, pure office ki</td><td>Aapne jo mana kiya, wahi ho raha hai</td></tr>
+  <tr><td>Repair ka faisla</td><td>Complaint table ke andar (<code>repairRoute</code>, <code>repairContactId</code>, <code>handlerId</code>)</td><td>Ek complaint = ek hi repair. Dobara koshish ka record nahi</td></tr>
+  <tr><td>Preventive servicing</td><td>Koi jagah nahi</td><td>Bina complaint ka kaam likh hi nahi sakte</td></tr>
+</table>
+
+<h2>2. Complaint aur work order — farq</h2>
+<p>Yeh pure plan ki jaan hai. Do alag cheezein hain:</p>
+<div class="two">
+  <div class="card b">
+    <h4>COMPLAINT — "mera laptop kharab hai"</h4>
+    <p style="margin:0">Employee ki <b>awaaz</b>. Woh banata hai, woh hi band karta hai.</p>
+    <ul style="margin-bottom:0">
+      <li>Kisne shikayat ki</li>
+      <li>Kya problem hai + photos</li>
+      <li>Theek hua ya nahi</li>
+    </ul>
+  </div>
+  <div class="card g">
+    <h4>WORK ORDER — "yeh laptop theek karo"<span class="new">NAYA</span></h4>
+    <p style="margin:0">Technician ka <b>kaam ka parcha</b>. Admin banata hai, technician band karta hai.</p>
+    <ul style="margin-bottom:0">
+      <li>Kaun theek karega</li>
+      <li>Andar ka banda / warranty / bahar ki dukaan</li>
+      <li>Kya kiya, kitna kharcha</li>
+    </ul>
+  </div>
+</div>
+<p><b>Rishta:</b> Ek complaint ke <b>zero, ek, ya kai</b> work order ho sakte hain. Aur ek work order <b>bina complaint</b> ke bhi ho sakta hai (preventive servicing, stock ka kharab saamaan).</p>
+
+<h2>3. Poora flow</h2>
+<div class="flow">
+  <div class="box blue"><b>Employee</b><small>complaint daalta hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box"><b>Open</b><small>admin ke paas</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b>Admin dekhta hai</b><small>faisla</small></div>
+</div>
+<div class="flow" style="margin-left:24px">
+  <div class="arrow">&rarr;</div>
+  <div class="box grey"><b>Kuch karna nahi</b><small>duplicate / galatfehmi<br>&rarr; seedha Closed</small></div>
+  <div style="width:20px"></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>WORK ORDER banao</b><small>WO-00001</small></div>
+</div>
+<div class="flow" style="margin-left:120px">
+  <div class="col">
+    <div class="box"><b>Apna banda</b><small>login karta hai &mdash;<br>usko WO dikh jaata hai</small></div>
+    <div class="arrow">&darr;</div>
+    <div class="box grey"><small>wo khud status<br>badalta hai</small></div>
+  </div>
+  <div style="width:14px"></div>
+  <div class="col">
+    <div class="box"><b>Warranty</b><small>brand ki service<br>(Dell, HP)</small></div>
+    <div class="arrow">&darr;</div>
+    <div class="box grey"><small>admin khud<br>update karta hai</small></div>
+  </div>
+  <div style="width:14px"></div>
+  <div class="col">
+    <div class="box"><b>Bahar ki dukaan</b><small>repair contact<br>directory se</small></div>
+    <div class="arrow">&darr;</div>
+    <div class="box grey"><small>admin khud<br>update karta hai</small></div>
+  </div>
+</div>
+<div class="flow" style="margin-left:120px">
+  <div class="box green"><b>Done</b><small>+ "kya kiya" note</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Complaint apne aap<br>Resolved</b><small>note complaint pe<br>aa jaata hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b>Employee confirm</b><small>"theek hai" &rarr; Closed<br>"nahi hua" &rarr; Reopen</small></div>
+</div>
+
+<h3>Agar kaam nahi bana</h3>
+<div class="flow">
+  <div class="box red"><b>WO Cancelled</b><small>part nahi mila,<br>banda badal gaya</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box"><b>Complaint wapas Open</b><small>admin ke paas</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Naya WO</b><small>dusre bande ko</small></div>
+</div>
+<p class="warn"><b>Zaroori niyam:</b> complaint <b>Resolved</b> tabhi hogi jab uske saare work order khatam ho gaye (Done ya Cancelled) aur <b>kam se kam ek Done</b> hua ho. Ek WO khula pada hai toh complaint "In progress" rahegi.</p>
+
+<div class="page-break"></div>
+<h2>4. Work order ke status</h2>
+<div class="flow">
+  <div class="box blue"><b>Open</b><small>assign ho gaya,<br>shuru nahi hua</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b>In progress</b><small>kaam chal raha hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Done</b><small>ho gaya</small></div>
+</div>
+<div class="flow">
+  <div class="box grey"><b>On hold</b><small>part ka wait,<br>service centre mein pada</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box grey"><small>wapas In progress</small></div>
+  <div style="width:30px"></div>
+  <div class="box red"><b>Cancelled</b><small>kabhi bhi &mdash; sirf admin</small></div>
+</div>
+<p><b>On hold</b> maine add kiya hai kyunki bahar bheja saamaan hafton tak padta hai, aur "In progress" dikhta rahe toh pata nahi chalta ki atka kahan hai. Nahi chahiye toh bata dena, hata dunga.</p>
+
+<h2>5. Kaun kya dekhega</h2>
+<table>
+  <tr><th>Role</th><th>Complaints</th><th>Work orders</th><th>Repair contacts</th><th>Inventory</th></tr>
+  <tr><td><b>Employee</b></td><td>Sirf apni</td><td style="background:#fef2f2">Nahi</td><td>Nahi</td><td>Nahi</td></tr>
+  <tr><td><b>Manager</b></td><td>Apni + team ki</td><td style="background:#fef2f2">Nahi</td><td>Nahi</td><td>Nahi</td></tr>
+  <tr><td><b>Technician</b></td><td style="background:#fef2f2"><b>Nahi</b> (sirf apni khud ki raised)</td><td style="background:#f0fdf4"><b>Sirf apne assigned</b></td><td>Haan (padh sakta hai)</td><td style="background:#fef2f2">Nahi (admin de to haan)</td></tr>
+  <tr><td><b>Asset manager</b></td><td>Saari</td><td>Saare</td><td>Haan</td><td>Haan</td></tr>
+  <tr><td><b>Admin</b></td><td>Saari</td><td>Saare + banata hai</td><td>Haan + edit</td><td>Haan</td></tr>
+</table>
+<p class="ok"><b>Aapka main point:</b> technician ki line dekho. Complaints <span class="pill">Nahi</span>, work orders <span class="pill">sirf apne</span>. Problem ka description aur photos <b>work order ke andar</b> dikhenge, isliye usko kaam karne ke liye sab mil jaayega, par kisi aur ki shikayat nahi dikhegi.</p>
+
+<h2>6. Permission mein kya badlega</h2>
+<table>
+  <tr><th>Permission</th><th>Kya karta hai</th><th>Default kiske paas</th></tr>
+  <tr><td><code>workorders.manage</code> <span class="new">NAYA</span></td><td>Work order banao, assign karo, cancel karo</td><td>Admin, Asset manager</td></tr>
+  <tr><td><code>workorders.view_all</code> <span class="new">NAYA</span></td><td>Saare work order dekho</td><td>Admin, Asset manager</td></tr>
+  <tr><td><code>workorders.work</code> <span class="new">NAYA</span></td><td>Apne assigned WO pe kaam karo &mdash; status badlo, note daalo</td><td><b>Technician</b></td></tr>
+  <tr><td><code>complaints.view_all</code></td><td>Saari complaints dekho</td><td style="background:#fef2f2"><b>Technician se HATEGA</b></td></tr>
+  <tr><td><code>complaints.create</code></td><td>Apni shikayat daalo</td><td style="background:#f0fdf4"><b>Technician ko MILEGA</b> (abhi nahi hai &mdash; bug)</td></tr>
+  <tr><td><code>complaints.assign</code></td><td>Repair ka faisla</td><td>Ab work order banane ka matlab rakhega</td></tr>
+</table>
+<p>Technician ka naya default: <code>assets.view_all</code>, <code>assets.labels</code>, <code>repair.view</code>, <code>workorders.work</code>, <code>complaints.create</code>.</p>
+<p><b>Chhoti baat, badi:</b> jo banda WO pe assign hai, use wo WO <b>bina</b> <code>workorders.view_all</code> ke bhi dikhega. Warna har technician ko saare WO dikhane padte.</p>
+
+<div class="page-break"></div>
+<h2>7. Database mein kya naya</h2>
+<h3>Nayi table: <code>work_order</code></h3>
+<table>
+  <tr><th>Column</th><th>Kya rakhega</th></tr>
+  <tr><td><code>workOrderNo</code></td><td>WO-00001, WO-00002 &mdash; complaint ke CMP-00001 jaisa</td></tr>
+  <tr><td><code>complaintId</code></td><td>Kis complaint ka hai. <b>Khaali bhi ho sakta hai</b> (preventive kaam)</td></tr>
+  <tr><td><code>assetId</code> / <code>licenseSeatId</code> / <code>itemLabel</code></td><td>Kaunsa saamaan. Complaint se copy ho jaayega, ya admin khud chunega</td></tr>
+  <tr><td><code>kind</code></td><td><code>repair</code> (kharab hai) ya <code>maintenance</code> (time pe servicing)</td></tr>
+  <tr><td><code>title</code>, <code>details</code></td><td>Kaam kya hai, admin ka instruction</td></tr>
+  <tr><td><code>status</code></td><td>Open / In progress / On hold / Done / Cancelled</td></tr>
+  <tr><td><code>route</code></td><td>internal / warranty / official / unofficial</td></tr>
+  <tr><td><code>assigneeId</code></td><td>Apna banda (login karta hai) &mdash; internal route pe</td></tr>
+  <tr><td><code>repairContactId</code></td><td>Bahar wala, directory se &mdash; official/unofficial route pe</td></tr>
+  <tr><td><code>dueOn</code></td><td>Kab tak hona chahiye (optional)</td></tr>
+  <tr><td><code>workNote</code></td><td>"Kya kiya" &mdash; Done karte waqt. Yeh complaint pe copy hoga</td></tr>
+  <tr><td><code>cost</code></td><td>Kitna kharcha (optional) &mdash; bahar ke kaam mein kaam aata hai</td></tr>
+  <tr><td><code>openedById</code>, <code>closedAt</code></td><td>Kisne banaya, kab band hua</td></tr>
+</table>
+<p>Saath mein <code>work_order_timeline</code> &mdash; complaint timeline jaisa, har step ka record.</p>
+
+<h3>Complaint table se kya hatega</h3>
+<p>Repair ka faisla complaint se work order pe chala jaayega:</p>
+<ul>
+  <li><code>repairRoute</code>, <code>repairContactId</code>, <code>handlerId</code>, <code>assignedAt</code> &mdash; ab WO pe rahenge</li>
+  <li>Complaint pe sirf <code>status</code>, <code>resolutionNote</code>, <code>resolvedAt</code> bachenge</li>
+</ul>
+<p class="warn"><b>Purana data:</b> jin complaints pe pehle se repair assign hai, unke liye migration mein <b>ek-ek work order apne aap bana denge</b> (usi route, usi bande ke saath, status complaint ke hisaab se). Aisa karne se kuch kho nahi raha. Nahi chahiye toh chhod denge aur purani complaint waise hi padi rahegi &mdash; bata dena.</p>
+
+<h2>8. Naye screen</h2>
+<div class="two">
+  <div class="mock">
+    <div class="ttl">Admin &mdash; complaint khol ke</div>
+    <div style="color:#5b6170">CMP-00012 &middot; Dell Latitude 5440</div>
+    <div class="f">Screen pe lines aa rahi hain</div>
+    <div style="font-weight:600;margin:8px 0 4px">Work order banao</div>
+    <div class="seg"><span class="on">Apna banda</span><span>Warranty</span><span>Dukaan</span></div>
+    <div class="f">Rohit Verma (technician)</div>
+    <div class="f">Kab tak: 12 Dec</div>
+    <span class="btn">Work order banao</span>
+  </div>
+  <div class="mock">
+    <div class="ttl">Technician &mdash; mere kaam</div>
+    <div class="seg"><span class="on">Khule (3)</span><span>Ho gaye</span></div>
+    <div class="row"><span>WO-00007 &middot; Dell Latitude</span><span class="pill">Open</span></div>
+    <div class="row"><span>WO-00005 &middot; HP printer</span><span class="pill">In progress</span></div>
+    <div class="row"><span>WO-00002 &middot; Lenovo ThinkPad</span><span class="pill">On hold</span></div>
+    <div style="margin-top:10px;color:#5b6170">Khol ke: problem ka description,<br>photos, aur yeh buttons &mdash;</div>
+    <div class="seg" style="margin-top:6px"><span>Shuru kiya</span><span>Atka hai</span><span class="on">Ho gaya</span></div>
+  </div>
+</div>
+<p><b>Sidebar:</b> technician ko "Work orders" pe uske khule WO ka count dikhega (jaise abhi complaints pe dikhta hai). Complaints ka menu usko dikhega hi nahi.</p>
+<p><b>Notification:</b> WO assign hua &rarr; technician ko. WO Done hua &rarr; admin ko aur jisne complaint ki thi usko.</p>
+
+<div class="page-break"></div>
+<h2>9. Edge case &mdash; jo toot sakta hai</h2>
+<table>
+  <tr><th>Situation</th><th>Kya hoga</th></tr>
+  <tr><td>Technician ko deactivate kar diya, uske paas khule WO hain</td><td>WO <b>admin ke paas</b> chale jaayenge (assignee hat jaayega, timeline mein likha rahega). Admin ko notification. Manager demote jaisa hi.</td></tr>
+  <tr><td>Technician khud ka laptop kharab</td><td>Wo normal complaint daalega. Apni complaint dikhegi, dusron ki nahi. Isliye <code>complaints.create</code> dena zaroori hai.</td></tr>
+  <tr><td>Bahar wali dukaan ka WO &mdash; wo login nahi karti</td><td>Admin uska status khud update karta hai. Timeline mein likha rahega "admin ne dukaan ki taraf se update kiya".</td></tr>
+  <tr><td>Asset ko stock mein wapas le liya, WO khula pada hai</td><td>WO khula rahega, <code>itemLabel</code> ki copy se naam dikhta rahega (complaint mein jaise hota hai).</td></tr>
+  <tr><td>Do technician ko ek hi complaint ka kaam</td><td>Do alag WO bana do. Dono Done hone pe complaint Resolved.</td></tr>
+  <tr><td>Employee ne Reopen kar diya</td><td>Complaint Open, admin ke paas. Purane WO Done hi rahenge (record), naya WO banega.</td></tr>
+  <tr><td>Admin ne WO banaya aur bhool gaya</td><td><code>dueOn</code> nikal gaya toh admin ke dashboard pe "late" dikhega.</td></tr>
+</table>
+
+<h2>10. Kaam ki list (kis order mein)</h2>
+<table>
+  <tr><th>#</th><th>Kaam</th><th>Kahan</th></tr>
+  <tr><td>1</td><td><code>WorkOrder</code> + <code>WorkOrderTimeline</code> table, migration</td><td>backend/prisma</td></tr>
+  <tr><td>2</td><td>Purani assigned complaints ke liye WO bana do (data migration)</td><td>backend/prisma</td></tr>
+  <tr><td>3</td><td>Teen nayi permission, technician ka default theek karo</td><td>constants/permissions.js</td></tr>
+  <tr><td>4</td><td>Work order ka service + routes (banao, assign, status, cancel)</td><td>modules/work-orders</td></tr>
+  <tr><td>5</td><td>Complaint service: WO Done &rarr; Resolved ka niyam</td><td>modules/complaints</td></tr>
+  <tr><td>6</td><td>Notification + sidebar count</td><td>lib/notify.js, modules/counts</td></tr>
+  <tr><td>7</td><td>Complaint page pe "Work order banao" panel (RepairPanel ki jagah)</td><td>features/complaints</td></tr>
+  <tr><td>8</td><td>Work orders page &mdash; list, filter, khol ke kaam karo</td><td>routes/_authed/work-orders.jsx</td></tr>
+  <tr><td>9</td><td>Guide (docs) mein work order ka page</td><td>features/docs/content.js</td></tr>
+  <tr><td>10</td><td>Pura flow test &mdash; paanch role, asli database pe</td><td>&mdash;</td></tr>
+</table>
+
+<h2>11. Ek baar confirm kar do</h2>
+<ol>
+  <li><b>On hold</b> status chahiye ya nahi?</li>
+  <li>Purani assigned complaints ke liye work order <b>auto bana dein</b> (recommend) ya chhod dein?</li>
+  <li><b>Kharcha (cost)</b> ka column rakhein? Bahar ke kaam ka hisaab rehta hai.</li>
+  <li><b>Manager</b> ko apni team ke work order dikhne chahiye (padhne ke liye) ya bilkul nahi? Maine "bilkul nahi" rakha hai.</li>
+</ol>
+
+<p class="lead" style="margin-top:20px"><b>Approve karo toh code shuru.</b> Kuch badalna hai toh bata do, pehle yeh plan theek karunga.</p>
+
+</body>
+</html>
