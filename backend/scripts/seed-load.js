@@ -110,7 +110,7 @@ async function remove() {
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
   }
   await prisma.technician.deleteMany({ where: { notes: TECH_NOTE } });
-  await bump(TAG.USERS, TAG.REQUESTS, TAG.INVENTORY, TAG.COMPLAINTS, TAG.TECHNICIANS, TAG.NOTIFICATIONS, TAG.PERMISSIONS);
+  await bump(TAG.USERS, TAG.REQUESTS, TAG.INVENTORY, TAG.COMPLAINTS, TAG.REPAIR, TAG.WORK_ORDERS, TAG.NOTIFICATIONS, TAG.PERMISSIONS);
   console.log(`Removed: ${ids.length} people, ${assetIds.length} laptops, and everything of theirs.`);
 }
 
@@ -291,7 +291,7 @@ async function add() {
     });
   }
 
-  await bump(TAG.USERS, TAG.REQUESTS, TAG.INVENTORY, TAG.COMPLAINTS, TAG.TECHNICIANS, TAG.NOTIFICATIONS, TAG.PERMISSIONS);
+  await bump(TAG.USERS, TAG.REQUESTS, TAG.INVENTORY, TAG.COMPLAINTS, TAG.REPAIR, TAG.WORK_ORDERS, TAG.NOTIFICATIONS, TAG.PERMISSIONS);
   const totals = {
     people: people.length,
     laptops: assetCount,

@@ -321,7 +321,10 @@ model LicenseSeat {
   licenseId     Int
   license       License      @relation(fields: [licenseId], references: [id], onDelete: Cascade)
   userId        String
-  user          User         @relation("SeatHolder", fields: [userId], references: [id], onDelete: Cascade)
+  // Restrict, not Cascade: a seat is the record of who held what, so deleting
+  // the person must not delete it. users.remove() refuses such a delete and
+  // sends the admin to switch them off instead; this is the net under that.
+  user          User         @relation("SeatHolder", fields: [userId], references: [id], onDelete: Restrict)
   assignedOn    DateTime     @default(now())
   assignedById  String?
   assignedBy    User?        @relation("SeatAssigner", fields: [assignedById], references: [id], onDelete: SetNull)

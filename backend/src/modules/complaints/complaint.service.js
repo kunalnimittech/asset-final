@@ -361,8 +361,9 @@ export async function update(idParam, user, body = {}) {
       priority: true,
       resolutionNote: true,
       raisedBy: { select: { id: true, reportingToId: true } },
-      // Whoever is on it right now, so a reopen reaches them too.
-      workOrders: { where: { status: { in: LIVE_WORK } }, select: { assigneeId: true } },
+      // Whoever is on it right now, so a reopen reaches them too, and so
+      // closing can refuse while somebody is still working on it.
+      workOrders: { where: { status: { in: LIVE_WORK } }, select: { assigneeId: true, workOrderNo: true } },
     },
   });
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
@@ -372,6 +373,16 @@ export async function update(idParam, user, body = {}) {
   const note = body.resolutionNote === undefined ? undefined : text(body.resolutionNote);
   if (!STATUSES.includes(status)) throw ApiError.badRequest(`Status must be one of: ${STATUSES.join(", ")}`);
   if (!PRIORITIES.includes(priority)) throw ApiError.badRequest(`Priority must be one of: ${PRIORITIES.join(", ")}`);
+
+  // Closing it would end the story: settle() never touches a closed complaint
+  // again, so a job finished afterwards would never write its note back here
+  // and nobody would be told it was fixed. The live job has to go first.
+  if (status === STATUS.CLOSED && c.status !== STATUS.CLOSED && c.workOrders.length) {
+    const nos = c.workOrders.map((w) => w.workOrderNo).filter(Boolean);
+    throw ApiError.conflict(
+      `Somebody is still on this one (${nos.join(", ") || "a live work order"}). Cancel the work order, or wait for it to be marked done, before closing the complaint.`,
+    );
+  }
 
   const events = [];
   if (handles(user)) {

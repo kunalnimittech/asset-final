@@ -7,6 +7,7 @@ import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/rol
 import { restoreToUser, returnAllFromUser } from "../assets/stock.js";
 import { handOffWorkOrders } from "../work-orders/work-order.service.js";
 import { can } from "../../lib/permissions.js";
+import { notifyPermission } from "../../lib/notify.js";
 import { EFFECT, roleDefaults } from "../../constants/permissions.js";
 
 // Never return session/account rows (they hold tokens and password hashes).
@@ -160,6 +161,7 @@ export async function update(id, data = {}, actor) {
 
   let returned = { assets: 0, seats: 0 };
   let handedBackJobs = 0;
+  let orphaned = { team: 0, successorName: null };
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id },
@@ -172,7 +174,7 @@ export async function update(id, data = {}, actor) {
       },
       select: publicFields,
     });
-    if (handedOff) await handOffManagerWork(tx, id, currentUserId);
+    if (handedOff) orphaned = await handOffManagerWork(tx, id, currentUserId);
     if (dropsWork) handedBackJobs = await handOffWorkOrders(tx, id, currentUserId);
     // Switched off: everything they hold goes back to stock; history stays.
     if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
@@ -195,6 +197,20 @@ export async function update(id, data = {}, actor) {
   if (handedOff) await bump(TAG.REQUESTS);
   if (handedBackJobs) await bump(TAG.WORK_ORDERS);
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
+  // Nobody above them to take the team: say so, or those people keep working
+  // with no manager and no manager can see what they report.
+  if (handedOff && orphaned.team > 0 && !orphaned.successorName) {
+    const who = orphaned.team === 1 ? "1 person has" : `${orphaned.team} people have`;
+    await notifyPermission("users.manage", {
+      kind: "notice",
+      title: `${who} no manager now`,
+      body: `${current.name} was their manager and there was nobody above to take them on. Give them a manager in Setup → Users: until then an admin reviews their requests, and no manager can see their complaints.`,
+      link: "/setup",
+      // No actorId on purpose. This is a job left to do, not news about
+      // somebody's action, and whoever switched the manager off is usually the
+      // only person who can fix it — notify() would filter them out.
+    });
+  }
   return user;
 }
 
@@ -218,33 +234,110 @@ async function stillFixesThings(id, role) {
  * so no request is left without a reviewer. Employees with no manager also go
  * to the admin — the request service lets an admin act on them directly.
  */
+/**
+ * A manager steps down or is switched off. Their team and their open reviews
+ * move up the chain to their own manager when they have one; otherwise the
+ * team has nobody and the admin reviews what no manager can.
+ *
+ * Leaving the team with nobody used to be silent, and because a manager only
+ * ever sees a complaint or a job through `raisedBy.reportingToId`, it quietly
+ * cut those people off from having a manager at all. Nothing is blocked — the
+ * admin is always the fallback — but whoever manages users is now told, so
+ * somebody can give them a manager again.
+ *
+ * Returns { team, successorName } for the caller to act on after the commit.
+ */
 async function handOffManagerWork(tx, managerId, actorId) {
-  await tx.user.updateMany({ where: { reportingToId: managerId }, data: { reportingToId: null } });
+  const departing = await tx.user.findUnique({ where: { id: managerId }, select: { reportingToId: true } });
+  let successor = null;
+  if (departing?.reportingToId && departing.reportingToId !== managerId) {
+    const up = await tx.user.findUnique({
+      where: { id: departing.reportingToId },
+      select: { id: true, name: true, role: true, status: true },
+    });
+    // Only somebody who could have been chosen as a manager in the first place.
+    if (up && up.role === ROLES.MANAGER && up.status === USER_STATUS.ACTIVE) successor = up;
+  }
+  const successorId = successor?.id ?? null;
+  const wentTo = successor ? successor.name : "the admin";
+
+  const team = await tx.user.count({ where: { reportingToId: managerId } });
+  if (team) await tx.user.updateMany({ where: { reportingToId: managerId }, data: { reportingToId: successorId } });
+
   const open = await tx.assetRequest.findMany({
     where: { reportingToId: managerId, status: { in: ["In review", "Awaiting stock"] } },
     select: { id: true, status: true },
   });
-  if (!open.length) return;
-  const ids = open.map((r) => r.id);
-  await tx.assetRequest.updateMany({ where: { id: { in: ids } }, data: { reportingToId: null } });
-  // "In review" with no manager is shown as "With admin".
-  const inReview = open.filter((r) => r.status === "In review").map((r) => r.id);
-  if (inReview.length) await tx.assetRequest.updateMany({ where: { id: { in: inReview } }, data: { stage: "With admin" } });
-  await tx.requestTimeline.createMany({ data: ids.map((requestId) => ({ requestId, event: "Manager stepped down — now with the admin", eventById: actorId })) });
+  if (open.length) {
+    const ids = open.map((r) => r.id);
+    await tx.assetRequest.updateMany({ where: { id: { in: ids } }, data: { reportingToId: successorId } });
+    // "In review" with no manager is shown as "With admin"; with a successor it
+    // stays with a manager, so the stage is already right.
+    const inReview = open.filter((r) => r.status === "In review").map((r) => r.id);
+    if (inReview.length && !successorId) await tx.assetRequest.updateMany({ where: { id: { in: inReview } }, data: { stage: "With admin" } });
+    await tx.requestTimeline.createMany({
+      data: ids.map((requestId) => ({ requestId, event: `Manager stepped down — now with ${wentTo}`, eventById: actorId })),
+    });
+  }
+  return { team, successorName: successor?.name ?? null };
 }
 
+/**
+ * Delete an account outright. This is for one made by mistake, nothing else.
+ *
+ * Anybody who has actually used the app leaves records that must not quietly
+ * lose their owner. The database would delete their licence seats outright
+ * (that relation cascades), and leave behind an asset still marked Assigned
+ * with no holder, a live work order with nobody on it, a request sitting
+ * "With manager" with no reviewer, and their team with no manager — every one
+ * of them a state the rest of the app treats as impossible.
+ *
+ * Switching somebody off does all of that properly (see `update`): assets and
+ * seats go back to stock, live jobs go back to the admin, the team and open
+ * reviews move up the chain, sessions end, and the record stays. So anything
+ * on record sends the admin there instead.
+ */
 export async function remove(id, currentUserId) {
   if (id === currentUserId) throw ApiError.badRequest("You can't delete your own account");
-  await getById(id);
-  // Requests keep their requester for the record, so such a user is
-  // deactivated instead of deleted.
-  const [requests, complaints] = await Promise.all([
+  const person = await getById(id);
+
+  const [requests, reviews, complaints, seats, holding, owed, jobs, opened, team, received] = await Promise.all([
     prisma.assetRequest.count({ where: { requestedById: id } }),
+    prisma.assetRequest.count({ where: { reportingToId: id } }),
     prisma.complaint.count({ where: { raisedById: id } }),
+    prisma.licenseSeat.count({ where: { userId: id } }),
+    prisma.asset.count({ where: { assignedToId: id } }),
+    prisma.asset.count({ where: { heldBeforeId: id } }),
+    prisma.workOrder.count({ where: { assigneeId: id } }),
+    prisma.workOrder.count({ where: { openedById: id } }),
+    prisma.user.count({ where: { reportingToId: id } }),
+    prisma.assetHistory.count({ where: { toUserId: id } }),
   ]);
-  if (requests > 0 || complaints > 0) {
-    throw ApiError.conflict(`This person has ${requests > 0 ? "requests" : "complaints"} on record. Deactivate them instead of deleting.`);
+
+  const one = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
+  const found = [
+    [requests, one(requests, "request they raised", "requests they raised")],
+    [complaints, one(complaints, "complaint they reported", "complaints they reported")],
+    [holding, one(holding, "asset in their hands", "assets in their hands")],
+    [owed, one(owed, "asset waiting to go back to them", "assets waiting to go back to them")],
+    [seats, one(seats, "licence seat", "licence seats")],
+    [jobs, one(jobs, "work order handed to them", "work orders handed to them")],
+    [opened, one(opened, "work order they raised", "work orders they raised")],
+    [reviews, one(reviews, "request sent to them to review", "requests sent to them to review")],
+    [team, one(team, "person reporting to them", "people reporting to them")],
+    [received, one(received, "handover on record", "handovers on record")],
+  ]
+    .filter(([n]) => n > 0)
+    .map(([, what]) => what);
+
+  if (found.length) {
+    throw new ApiError(
+      409,
+      `${person.name} has work on record, so deleting them would leave it pointing at nobody. Switch them off instead: everything they hold goes back, their live jobs go back to the admin, and the record stays.`,
+      found,
+    );
   }
+
   const ctx = await auth.$context;
   await ctx.internalAdapter.deleteUserSessions(id); // also clears them from Redis
   await prisma.user.delete({ where: { id } }); // accounts cascade

@@ -11,12 +11,14 @@ import "@fontsource/poppins/700.css";
 import "./index.css";
 
 // Anything that changes data can change the numbers beside the menu (work
-// waiting on you) and the bell. Rather than remembering to refresh them at
-// every button, one rule: after any successful change, ask for both again.
+// waiting on you), the bell, and the dashboard's own feed of what you have
+// been up to. Rather than remembering to refresh them at every button, one
+// rule: after any successful change, ask for all three again.
 const mutationCache = new MutationCache({
   onSuccess: () => {
     queryClient.invalidateQueries({ queryKey: ["counts"] });
     queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["activity"] });
   },
 });
 

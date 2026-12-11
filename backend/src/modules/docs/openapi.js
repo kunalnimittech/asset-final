@@ -266,7 +266,10 @@ const paths = {
       tag: "Users",
       summary: "Delete a person",
       who: "`users.manage`.",
-      description: "Only when they have no requests and no complaints on record. Otherwise switch them off instead, so the history survives.",
+      description:
+        "Only for an account made by mistake: it is refused the moment anything is on record — a request, a complaint, " +
+        "an asset in their hands, a licence seat, a work order either way, a request sent to them to review, somebody reporting " +
+        "to them, or a handover. The answer lists what was found. Switch them off instead and all of it is dealt with properly.",
       params: [id],
       codes: { 204: { description: "Deleted" }, 409: { description: "They have records; switch them off instead" } },
     }),
@@ -513,7 +516,10 @@ const paths = {
       tag: "Complaints",
       summary: "Move it along",
       who: "`complaints.manage` changes status, priority and the note. The person who raised it may only close it once it is resolved, or reopen it.",
-      description: "Marking it **Resolved** needs a note saying what was done.",
+      description:
+        "Marking it **Resolved** needs a note saying what was done. **Closed** is refused while a work order on it is still " +
+        "live — a closed complaint is never reopened by a job finishing, so the work note would be lost. Cancel the job or wait " +
+        "for it to be done.",
       params: [id],
       body: { type: "object", properties: { status: { type: "string", enum: ["Open", "In progress", "Resolved", "Closed"] }, priority: { type: "string" }, resolutionNote: { type: "string" } } },
       returns: ref("Complaint"),
