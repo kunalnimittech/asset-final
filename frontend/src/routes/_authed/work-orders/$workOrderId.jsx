@@ -1,7 +1,21 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Building2, CalendarClock, CircleCheck, CircleSlash, Film, PauseCircle, Phone, PlayCircle, Store, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  CalendarClock,
+  CircleCheck,
+  CircleSlash,
+  Film,
+  PauseCircle,
+  Phone,
+  PlayCircle,
+  ShieldCheck,
+  ShieldOff,
+  Store,
+  UserRound,
+} from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { useSeen } from "../../../lib/use-seen";
 import { accessFor } from "../../../lib/access";
@@ -67,6 +81,8 @@ function WorkOrderPage() {
   const late = w.dueOn && live && new Date(w.dueOn).setHours(0, 0, 0, 0) < today;
   // Whoever may read the complaint itself gets a link to it; a technician doesn't.
   const canOpenComplaint = Boolean(accessFor(user, "complaints")) && Boolean(w.complaint);
+  // Who may be sent this job turns on the warranty, so it is a fact on the job.
+  const inWarranty = Boolean(w.asset?.warrantyTill && new Date(w.asset.warrantyTill) > new Date());
 
   return (
     <>
@@ -197,6 +213,27 @@ function WorkOrderPage() {
                   w.itemLabel
                 )}
               </dd>
+              {w.asset && (
+                <>
+                  <dt>Warranty</dt>
+                  <dd>
+                    {w.asset.warrantyTill ? (
+                      <>
+                        <span className="wo-who" data-under={inWarranty || undefined}>
+                          {inWarranty ? <ShieldCheck {...ICON} /> : <ShieldOff {...ICON} />}
+                          {inWarranty ? "Under warranty" : "Out of warranty"}
+                        </span>
+                        <span className="facts__sub">
+                          {inWarranty ? "Till" : "Ended"} {formatDate(w.asset.warrantyTill)}
+                          {inWarranty && w.asset.product?.brand ? ` · ${w.asset.product.brand} covers it` : ""}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="muted">Not on record</span>
+                    )}
+                  </dd>
+                </>
+              )}
               <dt>Due by</dt>
               <dd>{w.dueOn ? formatDate(w.dueOn) : <span className="muted">Not set</span>}</dd>
               <dt>Started</dt>

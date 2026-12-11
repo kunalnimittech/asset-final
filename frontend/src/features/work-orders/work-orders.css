@@ -81,6 +81,11 @@
   color: var(--ink-3);
 }
 
+/* The warranty shield earns a colour: it decides who may be sent the job. */
+.wo-who[data-under] svg {
+  color: var(--ok);
+}
+
 /* ---- Hand over / cancel: one button until it's wanted ---- */
 
 .wo-danger {

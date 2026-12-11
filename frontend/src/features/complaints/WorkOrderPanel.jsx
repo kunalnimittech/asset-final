@@ -39,7 +39,7 @@ export function WorkOrderPanel({ complaint: c, onDone }) {
           {jobs.length === 0
             ? "Raise a work order and hand it to whoever fixes it. They see the job, not the complaint."
             : live
-              ? "Somebody is on it. This complaint resolves itself when the job is marked done."
+              ? "Somebody is on it. This complaint resolves itself when the job is marked done — open the job to hand it to someone else."
               : mayRaise
                 ? "Every job on this one has finished. Raise another if it needs a second go."
                 : "Every job on this one has finished."}
