@@ -11,6 +11,7 @@ import {
   MessageSquareWarning,
   Package,
   ShoppingCart,
+  Users,
   UsersRound,
   Wrench,
 } from "lucide-react";
@@ -93,6 +94,20 @@ export const MODULES = [
     Icon: Inbox,
     summary: "Requests an admin sent you: assign what's in stock, ask the asset manager for the rest.",
     level: (u) => (u?.role === "manager" ? "full" : null),
+  },
+  {
+    // Managers only: the people who report to them. Nothing new is recorded
+    // here — it gathers what the other modules already hold, per person, so a
+    // manager has one place to look instead of four lists filtered four ways.
+    key: "team",
+    path: "/team",
+    label: "My team",
+    Icon: Users,
+    summary: "The people who report to you: what each of them holds, what's still open for them, and inviting somebody to join.",
+    // "raise" rather than "view": reading their team is all of it except one
+    // thing — a manager can raise an invitation, though only the person asked
+    // can accept it, and only an admin moves anybody between teams.
+    level: (u) => (u?.role === "manager" ? "raise" : null),
   },
   {
     // A problem with your laptop or software, with photos. Manager: their own

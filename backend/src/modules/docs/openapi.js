@@ -549,6 +549,142 @@ const paths = {
     }),
   },
 
+  // ---- My team
+  "/team": {
+    get: op({
+      tag: "My team",
+      summary: "The people who report to me",
+      who: "managers. Nobody else has anyone reporting to them, so there is nothing for a permission to widen.",
+      description:
+        "One row per person, with the numbers that say whether they need attention: what they hold, how many of their complaints " +
+        "and jobs are still live, and how many of their requests are sitting in this manager's own review queue. Nothing new is " +
+        "recorded here — it gathers what the other modules already hold. No prices, the same as the Assets lists.",
+      returns: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            name: { type: "string" },
+            email: { type: "string" },
+            image: { type: "string", nullable: true },
+            role: { type: "string" },
+            status: { type: "string", enum: ["Active", "Inactive"] },
+            since: { type: "string", format: "date-time", description: "When their account was made." },
+            hardware: { type: "integer", description: "Laptops and devices with them now." },
+            seats: { type: "integer", description: "Software seats they hold now." },
+            openComplaints: { type: "integer", description: "Open or In progress." },
+            liveJobs: { type: "integer", description: "Work orders on their complaints that are still running." },
+            openRequests: { type: "integer", description: "Submitted, In review or Awaiting stock." },
+            toReview: { type: "integer", description: "Of those, the ones waiting on this manager." },
+          },
+        },
+      },
+    }),
+  },
+  "/team/invitable": {
+    get: op({
+      tag: "My team",
+      summary: "Who I may invite",
+      who: "managers.",
+      description:
+        "Active people with no manager yet, in a role that reports to one — so no admins, no other managers and no vendors. " +
+        "Anybody this manager has already asked and is still waiting on is left out, because the Send would only be refused.",
+    }),
+  },
+  "/team/invites": {
+    get: op({
+      tag: "My team",
+      summary: "What I have asked",
+      who: "managers. Their own invitations only.",
+      description: "Newest first, answered ones included, so a manager can see who said no as well as who hasn't answered.",
+    }),
+    post: op({
+      tag: "My team",
+      summary: "Invite somebody to my team",
+      who: "managers.",
+      description:
+        "Asks somebody to join. **Nothing about them changes here** — their manager is written only when they accept, because " +
+        "accepting moves where their own work goes: their requests come to this manager to review, and their complaints become " +
+        "theirs to follow.\n\nOnly somebody with no manager yet can be asked. Pulling a person off another manager's team stays an " +
+        "admin's job in Setup → Users. One unanswered invitation per manager per person, enforced by the database as well as here.",
+      body: {
+        type: "object",
+        required: ["userId"],
+        properties: { userId: { type: "string" }, note: { type: "string", maxLength: 300, description: "A line shown with the invitation." } },
+      },
+      codes: {
+        201: { description: "Sent, and it is in their bell" },
+        409: { description: "They already have a manager, their account is off, their role has no manager, or you have already asked them" },
+      },
+    }),
+  },
+  "/team/invites/mine": {
+    get: op({
+      tag: "My team",
+      summary: "Invitations waiting on me",
+      who: "anyone signed in. An invitation is answered by the person who was asked, who is usually an employee.",
+      description: "Unanswered invitations addressed to the caller, from managers whose accounts are still active. Usually an empty list.",
+    }),
+  },
+  "/team/invites/{id}/accept": {
+    post: op({
+      tag: "My team",
+      summary: "Accept, and join the team",
+      who: "only the person the invitation was sent to.",
+      description:
+        "Writes USER.reportingTo — the one place outside Setup → Users that does. Both sides are checked again first, because an " +
+        "admin may have given them a manager while the invitation sat there and the manager's account may have been switched " +
+        "off; either way the invitation is closed as **Lapsed** and the answer says why.\n\nThe manager is told they joined, and " +
+        "the admins are told the org chart moved.",
+      params: [pathParam("id", "The invitation", "integer")],
+      codes: { 404: { description: "Not an invitation of yours" }, 409: { description: "Already answered, or it no longer applies" } },
+    }),
+  },
+  "/team/invites/{id}/decline": {
+    post: op({
+      tag: "My team",
+      summary: "Turn an invitation down",
+      who: "only the person the invitation was sent to.",
+      description: "Nothing about them changes. The manager is told, and may ask again later.",
+      params: [pathParam("id", "The invitation", "integer")],
+      codes: { 404: { description: "Not an invitation of yours" }, 409: { description: "Already answered" } },
+    }),
+  },
+  "/team/invites/{id}": {
+    delete: op({
+      tag: "My team",
+      summary: "Take an invitation back",
+      who: "the manager who sent it, and only while it is unanswered.",
+      description: "Marks it **Withdrawn**. The person is not pestered about it; the card simply stops being shown to them.",
+      params: [pathParam("id", "The invitation", "integer")],
+      codes: { 404: { description: "Not an invitation of yours" }, 409: { description: "It was already answered" } },
+    }),
+  },
+  "/team/{id}": {
+    get: op({
+      tag: "My team",
+      summary: "One person on my team",
+      who: "the manager they report to. Anybody else is told the person is not on their team, not that they may not look.",
+      description:
+        "Everything they hold now, and every complaint, work order and request of theirs. Read only: the actions stay on the " +
+        "complaint, the request and the job.\n\nA request opens only for the manager it was sent to, which is how requests have " +
+        "always worked — so `requests[].reportingTo` says who it went to, and the page links only its own.",
+      params: [pathParam("id", "The person")],
+      returns: {
+        type: "object",
+        properties: {
+          person: { $ref: "#/components/schemas/Person" },
+          items: { type: "array", items: { type: "object" }, description: "Hardware and seats with them, newest first." },
+          complaints: { type: "array", items: { type: "object" } },
+          jobs: { type: "array", items: { type: "object" } },
+          requests: { type: "array", items: { type: "object" } },
+        },
+      },
+      codes: { 404: { description: "Not on your team" } },
+    }),
+  },
+
   // ---- Activity
   "/activity": {
     get: op({
@@ -793,6 +929,7 @@ export const openapi = () => ({
     { name: "Complaints", description: "Reported problems and their photos. Who fixes them is a work order." },
     { name: "Work orders", description: "The jobs: who is fixing what, how far along, and what it cost." },
     { name: "Repair contacts", description: "The phone book of people we call when something breaks." },
+    { name: "My team", description: "A manager's own people, what each of them holds, and the invitations to join." },
     { name: "Notifications", description: "The bell, and the numbers beside the menu." },
   ],
   components: {

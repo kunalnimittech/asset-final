@@ -1,4 +1,4 @@
-import { Bell, Boxes, ClipboardCheck, ClipboardList, MessageSquareWarning, Network, Package, ScanQrCode, UsersRound, Wrench } from "lucide-react";
+import { Bell, Boxes, ClipboardCheck, ClipboardList, MessageSquareWarning, Network, Package, ScanQrCode, Users, UsersRound, Wrench } from "lucide-react";
 import { can } from "../../lib/access";
 
 // The product guide, in plain Hinglish — for the people who use the app, not
@@ -173,6 +173,93 @@ export const TOPICS = [
       {
         links: [
           { to: "/approvals", label: "Approvals" },
+          { to: "/review", label: "To review" },
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ my team
+  {
+    id: "team",
+    title: "My team — apni team par nazar",
+    blurb: "Jo log aapko report karte hain unka hisaab, aur kisi ko apni team me bulana.",
+    Icon: Users,
+    who: "Manager",
+    audience: ["manager"],
+    blocks: [
+      { h: "Ye page kis liye hai" },
+      {
+        p: "Pehle apni team ka hisaab chaar jagah dekhna padta tha — Assets me unke laptop, Complaints me unki shikayat, To review me unki request. Ab sab ek page par hai.",
+      },
+      { h: "Pehli list: aapke log" },
+      {
+        table: {
+          head: ["Column", "Isme kya hai"],
+          rows: [
+            ["Person", "Naam aur email — click karo to uska pura page khulta hai"],
+            ["Holding", "Uske paas kitne laptop aur kitne software seat hain"],
+            ["Complaints", "Jo shikayat abhi khuli hai (Open ya In progress)"],
+            ["Being fixed", "Uski cheez par repair ka kaam abhi chal raha hai"],
+            ["Requests", '"2 with you" matlab wo request aapke review ka intezaar kar rahi hai'],
+          ],
+        },
+      },
+      { note: "Jahan kaam nahi hai wahan 0 nahi, chhoti dash (—) dikhti hai. Jo number dikh raha hai, bas wahi dekhne layak hai." },
+      { p: "Upar wala Needs attention tab sirf un logon ko dikhata hai jinka kuch khula pada hai." },
+      { h: "Doosri list: ek banda, pura" },
+      { p: "Kisi ke naam par click karo to uska apna page khulta hai — chaar hisse:" },
+      {
+        table: {
+          head: ["Hissa", "Isme kya hai"],
+          rows: [
+            ["What they hold", "Uske paas jo laptop aur seat hain, warranty ke saath"],
+            ["Complaints", "Usne jo shikayat ki, number click karke khol sakte ho"],
+            ["Work orders", "Uski shikayat par kaun kaam kar raha hai"],
+            ["Requests", "Usne kya manga — jo aapko bheji gayi thi wahi khulegi"],
+          ],
+        },
+      },
+      {
+        flow: [
+          { t: "My team kholo", tone: "start" },
+          { t: "Jiske saamne number dikh raha hai", s: "wahi dhyan maangta hai" },
+          { t: "Naam par click", via: "click" },
+          { t: "Uska pura hisaab", s: "saaman, shikayat, kaam, request", tone: "ok" },
+        ],
+      },
+      { h: "Kisi ko apni team me bulana" },
+      {
+        p: "Pehle sirf admin hi bata sakta tha ki kaun kiski team me hai. Ab manager khud bhi bula sakta hai — upar Invite someone dabao, banda chuno, ek line likho (optional), aur Send karo.",
+      },
+      { note: "Invite bhejne se kuch badalta nahi. Jab tak wo khud Accept na kare, wo aapki team me nahi aata." },
+      {
+        flow: [
+          { t: "Invite someone dabao", tone: "start" },
+          { t: "Banda chuno", s: "list me sirf wahi jinka manager nahi hai" },
+          { t: "Send", via: "click" },
+          { t: "Uske dashboard par card aata hai", s: "aur bell me bhi" },
+          { t: "Wo Accept kare", s: "tab wo aapki team me", tone: "ok" },
+        ],
+      },
+      {
+        table: {
+          head: ["Baat", "Jawab"],
+          rows: [
+            ["Kaun list me aata hai", "Active log jinka abhi koi manager nahi hai (admin, doosre manager aur vendor nahi)"],
+            ["Kisi doosre manager ki team se bula sakte ho?", "Nahi. Wo admin ka kaam hai — Setup → Users"],
+            ["Jawab nahi aaya to?", "Waiting on an answer me dikhega, wahin se Take it back kar sakte ho"],
+            ["Usne mana kar diya?", "Aapko bell me pata chalega. Kuch nahi badla, dobara bhi bula sakte ho"],
+            ["Accept hone par kya hota hai", "Uski requests aapke review me aayengi, uski complaints aapko dikhengi, admin ko bhi bata diya jaata hai"],
+          ],
+        },
+      },
+      { note: "Beech me admin ne khud hi uska manager set kar diya, to invite Lapsed ho jaata hai aur Accept karne par wajah dikh jaati hai." },
+      { note: "Ye page sirf dekhne ke liye hai. Kuch karna ho to us shikayat, request ya job ko khol lo — button wahin milenge." },
+      { p: "Ek baat: jo request aapko nahi bheji gayi thi, uska number list me dikhega par khulega nahi. Wo us manager ki hai jise admin ne bheji thi." },
+      {
+        links: [
+          { to: "/team", label: "My team" },
           { to: "/review", label: "To review" },
         ],
       },

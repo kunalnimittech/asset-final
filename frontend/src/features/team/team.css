@@ -1,0 +1,237 @@
+/* ---- My team: a manager's own people ---- */
+/* Only what the shared sheets don't already give: the identity cell that opens
+   a person, the page head on their own page, and the two small marks the
+   tables need. Everything else is .table--assets, .stat and .panel. */
+
+.team-stats {
+  margin-bottom: 20px;
+}
+
+/* The person cell: the whole name and email open them, so the hit area is the
+   cell, not just the words. A link, so no hover surface of its own — the row
+   carries that. */
+.team-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.team-who strong {
+  transition: color 0.12s ease;
+}
+
+.team-who:hover strong,
+.team-who:focus-visible strong {
+  color: var(--accent-text);
+}
+
+/* The chevron at the end of a row: quiet until the row is under the pointer. */
+.team-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.table--team tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.table--team tbody tr:hover {
+  background: var(--hover);
+}
+
+.table--team tbody tr:hover .team-open {
+  color: var(--accent-text);
+}
+
+.team-open:hover,
+.team-open:focus-visible {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+/* The role, and only when it matters, that the account is switched off. */
+.team-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table--team .col-holder {
+  width: 26%;
+}
+
+/* Their own page: the avatar and the name read as one object, so the title
+   sits against the face rather than above it. */
+.team-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.team-head__who h1 {
+  margin: 0;
+}
+
+.team-head__who p {
+  margin-top: 4px;
+}
+
+.team-panel .panel__head p {
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+
+/* Under warranty or lapsed: the one fact that decides who may be sent to fix it. */
+.team-warranty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.team-warranty svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.team-warranty[data-under] svg {
+  color: var(--ok);
+}
+
+/* Who the job went to: the route's mark, then the name. */
+.team-route {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.team-route svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+/* ---- Invitations: a manager asking, and the person answering ---- */
+
+.inv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One invitation: face, who, the line they wrote, then the answer. */
+.inv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.inv-row:first-child {
+  border-top: 0;
+}
+
+.inv-row__who {
+  min-width: 0;
+}
+
+.inv-row__note {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+/* The manager's list: their note takes the middle, the button sits at the end. */
+.inv-row > .btn {
+  flex: none;
+  margin-left: auto;
+}
+
+.inv-row__error {
+  flex: none;
+  margin-left: 12px;
+}
+
+/* The person's own card: the sentence leads, the two answers sit together. */
+.inv-row--card {
+  align-items: flex-start;
+  padding: 18px 24px;
+}
+
+.inv-row--card .inv-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-row--card .inv-row__body strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.inv-row--card .inv-row__body p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.inv-row__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* It is waiting on them, so it reads as the one live thing on the page. */
+.inv-card {
+  margin-bottom: 20px;
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
+  background: var(--accent-wash);
+}
+
+.inv-card .panel__head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inv-card .panel__head h2 svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.inv-card .inv-row {
+  border-top-color: var(--accent-soft);
+}
+
+@media (max-width: 640px) {
+  .inv-row,
+  .inv-row--card {
+    flex-wrap: wrap;
+  }
+
+  .inv-row > .btn,
+  .inv-row__actions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .inv-row__actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

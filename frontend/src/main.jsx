@@ -19,6 +19,8 @@ const mutationCache = new MutationCache({
     queryClient.invalidateQueries({ queryKey: ["counts"] });
     queryClient.invalidateQueries({ queryKey: ["notifications"] });
     queryClient.invalidateQueries({ queryKey: ["activity"] });
+    // A manager watching their team: the numbers beside each person.
+    queryClient.invalidateQueries({ queryKey: ["team"] });
   },
 });
 

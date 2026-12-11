@@ -42,6 +42,7 @@ export const TAG = Object.freeze({
   REPAIR: "repair", // the directory of people we call when something breaks
   WORK_ORDERS: "work-orders", // the jobs: who is fixing what, and how far along
   NOTIFICATIONS: "notifications", // the bell
+  TEAM_INVITES: "team-invites", // a manager asking somebody to join their team
 });
 
 // ---------------------------------------------------------------- drivers

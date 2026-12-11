@@ -5,11 +5,13 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { sessionQuery } from "../../queries/session";
 import { requestsQuery } from "../../queries/requests";
 import { activityQuery } from "../../queries/activity";
+import { myInvitesQuery } from "../../queries/team";
 import { hardwareQuery } from "../../queries/assets";
 import { guard } from "../../lib/guard";
 import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/access";
 import { formatDate, formatINR } from "../../lib/format";
 import { StatusChip } from "../../features/requests/StatusChip";
+import { TeamInviteCard } from "../../features/team/TeamInvites";
 import "../../features/requests/requests.css";
 import { SkeletonList } from "../../components/Skeleton";
 
@@ -21,6 +23,8 @@ export const Route = createFileRoute("/_authed/dashboard")({
     if (accessFor(context.user, "assets")) context.queryClient.prefetchQuery(hardwareQuery());
     // Everyone has their own activity, whatever their role.
     context.queryClient.prefetchQuery(activityQuery());
+    // A manager may have asked them to join their team. Usually empty.
+    context.queryClient.prefetchQuery(myInvitesQuery());
   },
   component: DashboardPage,
 });
@@ -45,6 +49,10 @@ function DashboardPage() {
         <h1>Welcome back, {first}</h1>
         <p>{requestAccess === "own" ? "Your requests at a glance." : "Here's what's happening with NimitTech's assets."}</p>
       </div>
+
+      {/* Somebody asked them to join their team: it is waiting on them, so it
+          sits above everything else until they answer. */}
+      <TeamInviteCard />
 
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : seesAllAssets ? <AssetStats /> : <PlaceholderStats />}
 

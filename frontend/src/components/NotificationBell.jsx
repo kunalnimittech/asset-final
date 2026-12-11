@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ClipboardList, Megaphone, MessageSquareWarning, Send, Wrench } from "lucide-react";
+import { Bell, ClipboardList, Megaphone, MessageSquareWarning, Send, Users, Wrench } from "lucide-react";
 import { api } from "../lib/api";
 import { notificationsQuery } from "../queries/notifications";
 import { can } from "../lib/access";
 import "./notifications.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
-const KIND_ICON = { request: ClipboardList, complaint: MessageSquareWarning, notice: Megaphone, work_order: Wrench };
+const KIND_ICON = { request: ClipboardList, complaint: MessageSquareWarning, notice: Megaphone, work_order: Wrench, team: Users };
 
 /** "3 min ago", "2 h ago", "Tue" — short enough to sit beside the title. */
 function ago(iso) {

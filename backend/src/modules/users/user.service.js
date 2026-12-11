@@ -161,7 +161,7 @@ export async function update(id, data = {}, actor) {
 
   let returned = { assets: 0, seats: 0 };
   let handedBackJobs = 0;
-  let orphaned = { team: 0, successorName: null };
+  let orphaned = { team: 0, successorName: null, invites: 0 };
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id },
@@ -194,7 +194,7 @@ export async function update(id, data = {}, actor) {
     await ctx.internalAdapter.refreshUserSessions(full);
   }
   await bump(TAG.USERS);
-  if (handedOff) await bump(TAG.REQUESTS);
+  if (handedOff) await bump(TAG.REQUESTS, TAG.TEAM_INVITES);
   if (handedBackJobs) await bump(TAG.WORK_ORDERS);
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   // Nobody above them to take the team: say so, or those people keep working
@@ -279,7 +279,15 @@ async function handOffManagerWork(tx, managerId, actorId) {
       data: ids.map((requestId) => ({ requestId, event: `Manager stepped down — now with ${wentTo}`, eventById: actorId })),
     });
   }
-  return { team, successorName: successor?.name ?? null };
+
+  // Anybody they had asked to join their team. An invitation from somebody who
+  // is no longer a manager can never be accepted (team.service.js checks both
+  // sides), so leaving it Pending would show it to them as still waiting while
+  // the person it was sent to cannot see it at all — and the one-pending-per-
+  // pair index would then refuse asking again if they came back.
+  const invites = await tx.teamInvite.updateMany({ where: { managerId, status: "Pending" }, data: { status: "Lapsed", respondedAt: new Date() } });
+
+  return { team, successorName: successor?.name ?? null, invites: invites.count };
 }
 
 /**

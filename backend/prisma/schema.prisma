@@ -60,6 +60,8 @@ model User {
   permsGiven    UserPermission[]      @relation("PermissionGiver")
   permLog       PermissionLog[]       @relation("PermissionLogFor")
   permLogBy     PermissionLog[]       @relation("PermissionLogBy")
+  invitesSent   TeamInvite[]          @relation("TeamInviteFrom")
+  invitesGot    TeamInvite[]          @relation("TeamInviteTo")
 
   @@unique([email])
   @@index([role])
@@ -622,4 +624,32 @@ model Notification {
   @@index([userId, readAt])
   @@index([userId, createdAt])
   @@map("notification")
+}
+
+// A manager asking somebody to join their team. An admin can always set
+// USER.reportingTo directly in Setup → Users; this is the other way round —
+// the manager asks, and the person themselves says yes. Once accepted their
+// requests come to that manager to review and their complaints become theirs
+// to follow, so it is the person's own call, not something done to them.
+//
+// Only somebody with no manager yet can be invited: a manager cannot pull
+// anyone off another manager's team, which stays an admin's job.
+model TeamInvite {
+  id          Int       @id @default(autoincrement())
+  // Who is asking. Always a manager when the invite is made.
+  managerId   String
+  manager     User      @relation("TeamInviteFrom", fields: [managerId], references: [id], onDelete: Cascade)
+  // Who is being asked.
+  userId      String
+  user        User      @relation("TeamInviteTo", fields: [userId], references: [id], onDelete: Cascade)
+  // Pending | Accepted | Declined | Withdrawn | Lapsed
+  status      String    @default("Pending") @db.VarChar(16)
+  // A line from the manager, shown with the invite.
+  note        String?
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  @@index([userId, status])
+  @@index([managerId, status])
+  @@map("team_invite")
 }
