@@ -59,6 +59,13 @@
   background: var(--accent-soft);
 }
 
+/* A zero is still a number, not a dash — but it is not news either, so it
+   drops to the quiet ink and the normal weight while a real count stays bold. */
+.table--team [data-zero] {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
 /* The role, and only when it matters, that the account is switched off. */
 .team-role {
   display: inline-flex;

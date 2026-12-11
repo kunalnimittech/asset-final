@@ -98,7 +98,7 @@ function TeamPage() {
               { label: "Holding", kind: "two" },
               { label: "Complaints", className: "fit num", kind: "num" },
               { label: "Being fixed", className: "fit num", kind: "num" },
-              { label: "Requests", className: "fit", kind: "chip" },
+              { label: "Requests", className: "fit num", kind: "num" },
               { label: "", className: "fit", kind: "num" },
             ]}
           />
@@ -131,7 +131,7 @@ function TeamPage() {
                   <th>Holding</th>
                   <th className="fit num">Complaints</th>
                   <th className="fit num">Being fixed</th>
-                  <th className="fit">Requests</th>
+                  <th className="fit num">Requests</th>
                   <th className="fit">
                     <span className="visually-hidden">Open</span>
                   </th>
@@ -164,15 +164,7 @@ function TeamPage() {
                     <td className="fit num">
                       <Count n={p.liveJobs} />
                     </td>
-                    <td className="fit">
-                      {p.toReview > 0 ? (
-                        <StatusChip status={`${p.toReview} with you`} tone="wait" />
-                      ) : p.openRequests > 0 ? (
-                        <span className="muted">{p.openRequests} open</span>
-                      ) : (
-                        <span className="muted">—</span>
-                      )}
-                    </td>
+                    <td className="fit num">{p.toReview > 0 ? <StatusChip status={`${p.toReview} with you`} tone="wait" /> : <Count n={p.openRequests} />}</td>
                     <td className="fit">
                       <Link to="/team/$memberId" params={{ memberId: p.id }} className="team-open" aria-label={`Open ${p.name}`}>
                         <ChevronRight {...ICON} />
@@ -205,7 +197,16 @@ function Stat({ label, Icon, value, hint }) {
 
 /** Laptops and seats in one cell: the number that matters, then what it is. */
 function Holding({ person }) {
-  if (!person.hardware && !person.seats) return <span className="muted">Nothing yet</span>;
+  if (!person.hardware && !person.seats) {
+    return (
+      <span className="item-cell">
+        <Laptop {...ICON} className="item-cell__icon" aria-hidden />
+        <strong className="mono-num" data-zero>
+          0
+        </strong>
+      </span>
+    );
+  }
   const parts = [
     person.hardware > 0 && `${person.hardware} ${person.hardware === 1 ? "laptop or device" : "laptops and devices"}`,
     person.seats > 0 && `${person.seats} software ${person.seats === 1 ? "seat" : "seats"}`,
@@ -223,5 +224,9 @@ function Holding({ person }) {
   );
 }
 
-/** A zero is noise: a dash reads as nothing to do. */
-const Count = ({ n }) => (n > 0 ? <strong className="mono-num">{n}</strong> : <span className="muted">—</span>);
+/** The number itself, zero included, so every column reads as a count. */
+const Count = ({ n }) => (
+  <strong className="mono-num" data-zero={n === 0 || undefined}>
+    {n}
+  </strong>
+);
