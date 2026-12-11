@@ -543,6 +543,33 @@ const paths = {
     }),
   },
 
+  // ---- Activity
+  "/activity": {
+    get: op({
+      tag: "Notifications",
+      summary: "Your recent activity",
+      who: "anyone signed in. It is always and only their own — no permission widens it.",
+      description:
+        "The dashboard feed: what they asked for, what they reported, the jobs handed to them, and the things handed over to them, newest first. " +
+        "At most three of any one kind, so a batch of handovers on one day cannot push everything else off the list.\n\n" +
+        "Each row carries a `link`, except an item with no label code, and asset rows for somebody without `assets.scan` — they would only be turned away at the door.",
+      returns: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: ["request", "complaint", "work_order", "asset"] },
+            title: { type: "string" },
+            sub: { type: "string" },
+            status: { type: "string" },
+            at: { type: "string", format: "date-time" },
+            link: { type: "string", nullable: true },
+          },
+        },
+      },
+    }),
+  },
+
   // ---- Work orders
   "/work-orders": {
     get: op({

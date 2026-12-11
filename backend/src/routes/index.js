@@ -7,6 +7,7 @@ import requestRoutes from "../modules/requests/request.routes.js";
 import assetRoutes from "../modules/assets/asset.routes.js";
 import complaintRoutes from "../modules/complaints/complaint.routes.js";
 import workOrderRoutes from "../modules/work-orders/work-order.routes.js";
+import activityRoutes from "../modules/activity/activity.routes.js";
 import permissionRoutes from "../modules/permissions/permission.routes.js";
 import repairRoutes from "../modules/repair/repair.routes.js";
 import notificationRoutes from "../modules/notifications/notification.routes.js";
@@ -28,6 +29,7 @@ router.use("/permissions", permissionRoutes);
 router.use("/repair-contacts", repairRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/counts", countRoutes);
+router.use("/activity", activityRoutes);
 // /api/docs and /api/openapi.json — mounted at the root of /api, not under a name.
 router.use("/", docsRoutes);
 

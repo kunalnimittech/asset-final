@@ -170,7 +170,9 @@
   font: 500 13px/1 var(--sans);
   color: var(--ink-2);
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .chip:hover {
@@ -202,7 +204,9 @@
 }
 
 .search:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accent-soft);
 }
 
 .search input {
@@ -414,7 +418,9 @@
   border: 0;
   border-radius: 10px;
   background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--ring-strong), var(--shadow-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--ring-strong),
+    var(--shadow-sm);
   font: 14.5px/1.45 var(--sans);
   color: var(--ink);
   resize: vertical;
@@ -426,7 +432,9 @@
 
 .form-field textarea:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accent-soft);
 }
 
 .form-hint--after {
@@ -611,6 +619,35 @@
   color: var(--ink-2);
 }
 
+/* "Your recent activity": the same list with an icon lane in front, and a
+   row that may not be a link (an item with no label code to open). */
+.recent--activity a,
+.recent--activity .recent__flat {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.recent__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+}
+
+.recent__when {
+  font-variant-numeric: tabular-nums;
+}
+
 .panel__head--row {
   display: flex;
   align-items: flex-start;
@@ -765,7 +802,9 @@
 
 .kind-switch button[aria-selected="true"] {
   background: var(--raised);
-  box-shadow: 0 0 0 1px var(--ring), var(--shadow-sm);
+  box-shadow:
+    0 0 0 1px var(--ring),
+    var(--shadow-sm);
   color: var(--ink);
 }
 
@@ -822,7 +861,9 @@
   gap: 12px 20px;
   margin-bottom: 20px;
   padding: 16px 20px;
-  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--accent);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 3px 0 0 var(--accent);
 }
 
 .route-panel__text {

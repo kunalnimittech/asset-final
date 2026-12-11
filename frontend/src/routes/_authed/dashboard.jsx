@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ClipboardList, History, Hourglass, Loader, Package, PackageCheck, UserCheck, Wrench } from "lucide-react";
+import { CheckCircle2, ClipboardList, History, Hourglass, Loader, MessageSquareWarning, Package, PackageCheck, UserCheck, Wrench } from "lucide-react";
 import { UserAvatar } from "../../components/UserAvatar";
 import { sessionQuery } from "../../queries/session";
 import { requestsQuery } from "../../queries/requests";
+import { activityQuery } from "../../queries/activity";
 import { hardwareQuery } from "../../queries/assets";
 import { guard } from "../../lib/guard";
 import { accessFor, canRaiseRequest, canSeePrices, roleLabel } from "../../lib/access";
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/_authed/dashboard")({
     // Only ask for what this person is allowed to open.
     if (accessFor(context.user, "requests")) context.queryClient.prefetchQuery(requestsQuery());
     if (accessFor(context.user, "assets")) context.queryClient.prefetchQuery(hardwareQuery());
+    // Everyone has their own activity, whatever their role.
+    context.queryClient.prefetchQuery(activityQuery());
   },
   component: DashboardPage,
 });
@@ -32,6 +35,9 @@ function DashboardPage() {
   const requestAccess = accessFor(user, "requests");
   const assetAccess = accessFor(user, "assets");
   const seesAllAssets = assetAccess === "full" || assetAccess === "view";
+  // Whoever looks after everyone's requests gets the org list; everybody else
+  // gets their own activity, which is the only thing that means much to them.
+  const orgRequests = requestAccess === "full" || requestAccess === "view";
 
   return (
     <>
@@ -43,7 +49,7 @@ function DashboardPage() {
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : seesAllAssets ? <AssetStats /> : <PlaceholderStats />}
 
       <div className="split">
-        {requestAccess ? <RecentRequests own={requestAccess === "own"} canRaise={canRaiseRequest(user)} prices={canSeePrices(user)} /> : <NoActivity />}
+        {orgRequests ? <RecentRequests canRaise={canRaiseRequest(user)} prices={canSeePrices(user)} /> : <RecentActivity canRaise={canRaiseRequest(user)} />}
 
         <section className="panel">
           <div className="panel__head">
@@ -133,7 +139,8 @@ function AssetStats() {
   );
 }
 
-function RecentRequests({ own, canRaise, prices }) {
+/** Everyone's latest five, for whoever looks after requests. */
+function RecentRequests({ canRaise, prices }) {
   const { data, isPending, isError, error } = useQuery(requestsQuery());
   const recent = (data ?? []).slice(0, 5);
   return (
@@ -141,7 +148,7 @@ function RecentRequests({ own, canRaise, prices }) {
       <div className="panel__head panel__head--row">
         <div>
           <h2>Recent requests</h2>
-          <p>{own ? "Your latest five." : "The latest five from everyone."}</p>
+          <p>The latest five from everyone.</p>
         </div>
         <Link to="/requests" className="btn">
           View all
@@ -175,8 +182,7 @@ function RecentRequests({ own, canRaise, prices }) {
                 <span className="cell-2">
                   <strong>{r.requestNo}</strong>
                   <span>
-                    {own ? formatDate(r.requestedDate) : `${r.requestedBy.name} · ${formatDate(r.requestedDate)}`} · {r.itemCount}{" "}
-                    {r.itemCount === 1 ? "item" : "items"}
+                    {r.requestedBy.name} · {formatDate(r.requestedDate)} · {r.itemCount} {r.itemCount === 1 ? "item" : "items"}
                   </span>
                 </span>
                 {prices && <span className="recent__amt">{formatINR(r.total)}</span>}
@@ -194,20 +200,87 @@ function RecentRequests({ own, canRaise, prices }) {
 // said nothing, so the row is left out entirely.
 const PlaceholderStats = () => null;
 
-function NoActivity() {
+// What this person has been up to: what they asked for, what they reported,
+// the jobs handed to them, and the things handed over to them. Everyone has
+// some of it, which is why this is what a technician or a vendor sees here.
+const ACTIVITY = {
+  request: { Icon: ClipboardList, what: "Request" },
+  complaint: { Icon: MessageSquareWarning, what: "Complaint" },
+  work_order: { Icon: Wrench, what: "Work order" },
+  asset: { Icon: Package, what: "Handed to you" },
+};
+// Work order statuses the rest of the app doesn't know a tone for.
+const TONE = { "On hold": "muted", Done: "ok", Cancelled: "muted", Yours: "ok", Returned: "muted" };
+
+function RecentActivity({ canRaise }) {
+  const { data, isPending, isError, error } = useQuery(activityQuery());
+  const rows = data ?? [];
   return (
     <section className="panel">
       <div className="panel__head">
         <h2>Recent activity</h2>
-        <p>Purchases, handovers and repairs, newest first.</p>
+        <p>Yours only: what you asked for, what you reported, and what came your way.</p>
       </div>
-      <div className="empty">
-        <span className="empty__icon">
-          <History size={20} strokeWidth={1.75} />
-        </span>
-        <strong>No activity yet</strong>
-        <span>When assets are added or change hands, they'll show up here.</span>
-      </div>
+      {isPending && <SkeletonList what="activity" rows={5} />}
+      {isError && (
+        <div className="panel__body">
+          <p className="form-error">{error.message}</p>
+        </div>
+      )}
+      {data && rows.length === 0 && (
+        <div className="empty">
+          <span className="empty__icon">
+            <History size={20} strokeWidth={1.75} />
+          </span>
+          <strong>Nothing yet</strong>
+          <span>Ask for something, report a problem, or wait for a laptop to come your way — it all shows up here.</span>
+          {canRaise && (
+            <Link to="/requests/new" className="btn btn--primary" style={{ marginTop: 12 }}>
+              New request
+            </Link>
+          )}
+        </div>
+      )}
+      {rows.length > 0 && (
+        <ul className="recent recent--activity arrive">
+          {rows.map((a) => (
+            <li key={`${a.kind}-${a.id}`}>
+              <ActivityRow item={a} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+/** One line. A handover with no label code has nowhere to go, so it isn't a link. */
+function ActivityRow({ item: a }) {
+  const { Icon, what } = ACTIVITY[a.kind] ?? ACTIVITY.request;
+  const body = (
+    <>
+      <span className="recent__icon" aria-hidden>
+        <Icon {...ICON} />
+      </span>
+      <span className="cell-2">
+        <strong>{a.title}</strong>
+        <span>
+          {a.sub} · <span className="recent__when">{formatDate(a.at)}</span>
+        </span>
+      </span>
+      <StatusChip status={a.status} tone={TONE[a.status]} />
+    </>
+  );
+  if (!a.link) {
+    return (
+      <div className="recent__flat" title={what}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <Link to={a.link} title={what}>
+      {body}
+    </Link>
   );
 }
