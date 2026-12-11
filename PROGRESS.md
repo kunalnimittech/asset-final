@@ -1,0 +1,104 @@
+# Progress — what's done so far (one line each)
+
+Dates come from the project's save history (git). ✅ = done.
+
+**74 things done** between 27 Nov 2026 and 11 Dec 2026. Nothing was committed on 10 Dec.
+
+## 27 Nov 2026
+
+1. ✅ 27 Nov 2026 — Made the project with two folders: `frontend` (the website) and `backend` (the server).
+2. ✅ 27 Nov 2026 — Set up the website with React and Vite, and page-by-file routing.
+3. ✅ 27 Nov 2026 — Set up the server with Express, plus a health check page and clean error messages.
+4. ✅ 27 Nov 2026 — Connected the Postgres database through Prisma.
+5. ✅ 27 Nov 2026 — Added login, sign up and log out with Better Auth.
+6. ✅ 27 Nov 2026 — Added "Continue with Google / Microsoft / Zoho" buttons.
+7. ✅ 27 Nov 2026 — Fixed the server build so it works on Vercel.
+8. ✅ 27 Nov 2026 — Made the website send all server calls through itself, so login works in every browser.
+9. ✅ 27 Nov 2026 — Deployed the website and the server as two projects on Vercel.
+10. ✅ 27 Nov 2026 — Added roles (admin, employee, buyer, technician, stock person, vendor) and a menu per role.
+11. ✅ 27 Nov 2026 — Added the Poppins font, the side menu, and a mobile-friendly header.
+
+## 30 Nov 2026
+
+12. ✅ 30 Nov 2026 — Built the request pages: pick products, set quantity, send, see status and timeline.
+13. ✅ 30 Nov 2026 — Built the admin Setup page: add people, change role, pick manager, switch someone off.
+14. ✅ 30 Nov 2026 — Made the site show up well on Google and WhatsApp, and installable like a phone app.
+15. ✅ 30 Nov 2026 — Fixed the page height so nothing gets cut off on phones.
+16. ✅ 30 Nov 2026 — Wrote the docs folder in simple Hinglish, plus two approval PDFs.
+17. ✅ 30 Nov 2026 — Added Redis to make the app faster, using Docker on the laptop and Upstash online.
+18. ✅ 30 Nov 2026 — Added Docker on the laptop for the database and Redis, plus test accounts for every role.
+19. ✅ 30 Nov 2026 — Split items into hardware (laptops, phones) and software (licences with seats).
+20. ✅ 30 Nov 2026 — Built the Assets page to see who has which laptop and who has which software seat.
+21. ✅ 30 Nov 2026 — Built the full request flow: employee asks, admin picks manager, manager gives from stock or asks the stock person, stock person adds stock and gives it.
+22. ✅ 30 Nov 2026 — Added a separate Manager role with a "To review" page.
+23. ✅ 30 Nov 2026 — Added the Inventory page to show what's waiting for stock and how much is left.
+24. ✅ 30 Nov 2026 — Gave every laptop a QR sticker, a Scan page and a full history of who had it.
+25. ✅ 30 Nov 2026 — Added a page to print all QR stickers at once.
+26. ✅ 30 Nov 2026 — Hid prices from everyone except admin, buyer and stock person.
+27. ✅ 30 Nov 2026 — Saved logins in Redis and added a limit on wrong-password attempts.
+28. ✅ 30 Nov 2026 — Added a database fix that removes an extra index.
+
+## 01 Dec 2026
+
+29. ✅ 01 Dec 2026 — Updated all the docs to match the app, and added flow diagrams plus a weak-spots list (files 15 and 16).
+30. ✅ 01 Dec 2026 — Added page-by-page lists (20 rows per page) across the app so long lists load fast.
+31. ✅ 01 Dec 2026 — Added grey "loading" placeholders (like YouTube) while a page's data arrives.
+32. ✅ 01 Dec 2026 — Tuned the database connection for the online server so it stays stable under load.
+33. ✅ 01 Dec 2026 — Added a "Given out" and "My team" view so managers see what they handed over and what their team holds.
+34. ✅ 01 Dec 2026 — Improved colour contrast across the app for easier reading.
+
+## 07 Dec 2026
+
+35. ✅ 07 Dec 2026 — Built Complaints: an employee reports a hardware or software problem, sets priority, and attaches photos or videos.
+36. ✅ 07 Dec 2026 — Photos and videos upload to ImageKit, filed by person and asset; only the link is saved in the database.
+37. ✅ 07 Dec 2026 — Added an in-page camera to take a photo or record a short clip on the spot (no separate app needed).
+38. ✅ 07 Dec 2026 — Set complaint visibility: admin sees all, a manager sees their team's and their own, everyone else only their own.
+39. ✅ 07 Dec 2026 — Removed "work orders" from the employee side; employees use Complaints instead.
+40. ✅ 07 Dec 2026 — Made a manager's own request go straight to the admin to review (no second manager needed).
+41. ✅ 07 Dec 2026 — Added per-person permissions: an admin can give one person extra access or take some away, with an optional end date.
+42. ✅ 07 Dec 2026 — Added a Permissions panel in Setup → Users, with a change log and safety rules (admins always keep full access).
+43. ✅ 07 Dec 2026 — Made permission changes apply without signing out, and fixed the Permissions panel layout.
+44. ✅ 07 Dec 2026 — Moved the session notes and the role life-cycle write-up into the docs folder.
+45. ✅ 07 Dec 2026 — Ran load tests on the app and on tokribazaar.com, and wrote a report for the host's DevOps team.
+
+## 08 Dec 2026
+
+46. ✅ 08 Dec 2026 — Switching someone off now takes back everything they hold on its own: laptops go back to stock, software seats are freed, and the record of who had what stays.
+47. ✅ 08 Dec 2026 — If the person switched off was a manager, the requests they were reviewing move up to their own manager, or to the admin if there is nobody above them.
+48. ✅ 08 Dec 2026 — Switching someone back on gives back whatever came off them, as long as it is still in stock.
+49. ✅ 08 Dec 2026 — Added a Technicians list, and a panel on each complaint to send it to one of them.
+50. ✅ 08 Dec 2026 — Added the bell: you get told when a request moves, a complaint is raised, or something is waiting on you, with counts beside the menu.
+51. ✅ 08 Dec 2026 — Opening a request or a complaint clears its own notification.
+52. ✅ 08 Dec 2026 — Added a test-data loader that fills the laptop's database with realistic people, laptops and requests.
+53. ✅ 08 Dec 2026 — You can be signed in with more than one account on the same device and switch between them from the account menu, without typing the password again.
+
+## 09 Dec 2026
+
+54. ✅ 09 Dec 2026 — Added a search box and a role filter to Setup → Users.
+55. ✅ 09 Dec 2026 — Added a laptops-only option to the test-data loader.
+56. ✅ 09 Dec 2026 — Built the in-app Guide: every part of the app explained in simple Hinglish, with flow diagrams drawn on the page.
+57. ✅ 09 Dec 2026 — Built the Developer page: every server call the app makes, listed from the server's own description of itself.
+58. ✅ 09 Dec 2026 — Made the Guide show each person only the topics that apply to their role.
+59. ✅ 09 Dec 2026 — Redrew the flow diagrams so they line up properly and read better on small screens.
+60. ✅ 09 Dec 2026 — Improved how the site shows up in Google, and simplified the sitemap.
+61. ✅ 09 Dec 2026 — Renamed Technicians to "Repair contacts" and split them by kind: the brand's own service, authorised centres, and local shops.
+62. ✅ 09 Dec 2026 — Added announcements: an admin can send a notice to everybody, and it arrives in the bell.
+63. ✅ 09 Dec 2026 — Took the stock duties off the technician role.
+
+## 11 Dec 2026
+
+64. ✅ 11 Dec 2026 — Built Work orders: the job of actually fixing something, kept separate from the complaint that reported it, with its own number, status, cost and timeline.
+65. ✅ 11 Dec 2026 — A technician now sees only the job handed to them — the problem and the photos — and not the complaint itself.
+66. ✅ 11 Dec 2026 — A job can be sent four ways: someone in-house, the brand's service under warranty, an authorised centre, or a local shop.
+67. ✅ 11 Dec 2026 — When a job is marked done, the complaint it came from moves to Resolved on its own and carries the repair note across.
+68. ✅ 11 Dec 2026 — Added "Recent activity" to the dashboard: each person's own last few actions.
+69. ✅ 11 Dec 2026 — Made the brand's service reachable after a job has already started, and showed whether the item is still under warranty before it is handed to anyone.
+70. ✅ 11 Dec 2026 — Fixed five broken links in the data, found by a full check of the project: deleting a person who still had things on record, closing a complaint while someone was still fixing it, a manager being switched off leaving their people with no manager, licence history being deleted along with the person, and a wrong label that stopped one list from refreshing.
+71. ✅ 11 Dec 2026 — Built My team as its own page in the menu: a manager sees everyone who reports to them, what each person holds and what is still open for them, with a page per person.
+72. ✅ 11 Dec 2026 — A manager can now invite somebody to join their team, and the person accepts it themselves; only people who have no manager yet can be asked.
+73. ✅ 11 Dec 2026 — Fixed three more edge cases found by a second check: a role change could leave an admin reporting to a manager, a switched-off manager left invitations hanging, and one column was named in a way that read as the wrong number.
+74. ✅ 11 Dec 2026 — Put the two new database changes live on the online database.
+
+---
+
+Docs index → [docs/00-README.md](docs/00-README.md)
