@@ -2,7 +2,7 @@
 
 Dates come from the project's save history (git). ✅ = done.
 
-**93 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
+**94 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
 
 ## 27 Nov 2026
 
@@ -120,6 +120,7 @@ Dates come from the project's save history (git). ✅ = done.
 91. ✅ 15 Dec 2026 — Wrote a 59-check test for the whole billing flow, run against a real signed-in server; it caught a bug where every bill was silently coming out with no GST.
 92. ✅ 15 Dec 2026 — Added the bill endpoints to the Developer page and a plain-Hinglish Bills chapter to the in-app guide.
 93. ✅ 15 Dec 2026 — Brought docs/OVERVIEW.md up to date: the accountant role, a "Who pays for it" section with the bill flow and the GST rules, and the new gaps it opened.
+94. ✅ 15 Dec 2026 — Added a local-only sample-bills seed: three repair shops (same state, another state, unregistered), six jobs and one bill in every state, plus the accountant on the dev login page.
 
 ---
 
