@@ -1,8 +1,6 @@
-/* Work orders: the job, as opposed to the complaint.
-   Reuses the complaint panels (.rep*, .media*, .timeline) — this file only
-   adds what a job needs on top of them. */
 
-/* ---- The jobs listed on a complaint ---- */
+
+
 
 .wo-list {
   display: grid;
@@ -22,14 +20,14 @@
   background: var(--wash);
 }
 
-/* ---- In the table ---- */
 
-/* The complaint a job came from, said quietly after the item */
+
+
 .wo-from {
   color: var(--ink-3);
 }
 
-/* Past its due date and still running */
+
 .wo-late {
   display: inline-flex;
   align-items: center;
@@ -47,7 +45,7 @@
   translate: 0 1px;
 }
 
-/* ---- Doing the work ---- */
+
 
 .wo-act {
   display: grid;
@@ -60,7 +58,7 @@
   gap: 8px;
 }
 
-/* Priority and due date, side by side, under the buttons */
+
 .wo-act__admin {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -69,7 +67,7 @@
   border-top: 1px dashed var(--line);
 }
 
-/* Who has it, in the details list */
+
 .wo-who {
   display: inline-flex;
   align-items: center;
@@ -81,19 +79,19 @@
   color: var(--ink-3);
 }
 
-/* The warranty shield earns a colour: it decides who may be sent the job. */
+
 .wo-who[data-under] svg {
   color: var(--ok);
 }
 
-/* ---- Hand over / cancel: one button until it's wanted ---- */
+
 
 .wo-danger {
   display: flex;
   justify-content: flex-start;
 }
 
-/* The complaint's photos, read-only on the job */
+
 .wo-media {
   margin-top: 12px;
 }

@@ -1,18 +1,18 @@
-// LOCAL DEVELOPMENT ONLY: sample bills, so the Bills pages have something in
-// them — one bill in every state, three repair shops (same state, another
-// state, unregistered), and one job still waiting to be billed.
-//
-//   npm run dev:bills            add it (skips if it's already there)
-//   npm run dev:bills -- --remove  take all of it out again
-//
-// Needs accounts and demo hardware first: `npm run dev:seed`.
-//
-// Everything it writes is marked, so --remove touches nothing you made by hand:
-//   repair contacts: notes end with the marker
-//   work orders:     details end with the marker
-//   bills:           notes end with the marker
-//
-// Refuses to run unless DATABASE_URL points at this machine.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { env } from "../src/config/env.js";
 
 const host = new URL(env.databaseUrl.replace(/^postgres(ql)?:/, "http:")).hostname;
@@ -32,8 +32,8 @@ const DAY = 86_400_000;
 const daysAgo = (n) => new Date(Date.now() - n * DAY);
 const asDate = (d) => d.toISOString().slice(0, 10);
 
-// The first two digits of a GSTIN are the state's code, so a made-up GSTIN
-// should at least agree with the state next to it.
+
+
 const STATE_CODE = {
   "jammu and kashmir": "01", "himachal pradesh": "02", punjab: "03", chandigarh: "04", uttarakhand: "05",
   haryana: "06", delhi: "07", rajasthan: "08", "uttar pradesh": "09", bihar: "10",
@@ -46,14 +46,14 @@ const STATE_CODE = {
 const codeFor = (state) => STATE_CODE[String(state).trim().toLowerCase()] ?? "23";
 const gstinFor = (state, middle) => `${codeFor(state)}${middle}`;
 
-// Our own state decides CGST+SGST vs IGST, so the two registered shops are
-// placed relative to it: one here, one anywhere else.
+
+
 const OURS = env.company.state?.trim() || "Madhya Pradesh";
 const ELSEWHERE = OURS.toLowerCase() === "maharashtra" ? "Karnataka" : "Maharashtra";
 
 export async function removeBills() {
   const where = { notes: { endsWith: MARK } };
-  const gone = await prisma.bill.deleteMany({ where }); // lines, attachments and timeline cascade
+  const gone = await prisma.bill.deleteMany({ where }); 
   const jobs = await prisma.workOrder.findMany({ where: { details: { endsWith: MARK } }, select: { id: true } });
   const ids = jobs.map((j) => j.id);
   if (ids.length) {
@@ -75,8 +75,8 @@ async function addBills() {
   const accountant = await prisma.user.findFirst({ where: { role: "accountant", status: "Active" }, select: { id: true, name: true, role: true } });
   if (!accountant) throw new Error('No accountant to write the bills. Run "npm run dev:seed" first.');
 
-  // --- who did the fixing: one shop here, one in another state, one with no
-  // GSTIN at all, which is the commonest case for a local repair shop.
+  
+  
   const shop = async (data) => repair.create({ ...data, notes: `Sample data ${MARK}` }, admin);
   const brand = await shop({
     name: "Dell Service — Indore",
@@ -109,8 +109,8 @@ async function addBills() {
   });
   console.log(`Repair contacts: ${brand.name} (${OURS}, registered) · ${centre.name} (${ELSEWHERE}, registered) · ${local.name} (no GSTIN)`);
 
-  // --- the jobs they did. Warranty only sticks on something still in
-  // warranty, so each job picks an asset that suits its route.
+  
+  
   const pool = await prisma.asset.findMany({
     where: { serialNumber: { startsWith: "DEMO-" } },
     select: { id: true, assetNo: true, warrantyTill: true, product: { select: { brand: true, productName: true } } },
@@ -170,8 +170,8 @@ async function addBills() {
     title: "Fan noise under load",
     didWhat: "Fan cleaned and thermal paste redone.",
   });
-  // Done and sent to accounts, but nobody has written the bill yet: this is
-  // the one that sits under "Waiting to be billed".
+  
+  
   const w5 = await job({
     route: "unofficial",
     contact: local,
@@ -179,8 +179,8 @@ async function addBills() {
     title: "Hinge cracked near the left screw",
     didWhat: "Hinge bracket replaced and the lid realigned. Invoice handed over on the day.",
   });
-  // Arranged, but not finished — nothing to bill yet, so it stays off the
-  // queue until it's done.
+  
+  
   const w6 = await job({
     route: "official",
     contact: centre,
@@ -190,12 +190,12 @@ async function addBills() {
   });
   console.log(`Work orders: ${[w1, w2, w3, w4, w5, w6].map((w) => w.workOrderNo).join(", ")} (the last one is still being worked on)`);
 
-  // --- the bills. Written by the accountant, decided by the admin, exactly as
-  // the app would: nobody approves their own.
+  
+  
   const note = (why) => `${why} ${MARK}`;
   const raise = (body) => bills.create(accountant, { ...body, notes: note(body.notes ?? "Sample data") });
 
-  // 1. Warranty: the brand covers parts and labour, so only the visit is ours.
+  
   const b1 = await raise({
     workOrderId: w1.id,
     vendorInvoiceNo: "DL/SVC/2026/4417",
@@ -207,7 +207,7 @@ async function addBills() {
   await bills.decide(b1.id, admin, { approve: true });
   await bills.pay(b1.id, accountant, { paymentMode: "UPI", paymentRef: "UPI/447120938211", paidOn: asDate(daysAgo(6)) });
 
-  // 2. Authorised centre in another state: parts and labour, so IGST.
+  
   const b2 = await raise({
     workOrderId: w2.id,
     vendorInvoiceNo: "SAI-2026-1182",
@@ -222,7 +222,7 @@ async function addBills() {
   await bills.submit(b2.id, accountant);
   await bills.decide(b2.id, admin, { approve: true });
 
-  // 3. Local shop with no GSTIN: no tax on it at all.
+  
   const b3 = await raise({
     workOrderId: w3.id,
     vendorInvoiceNo: "KC/2026/311",
@@ -235,7 +235,7 @@ async function addBills() {
   });
   await bills.submit(b3.id, accountant);
 
-  // 4. Sent back, so there is one with a reason on it.
+  
   const b4 = await raise({
     workOrderId: w4.id,
     vendorInvoiceNo: "SAI-2026-1190",
@@ -248,8 +248,8 @@ async function addBills() {
   await bills.submit(b4.id, accountant);
   await bills.decide(b4.id, admin, { approve: false, reason: "₹900 for a fan clean is above what we agreed with Sai. Ask them to revise it to ₹600." });
 
-  // 5. Still being typed up: a draft with no work order behind it, entered
-  // straight against the asset, which is how a walk-in repair arrives.
+  
+  
   const walkIn = pick(false);
   const b5 = await raise({
     repairContactId: local.id,

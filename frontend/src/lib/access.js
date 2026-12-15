@@ -17,11 +17,11 @@ import {
   Wrench,
 } from "lucide-react";
 
-// Access: one role per user, and the permissions that role gives (plus
-// whatever an admin gave or took away for that one person, in Setup → Users).
-// The server sends the final list as user.permissions; every check here reads
-// it. Keys match backend/src/constants/permissions.js. The backend checks
-// again on every call: hiding a page is not security.
+
+
+
+
+
 
 export const ROLE_LABELS = {
   admin: "Admin",
@@ -36,11 +36,11 @@ export const ROLE_LABELS = {
 
 export const roleLabel = (key) => ROLE_LABELS[key] ?? key;
 
-// What a role can do in a module. Absent = no access (no menu item, page blocked).
-//   full  – everything in the module
-//   own   – only their own records
-//   view  – read only
-//   raise – can create (e.g. raise a work order) but not manage
+
+
+
+
+
 export const LEVEL_LABELS = {
   full: "Full access",
   own: "Your own records only",
@@ -48,14 +48,11 @@ export const LEVEL_LABELS = {
   raise: "Raise only",
 };
 
-/** May this person do it? (Admins may do everything.) */
+
 export const can = (user, key) => user?.role === "admin" || Boolean(user?.permissions?.includes(key));
 const any = (user, ...keys) => keys.some((k) => can(user, k));
 
-/**
- * The menu, in SOW order. `level(user)` says how much of a module someone
- * gets, or null for none. Pages not built yet (`plan`) still go by role.
- */
+
 export const MODULES = [
   {
     key: "dashboard",
@@ -89,7 +86,7 @@ export const MODULES = [
     level: (u) => (can(u, "requests.route") ? "full" : null),
   },
   {
-    // Managers only: requests the admin sent them.
+    
     key: "review",
     path: "/review",
     label: "To review",
@@ -98,22 +95,22 @@ export const MODULES = [
     level: (u) => (u?.role === "manager" ? "full" : null),
   },
   {
-    // Managers only: the people who report to them. Nothing new is recorded
-    // here — it gathers what the other modules already hold, per person, so a
-    // manager has one place to look instead of four lists filtered four ways.
+    
+    
+    
     key: "team",
     path: "/team",
     label: "My team",
     Icon: Users,
     summary: "The people who report to you: what each of them holds, what's still open for them, and inviting somebody to join.",
-    // "raise" rather than "view": reading their team is all of it except one
-    // thing — a manager can raise an invitation, though only the person asked
-    // can accept it, and only an admin moves anybody between teams.
+    
+    
+    
     level: (u) => (u?.role === "manager" ? "raise" : null),
   },
   {
-    // A problem with your laptop or software, with photos. Manager: their own
-    // and their team's (read only). Admin: everyone's, and moves the status.
+    
+    
     key: "complaints",
     path: "/complaints",
     label: "Complaints",
@@ -122,7 +119,7 @@ export const MODULES = [
     level: (u) => (can(u, "complaints.manage") ? "full" : can(u, "complaints.view_all") ? "view" : can(u, "complaints.create") ? "own" : null),
   },
   {
-    // Who to call when something breaks: brand service, centres and shops.
+    
     key: "repair",
     path: "/repair-contacts",
     label: "Repair contacts",
@@ -149,7 +146,7 @@ export const MODULES = [
     level: (u) => (can(u, "assets.manage") ? "full" : any(u, "assets.view_all", "assets.labels") ? "view" : u?.role === "vendor" ? null : "own"),
   },
   {
-    // Scan an asset's QR label (or type its code) -> everything about it.
+    
     key: "scan",
     path: "/scan",
     label: "Scan",
@@ -166,9 +163,9 @@ export const MODULES = [
     level: (u) => (can(u, "requests.restock") ? "full" : can(u, "inventory.view") ? "view" : null),
   },
   {
-    // The job, as opposed to the complaint. A technician sees only the jobs
-    // given to them; a manager sees their team's, read only; whoever runs
-    // work orders sees and raises every one of them.
+    
+    
+    
     key: "work-orders",
     path: "/work-orders",
     label: "Work orders",
@@ -195,7 +192,7 @@ export const MODULES = [
     access: { admin: "full", technician: "full", asset_manager: "full" },
   },
   {
-    // How the app works, in plain Hinglish. Everyone signed in can read it.
+    
     key: "docs",
     path: "/docs",
     label: "Guide",
@@ -204,7 +201,7 @@ export const MODULES = [
     level: () => "full",
   },
   {
-    // The API, drawn from the server's own description of it.
+    
     key: "developer",
     path: "/developer",
     label: "Developer",
@@ -224,20 +221,20 @@ export const MODULES = [
 
 export const moduleByKey = (key) => MODULES.find((m) => m.key === key);
 
-/** Prices and costs (the API also removes them for everyone else). */
+
 export const canSeePrices = (user) => can(user, "prices.view");
 
-/** Can raise a request. */
+
 export const canRaiseRequest = (user) => can(user, "requests.create");
 
-/** How much of a module this person gets, or null for none. */
+
 export function accessFor(user, key) {
   const m = moduleByKey(key);
   if (!m || !user) return null;
   return m.level ? m.level(user) : (m.access?.[user.role] ?? null);
 }
 
-/** The modules this person can open, in menu order. */
+
 export const modulesFor = (user) => MODULES.filter((m) => accessFor(user, m.key));
 
 const TITLES = {
@@ -248,12 +245,9 @@ const TITLES = {
   "/labels": "Asset labels",
 };
 
-/**
- * The page name for a signed-in path: the top bar and the browser tab.
- * Exact match first, then the section a sub-page belongs to (/requests/12 -> Requests).
- */
+
 export const pageTitleFor = (pathname) =>
   TITLES[pathname] ?? Object.entries(TITLES).find(([path]) => pathname.startsWith(`${path}/`))?.[1] ?? "NimitTech Assets";
 
-/** People who can review requests and have people report to them. */
+
 export const isManager = (person) => person?.role === "manager";

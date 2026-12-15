@@ -7,14 +7,14 @@ import { HW_STATUS, availability, recordHistory } from "./stock.js";
 
 export { HW_STATUS };
 
-// Hardware = ASSET rows (one serial number, one holder).
-// Software = LICENSE rows with LICENSE_SEAT rows (many holders, up to totalSeats).
-//
-// Every read here is cached in Redis under tags (see lib/cache.js): it goes
-// stale the moment stock (INVENTORY) or a person's name/role (USERS) changes.
+
+
+
+
+
 
 const TTL = 600;
-// Everyone's assets: see-all, hand-out and label printing all need the full list.
+
 const seesAll = (user) => can(user, "assets.view_all") || can(user, "assets.manage") || can(user, "assets.labels");
 const manages = (user) => can(user, "assets.manage");
 const seesPrices = (user) => can(user, "prices.view");
@@ -36,16 +36,16 @@ async function activeUser(userId) {
   if (user.status !== USER_STATUS.ACTIVE) throw ApiError.badRequest("That person is deactivated");
 }
 
-/** Active people to hand things to (names and emails only). */
+
 export const people = () =>
   cached(
-    "users:people:v2", // v2: includes role (managers are picked from it)
+    "users:people:v2", 
     TTL,
     () => prisma.user.findMany({ where: { status: USER_STATUS.ACTIVE }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true, role: true } }),
     { tags: [TAG.USERS] },
   );
 
-// ---------------------------------------------------------------- Hardware
+
 
 const hardwareSelect = {
   id: true,
@@ -61,7 +61,7 @@ const hardwareSelect = {
   assignedTo: person,
 };
 
-/** Everyone's hardware for asset staff; only what's assigned to you otherwise. */
+
 export async function hardwareList(user) {
   const list = seesAll(user)
     ? await cached("inventory:hardware:all", TTL, () => prisma.asset.findMany({ select: hardwareSelect, orderBy: { id: "asc" } }), {
@@ -76,7 +76,7 @@ export async function hardwareList(user) {
   return seesPrices(user) ? list : list.map(({ purchaseCost: _cost, ...a }) => a);
 }
 
-/** Hand a laptop/phone to someone (assignedToId) or take it back into stock (null). */
+
 export async function assignHardware(id, assignedToId, actor) {
   const assetId = toId(id, "Asset");
   const asset = await prisma.asset.findUnique({
@@ -114,12 +114,12 @@ export async function assignHardware(id, assignedToId, actor) {
   return updated;
 }
 
-// ---------------------------------------------------------------- Software
+
 
 const DAY = 86_400_000;
 const daysLeft = (date) => (date ? Math.ceil((new Date(date).getTime() - Date.now()) / DAY) : null);
 
-/** The licence seats you hold right now (your software). */
+
 export async function mySoftware(user) {
   const seats = await cached(
     `inventory:software:user:${user.id}`,
@@ -132,14 +132,11 @@ export async function mySoftware(user) {
       }),
     { tags: [TAG.INVENTORY] },
   );
-  // Worked out per request, so a cached copy never shows a stale day count.
+  
   return seats.map((s) => ({ ...s, daysLeft: daysLeft(s.license.expiresOn) }));
 }
 
-/**
- * Every licence with its seat count and current holders, for asset staff.
- * The licence key and cost only go to the roles that manage licences / see prices.
- */
+
 export async function licenseList(user) {
   const all = await cached(
     "inventory:licenses",
@@ -173,14 +170,14 @@ export async function licenseList(user) {
   }));
 }
 
-/** Give a person one seat of a licence (outside the request flow). */
+
 export async function assignSeat(licenseIdParam, userId, actor) {
   const licenseId = toId(licenseIdParam, "Licence");
   await activeUser(userId);
 
   const seat = await prisma.$transaction(async (tx) => {
-    // Lock the licence row: two people handing out the last seat at the same
-    // moment can't both succeed.
+    
+    
     await tx.$queryRaw`SELECT "id" FROM "license" WHERE "id" = ${licenseId} FOR UPDATE`;
     const license = await tx.license.findUnique({
       where: { id: licenseId },
@@ -201,7 +198,7 @@ export async function assignSeat(licenseIdParam, userId, actor) {
   return seat;
 }
 
-/** Take a seat back. The row stays (revokedOn set) as history. */
+
 export async function revokeSeat(seatIdParam) {
   const seatId = toId(seatIdParam, "Seat");
   const seat = await prisma.licenseSeat.findUnique({ where: { id: seatId }, select: { revokedOn: true } });
@@ -211,13 +208,9 @@ export async function revokeSeat(seatIdParam) {
   await bump(TAG.INVENTORY);
 }
 
-// ---------------------------------------------------------------- Stock levels
 
-/**
- * Per product: available, handed out, and still wanted by requests waiting on
- * stock. `low` = can't cover what's waiting, or nothing left. For the asset
- * manager's Inventory page.
- */
+
+
 export function stockLevels() {
   return cached(
     "inventory:levels",
@@ -249,22 +242,16 @@ export function stockLevels() {
           const want = wanted[p.id] ?? 0;
           return { product: p, available: avail, inUse: inUse[p.id] ?? 0, waiting: want, low: want > avail || (avail === 0 && (inUse[p.id] ?? 0) > 0) };
         })
-        // Only products the company actually holds or someone is waiting for.
+        
         .filter((r) => r.available || r.inUse || r.waiting);
     },
     { tags: [TAG.INVENTORY, TAG.REQUESTS, TAG.CATALOG] },
   );
 }
 
-// ---------------------------------------------------------------- Given out / my team
 
-/**
- * Everything handed out, one row per asset or seat, newest first.
- * A manager gets what they gave: handed out themselves, or given on a request
- * that was sent to them (the asset manager filling it counts as theirs too).
- * Asset staff get everyone's, with who gave it, and filter on screen.
- * Returned items stay on the list; `state` says where they are now. No prices.
- */
+
+
 export async function givenOut(user) {
   const all = seesAll(user);
   return cached(
@@ -305,8 +292,8 @@ export async function givenOut(user) {
         }),
       ]);
 
-      // Is a handout still current? Only if it's the asset's latest handout
-      // and that person still has it.
+      
+      
       const assetIds = [...new Set(handouts.map((h) => h.assetId))];
       const latest = assetIds.length
         ? await prisma.assetHistory.groupBy({ by: ["assetId"], where: { assetId: { in: assetIds }, toUserId: { not: null } }, _max: { id: true } })
@@ -316,7 +303,7 @@ export async function givenOut(user) {
       const rows = [];
       const seen = new Set();
       for (const h of handouts) {
-        if (seen.has(h.assetId)) continue; // given twice: keep the newest
+        if (seen.has(h.assetId)) continue; 
         seen.add(h.assetId);
         const a = h.asset;
         const current = latestOf.get(h.assetId) === h.id && a.assignedToId === h.toUser?.id;
@@ -365,7 +352,7 @@ export async function givenOut(user) {
   );
 }
 
-/** What the people who report to you hold right now: hardware and software seats. */
+
 export function teamHoldings(user) {
   return cached(
     `inventory:team:${user.id}`,
@@ -413,15 +400,11 @@ export function teamHoldings(user) {
   );
 }
 
-// ---------------------------------------------------------------- Scan
 
-const WARRANTY_SOON = 60; // days: "ends soon" from here
 
-/**
- * Everything about one asset, found by what's printed on its label: the
- * barcode (NT-…) or the asset number (AST-…). Only people with "assets.scan" (the route
- * checks too); they can open any asset.
- */
+const WARRANTY_SOON = 60; 
+
+
 export async function scan(code, user) {
   const key = String(code ?? "").trim().toUpperCase();
   if (!key || key.length > 40) throw ApiError.notFound("No asset with that code");

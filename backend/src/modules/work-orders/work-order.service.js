@@ -5,23 +5,23 @@ import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 
-// Work orders: the job, as opposed to the complaint.
-//
-// A COMPLAINT is what an employee reported. A WORK ORDER is what somebody was
-// told to do about it. Keeping the two apart is the whole point: a technician
-// sees their own jobs and nobody else's complaints.
-//
-//   Raised off a complaint   admin opens CMP-00012, raises WO-00007 on it
-//   Raised on its own        preventive servicing, or something found broken
-//                            in stock that nobody complained about
-//
-//   Open -> In progress -> Done            the happy path
-//           In progress <-> On hold        waiting on a part, or at the centre
-//           anything     -> Cancelled      only whoever raised it
-//
-// A complaint moves to Resolved once every work order on it has finished and
-// at least one is Done (see settle, below). If they were all cancelled it goes
-// back to Open, i.e. back to the admin.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export const STATUS = Object.freeze({
   OPEN: "Open",
@@ -31,18 +31,18 @@ export const STATUS = Object.freeze({
   CANCELLED: "Cancelled",
 });
 const STATUSES = Object.values(STATUS);
-/** Still somebody's problem. */
+
 export const LIVE = [STATUS.OPEN, STATUS.IN_PROGRESS, STATUS.ON_HOLD];
-/** Finished, one way or the other. */
+
 const FINISHED = [STATUS.DONE, STATUS.CANCELLED];
 
 export const KINDS = Object.freeze(["repair", "maintenance"]);
 const KIND_LABEL = Object.freeze({ repair: "Repair", maintenance: "Servicing" });
 export const PRIORITIES = ["Low", "Medium", "High"];
 
-// Who does it. "internal" is one of our own users, who signs in and updates
-// the job himself or herself; the rest come from the repair contacts directory
-// and cannot sign in, so whoever raised the job keeps it up to date for them.
+
+
+
 export const ROUTES = Object.freeze({ INTERNAL: "internal", WARRANTY: "warranty", OFFICIAL: "official", UNOFFICIAL: "unofficial" });
 const ROUTE_KIND = Object.freeze({ warranty: "company", official: "official", unofficial: "unofficial" });
 export const ROUTE_LABEL = Object.freeze({
@@ -54,14 +54,14 @@ export const ROUTE_LABEL = Object.freeze({
 const TTL = 120;
 const TAGS = [TAG.WORK_ORDERS, TAG.COMPLAINTS, TAG.USERS, TAG.REPAIR];
 
-// Raises jobs, assigns them, cancels them.
+
 const manages = (user) => can(user, "workorders.manage");
-// Can be handed a job and work on it.
+
 const works = (user) => can(user, "workorders.work");
-// Sees every job, whoever it belongs to.
+
 const seesAll = (user) => manages(user) || can(user, "workorders.view_all");
-// Raising a job off a complaint is the old "send for repair", so that
-// permission still opens the door — but only from a complaint.
+
+
 const raisesFromComplaint = (user) => manages(user) || can(user, "complaints.assign");
 
 const person = { select: { id: true, name: true, email: true, image: true } };
@@ -75,16 +75,13 @@ function toId(value, what = "Work order") {
 
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 
-/**
- * Whoever it was given to. See-all. A manager, for their own team's jobs
- * (read only) — their people's complaints are theirs to follow.
- */
+
 const canSee = (w, user) =>
   seesAll(user) ||
   w.assignee?.id === user.id ||
   (user.role === ROLES.MANAGER && Boolean(w.complaint?.raisedBy?.reportingToId) && w.complaint.raisedBy.reportingToId === user.id);
 
-// ---------------------------------------------------------------- reads
+
 
 const listSelect = {
   id: true,
@@ -107,7 +104,7 @@ const listSelect = {
 
 const findRows = (where) => prisma.workOrder.findMany({ where, select: listSelect, orderBy: { id: "desc" } });
 
-/** Which jobs this person is allowed to see, as a Prisma filter. */
+
 function scope(user) {
   if (seesAll(user)) return {};
   const or = [{ assigneeId: user.id }];
@@ -115,7 +112,7 @@ function scope(user) {
   return { OR: or };
 }
 
-/** See-all: everything. Otherwise: yours, plus your team's if you're a manager. */
+
 export async function list(user) {
   if (seesAll(user)) return cached("work-orders:list:all", TTL, () => findRows({}), { tags: TAGS });
   const key = user.role === ROLES.MANAGER ? `work-orders:list:manager:${user.id}` : `work-orders:list:mine:${user.id}`;
@@ -134,8 +131,8 @@ const loadDetail = (id) =>
       sentToAccountsAt: true,
       openedBy: person,
       repairContact: contact,
-      // The problem itself travels with the job: this is how a technician reads
-      // the description and sees the photos without opening the complaint.
+      
+      
       complaint: {
         select: {
           id: true,
@@ -158,16 +155,16 @@ const loadDetail = (id) =>
     },
   });
 
-/** One job, with the problem it came from, plus what the viewer may do with it. */
+
 export async function getById(idParam, user) {
   const id = toId(idParam);
   const w = await cached(`work-orders:detail:${id}`, TTL, () => loadDetail(id), { tags: TAGS });
-  // Somebody else's job reads as "not found", not "forbidden".
+  
   if (!w || !canSee(w, user)) throw ApiError.notFound("Work order not found");
   const mine = w.assignee?.id === user.id;
   const live = LIVE.includes(w.status);
-  // The assignee works their own job. An outside contact can't sign in at all,
-  // so whoever runs work orders moves those along on their behalf.
+  
+  
   const drives = live && ((mine && works(user)) || manages(user));
   return {
     ...w,
@@ -177,16 +174,13 @@ export async function getById(idParam, user) {
       work: Boolean(drives),
       cancel: manages(user) && live,
       mine,
-      // Only an outside job costs money, and only once, hence sentToAccountsAt.
+      
       sendToAccounts: manages(user) && w.route !== ROUTES.INTERNAL && w.status !== STATUS.CANCELLED && !w.sentToAccountsAt,
     },
   };
 }
 
-/**
- * The jobs waiting on this person — the number beside "Work orders" in the
- * sidebar. See-all people get every live job; everyone else gets their own.
- */
+
 export const openCount = (user) =>
   cached(
     `work-orders:open:${seesAll(user) ? "all" : user.id}`,
@@ -195,9 +189,9 @@ export const openCount = (user) =>
     { tags: TAGS },
   );
 
-// ---------------------------------------------------------------- raise
 
-/** Check the route, and find whoever it names. Returns { data, who }. */
+
+
 async function fixer({ route, assigneeId, repairContactId }, { warrantyTill } = {}) {
   if (!Object.values(ROUTES).includes(route)) throw ApiError.badRequest(`Choose how it gets fixed: ${Object.values(ROUTES).join(", ")}`);
   if (route === ROUTES.INTERNAL) {
@@ -208,7 +202,7 @@ async function fixer({ route, assigneeId, repairContactId }, { warrantyTill } = 
     if (!u) throw ApiError.badRequest("Choose who in-house is doing it");
     return { data: { route, assigneeId: u.id, repairContactId: null }, who: u.name };
   }
-  // The brand's own service only covers something still in warranty.
+  
   if (route === ROUTES.WARRANTY && !(warrantyTill && new Date(warrantyTill) > new Date())) {
     throw ApiError.badRequest("This isn't under warranty, so the brand won't cover it. Pick an authorised centre or a local shop.");
   }
@@ -222,15 +216,7 @@ async function fixer({ route, assigneeId, repairContactId }, { warrantyTill } = 
   return { data: { route, repairContactId: t.id, assigneeId: null }, who: t.company ? `${t.name} (${t.company})` : t.name };
 }
 
-/**
- * Raise a job.
- *
- *   off a complaint   { complaintId, route, assigneeId | repairContactId, ... }
- *   on its own        { assetId | licenseSeatId | other, title, kind, ... }
- *
- * What it is about, its title and its priority come off the complaint when
- * there is one, so the admin only answers "who fixes it, and by when".
- */
+
 export async function create(user, body = {}) {
   const complaintId = body.complaintId === undefined || body.complaintId === null || body.complaintId === "" ? null : toId(body.complaintId, "Complaint");
   if (complaintId ? !raisesFromComplaint(user) : !manages(user)) throw ApiError.forbidden("You can't raise a work order");
@@ -273,7 +259,7 @@ export async function create(user, body = {}) {
     priority = body.priority ?? complaint.priority;
     warrantyTill = complaint.asset?.warrantyTill ?? null;
   } else {
-    // On its own: say what it is about, the same three ways a complaint does.
+    
     const other = text(body.other);
     if (body.assetId) {
       const a = await prisma.asset.findUnique({
@@ -319,13 +305,13 @@ export async function create(user, body = {}) {
       },
       select: { id: true },
     });
-    // The number comes from the id, so it's unique and in order: WO-00001.
+    
     const numbered = await tx.workOrder.update({
       where: { id: w.id },
       data: { workOrderNo: `WO-${String(w.id).padStart(5, "0")}` },
       select: { id: true, workOrderNo: true },
     });
-    // A complaint with a job on it is being worked on.
+    
     if (complaint && complaint.status === "Open") {
       await tx.complaint.update({
         where: { id: complaint.id },
@@ -342,7 +328,7 @@ export async function create(user, body = {}) {
   await bump(TAG.WORK_ORDERS, TAG.COMPLAINTS);
 
   const link = `/work-orders/${created.id}`;
-  // The person doing it, if they can sign in.
+  
   if (data.assigneeId) {
     await notify([data.assigneeId], {
       kind: "work_order",
@@ -352,7 +338,7 @@ export async function create(user, body = {}) {
       actorId: user.id,
     });
   }
-  // The person who complained hears it on their own complaint, not here.
+  
   if (complaint) {
     await notify([complaint.raisedById], {
       kind: "complaint",
@@ -362,7 +348,7 @@ export async function create(user, body = {}) {
       actorId: user.id,
     });
   } else {
-    // Nobody asked for this one, so tell the others who run work orders.
+    
     await notifyPermission("workorders.manage", {
       kind: "work_order",
       title: `${created.workOrderNo} raised: ${KIND_LABEL[kind]}`,
@@ -374,18 +360,9 @@ export async function create(user, body = {}) {
   return created;
 }
 
-// ---------------------------------------------------------------- the complaint's side
 
-/**
- * Work out what the complaint should say, now that one of its jobs moved.
- *
- *   a job still live            -> In progress
- *   all finished, one Done      -> Resolved, with that job's note
- *   all finished, all cancelled -> back to Open (i.e. back to the admin)
- *
- * Returns what changed, so the caller can tell the right people. A Closed
- * complaint is left alone: the person who raised it had the last word.
- */
+
+
 async function settle(tx, complaintId, actor) {
   if (!complaintId) return null;
   const c = await tx.complaint.findUnique({ where: { id: complaintId }, select: { id: true, status: true, raisedById: true } });
@@ -403,7 +380,7 @@ async function settle(tx, complaintId, actor) {
   let note;
   if (live.length) status = "In progress";
   else if (done.length) [status, note] = ["Resolved", done[0].workNote];
-  else if (jobs.length) status = "Open"; // every attempt was cancelled
+  else if (jobs.length) status = "Open"; 
 
   if (status === c.status) return null;
   const resolved = status === "Resolved";
@@ -428,18 +405,9 @@ async function settle(tx, complaintId, actor) {
   return { status, note: note || null, raisedById: c.raisedById, workOrderNo: done[0]?.workOrderNo ?? null };
 }
 
-// ---------------------------------------------------------------- do the work
 
-/**
- * Move a job along.
- *
- *   assignee (workorders.work)  status: In progress | On hold | Done
- *   whoever runs work orders    the same, plus the outside jobs nobody can
- *                               sign in for, plus priority / details / due date
- *
- * Done needs a note saying what was actually done; that note becomes the
- * complaint's resolution note.
- */
+
+
 export async function update(idParam, user, body = {}) {
   const id = toId(idParam);
   const w = await prisma.workOrder.findUnique({
@@ -466,8 +434,8 @@ export async function update(idParam, user, body = {}) {
 
   const mine = w.assignee?.id === user.id;
   const runs = manages(user);
-  // The assignee works their own job. Whoever runs work orders can move any of
-  // them — an outside shop has nobody here to press the buttons.
+  
+  
   if (!runs && !(mine && works(user))) throw ApiError.forbidden("This isn't your work order");
   if (FINISHED.includes(w.status)) throw ApiError.conflict(`${w.workOrderNo} is already ${w.status.toLowerCase()}`);
 
@@ -533,7 +501,7 @@ export async function update(idParam, user, body = {}) {
 
   const link = `/work-orders/${id}`;
   if (done) {
-    // Whoever runs work orders wants to know it's off the list.
+    
     await notifyPermission("workorders.manage", {
       kind: "work_order",
       title: `${w.workOrderNo} done: ${w.title}`,
@@ -541,7 +509,7 @@ export async function update(idParam, user, body = {}) {
       link,
       actorId: user.id,
     });
-    // And the person who complained hears it on their own complaint.
+    
     if (after?.status === "Resolved") {
       await notify([after.raisedById], {
         kind: "complaint",
@@ -552,13 +520,13 @@ export async function update(idParam, user, body = {}) {
       });
     }
   } else if (status !== w.status && w.assignee && !mine) {
-    // Somebody else moved their job: tell them.
+    
     await notify([w.assignee.id], { kind: "work_order", title: `${w.workOrderNo} is now ${status.toLowerCase()}`, body: w.itemLabel, link, actorId: user.id });
   }
   return getById(id, user);
 }
 
-/** Hand a live job to somebody else — same job, new fixer. */
+
 export async function reassign(idParam, user, body = {}) {
   const id = toId(idParam);
   if (!manages(user)) throw ApiError.forbidden("You can't hand a work order over");
@@ -580,7 +548,7 @@ export async function reassign(idParam, user, body = {}) {
   if (FINISHED.includes(w.status)) throw ApiError.conflict(`${w.workOrderNo} is already ${w.status.toLowerCase()}`);
 
   const { data, who } = await fixer(body, { warrantyTill: w.asset?.warrantyTill ?? null });
-  // Picking the same person again isn't a hand-over, so don't write one.
+  
   const same = data.route === w.route && (data.assigneeId ?? null) === w.assigneeId && (data.repairContactId ?? null) === w.repairContactId;
   if (same) return getById(id, user);
 
@@ -606,7 +574,7 @@ export async function reassign(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/** Give up on a job. The complaint goes back to Open unless another job is live. */
+
 export async function cancel(idParam, user, body = {}) {
   const id = toId(idParam);
   if (!manages(user)) throw ApiError.forbidden("You can't cancel a work order");
@@ -640,7 +608,7 @@ export async function cancel(idParam, user, body = {}) {
       actorId: user.id,
     });
   }
-  // Nothing left running on the complaint: it needs a new job, so say so.
+  
   if (w.complaintId) {
     const still = await prisma.workOrder.count({ where: { complaintId: w.complaintId, status: { in: LIVE } } });
     const settled = await prisma.complaint.findUnique({ where: { id: w.complaintId }, select: { complaintNo: true, status: true } });
@@ -657,16 +625,9 @@ export async function cancel(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-// ---------------------------------------------------------------- somebody leaves
 
-/**
- * Hand a job to accounts, so the accountant knows a charge is coming.
- *
- * Can go across as soon as the visit is arranged — the accountant is told "a
- * technician is coming for AST-00012" — but it only shows up in their billing
- * queue once the work is actually Done. An in-house job never goes: our own
- * people are on salary, so there is nothing to pay.
- */
+
+
 export async function sendToAccounts(idParam, user, body = {}) {
   const id = toId(idParam);
   if (!manages(user)) throw ApiError.forbidden("You can't send a work order to accounts");
@@ -716,14 +677,7 @@ export async function sendToAccounts(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/**
- * Their live jobs come back to the admin when a technician is switched off or
- * stops being one. The job itself stays — the history, the note and the
- * complaint it belongs to are all still worth having. Runs inside the caller's
- * transaction (see modules/users), so it writes but never notifies.
- *
- * Returns how many jobs were handed back.
- */
+
 export async function handOffWorkOrders(tx, userId, actorId) {
   const jobs = await tx.workOrder.findMany({ where: { assigneeId: userId, status: { in: LIVE } }, select: { id: true } });
   if (!jobs.length) return 0;

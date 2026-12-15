@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authed/requests/")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-// Filter tabs. Each one is a question the reader asks of the list.
+
 const TABS = [
   { id: "all", label: "All", test: () => true },
   { id: "admin", label: "With admin", test: (r) => r.status === "Submitted" },
@@ -33,7 +33,7 @@ function RequestsPage() {
   const requests = useQuery(requestsQuery());
   const own = access === "own";
   const canRaise = canRaiseRequest(user);
-  const isAdmin = can(user, "requests.route"); // sees the Approvals banner
+  const isAdmin = can(user, "requests.route"); 
   const prices = canSeePrices(user);
 
   const [tab, setTab] = useState("all");
@@ -51,8 +51,8 @@ function RequestsPage() {
 
   const page = usePage(shown, { reset: `${tab}|${search}` });
 
-  // Waiting on the admin: new requests that need a manager, and managers' own
-  // requests (no one above them), which the admin reviews.
+  
+  
   const needManager = all.filter((r) => r.status === "Submitted" && !r.adminHandles).length;
   const fromManagers = all.filter((r) => r.adminHandles && (r.status === "Submitted" || (r.status === "In review" && !r.reportingTo))).length;
 

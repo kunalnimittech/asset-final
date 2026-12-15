@@ -5,19 +5,19 @@ import { ApiError } from "../../utils/ApiError.js";
 import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { ADMIN_ONLY, EFFECT, PERMISSIONS, ROLE_PERMISSIONS, isPermission, roleDefaults } from "../../constants/permissions.js";
 
-// One person's permissions, as Setup → Users shows and changes them.
-//
-//   role default + "grant" row  -> they have it, given to them
-//   role default + "revoke" row -> they don't, taken from them
-//   no row                       -> whatever their role says
-//
-// Rules: admins always have everything (nothing to change); nobody changes
-// their own; "permissions.manage" is never handed to one person; every
-// change is written to PERMISSION_LOG.
+
+
+
+
+
+
+
+
+
 
 const LOG_SIZE = 20;
 
-/** The list and each role's defaults, for the screen. */
+
 export const catalog = () => ({ permissions: PERMISSIONS, roles: ROLE_PERMISSIONS, adminOnly: ADMIN_ONLY });
 
 async function loadUser(id) {
@@ -26,7 +26,7 @@ async function loadUser(id) {
   return user;
 }
 
-/** What they have, where each one comes from, and the recent changes. */
+
 export async function forUser(id) {
   const user = await loadUser(id);
   const [overrides, log] = await Promise.all([
@@ -65,11 +65,7 @@ function parseExpiry(value) {
   return date;
 }
 
-/**
- * Turn one permission on or off for this person. On = their role's default,
- * or a "grant" if the role doesn't have it; off = no row if the role doesn't
- * have it, or a "revoke" if it does. `until` (optional) ends the change.
- */
+
 export async function set(id, key, { on, until } = {}, actor) {
   if (typeof on !== "boolean") throw ApiError.badRequest("Say on: true or on: false");
   const user = await loadUser(id);
@@ -77,7 +73,7 @@ export async function set(id, key, { on, until } = {}, actor) {
   const expiresAt = parseExpiry(until);
   const byRole = roleDefaults(user.role).includes(key);
 
-  // Matches the role again: drop the person's own row.
+  
   if (on === byRole) {
     const removed = await prisma.userPermission.deleteMany({ where: { userId: id, permission: key } });
     if (removed.count) {
@@ -100,7 +96,7 @@ export async function set(id, key, { on, until } = {}, actor) {
   return forUser(id);
 }
 
-/** Back to exactly what their role gives: remove all their own changes. */
+
 export async function reset(id, actor) {
   const user = await loadUser(id);
   if (actor.id === user.id) throw ApiError.forbidden("You can't change your own permissions");

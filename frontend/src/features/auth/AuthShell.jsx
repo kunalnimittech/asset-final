@@ -1,11 +1,11 @@
 import { Avatar, Bar } from "../../kit";
 import "./auth.css";
 
-// Sign-in and sign-up share one symmetric page: the form on the left half,
-// a 2 × 2 ruled bento on the right half, split by a dashed divider.
 
-// A deterministic QR-like pattern for the asset tag: finder squares in three
-// corners and a pseudo-random fill everywhere else.
+
+
+
+
 const N = 21;
 const finder = (x, y) => {
   const inBox = (ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7;

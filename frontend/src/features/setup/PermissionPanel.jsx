@@ -15,10 +15,7 @@ const ACTION = {
   reset: "Back to role",
 };
 
-/**
- * One person's permissions, grouped: each one on or off, and where that comes
- * from (their role, or a change an admin made for them, maybe until a date).
- */
+
 export function PermissionPanel({ person }) {
   const catalog = useQuery(permissionCatalogQuery);
   const detail = useQuery(userPermissionsQuery(person.id));

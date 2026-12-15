@@ -1,8 +1,6 @@
-/* Bills: what the people who fixed things charged us, and what we paid.
-   Builds on requests.css (.panel, .table, .cell-2, .facts) and assets.css
-   (.item-cell) — only what those don't already cover lives here. */
 
-/* ---- The billing queue: finished jobs an admin sent to accounts ---- */
+
+
 
 .panel--queue {
   border-color: var(--accent-soft);
@@ -20,9 +18,7 @@
   list-style: none;
 }
 
-/* Hung from the top, not centred: a long company name wraps to two lines, and
-   centring it left the job, the date and the button all at different heights
-   from one row to the next. */
+
 .queue-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 17rem) max-content max-content;
@@ -50,7 +46,7 @@
   color: var(--ink-3);
 }
 
-/* Small text next to 15px names: nudged onto the same first line */
+
 .queue-row__when {
   padding-top: 2px;
   white-space: nowrap;
@@ -60,20 +56,20 @@
   margin-top: -3px;
 }
 
-/* ---- The list ---- */
+
 
 .table--bills th + th,
 .table--bills td + td {
   border-left: 1px solid var(--line);
 }
 
-/* A number and its tax mode, read right to left with the column */
+
 .cell-2--right {
   align-items: flex-end;
   text-align: right;
 }
 
-/* How many invoice copies are filed, beside the date */
+
 .bill-clip {
   display: inline-flex;
   align-items: center;
@@ -82,7 +78,7 @@
   color: var(--ink-3);
 }
 
-/* ---- One bill: its lines ---- */
+
 
 .table--bill-lines th + th,
 .table--bill-lines td + td {
@@ -94,7 +90,7 @@
   color: var(--ink-3);
 }
 
-/* ---- Totals, on the bill and in the form ---- */
+
 
 .bill-totals {
   margin: 0;
@@ -148,7 +144,7 @@
   color: var(--ink-2);
 }
 
-/* ---- The invoice copy they gave us ---- */
+
 
 .invoice-list {
   margin: 0 0 12px;
@@ -187,10 +183,7 @@
   color: var(--accent-text);
 }
 
-/* A panel body that stacks things: a party, a field, a hint, a button. There
-   is no .form wrapper here to space them, so without this they sit flush —
-   and .form-hint, whose -8px exists to cancel a .form's 16px gap, climbs over
-   whatever control is above it. */
+
 .bill-panel {
   display: flex;
   flex-direction: column;
@@ -203,13 +196,12 @@
   margin: 0;
 }
 
-/* A button sizes to its label; stretching it across the panel would read as
-   the page's primary action, which it isn't. */
+
 .bill-panel > .btn {
   align-self: flex-start;
 }
 
-/* ---- Writing the lines ---- */
+
 
 .bill-lines {
   display: flex;
@@ -217,9 +209,7 @@
   gap: 12px;
 }
 
-/* Every line shares one grid, so the columns line up down the form. The
-   narrow fields keep a fixed track: a 6-digit code and a rate read as a
-   column, not as whatever their content happened to need. */
+
 .bill-line {
   display: grid;
   grid-template-columns: 10.5rem minmax(0, 1fr) repeat(4, 5.5rem) max-content;
@@ -242,12 +232,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Lines up with the inputs, not with their labels */
+
 .bill-line__drop {
   margin-bottom: 1px;
 }
 
-/* Only the first line needs its column names; the rest repeat the shape */
+
 .bill-line + .bill-line .form-field > span {
   position: absolute;
   width: 1px;
@@ -266,7 +256,7 @@
     grid-column: 1 / -1;
   }
 
-  /* Wrapped onto their own rows, every field needs its name back */
+  
   .bill-line + .bill-line .form-field > span {
     position: static;
     width: auto;
@@ -279,7 +269,7 @@
   }
 }
 
-/* ---- Deciding what happens to it ---- */
+
 
 .bill-act {
   display: flex;
@@ -315,13 +305,9 @@
   margin: 12px 0;
 }
 
-/* ---- Keeping it ---- */
 
-/* The bill form is taller than a window, and the one button that keeps the
-   work was at the bottom of it, below the fold. It rides under the top bar
-   instead, with the running total beside it. Sticking it to the foot would
-   not have worked: it sat on its grid's own bottom edge, with no room to
-   move. */
+
+
 .bill-save {
   position: sticky;
   top: 60px;
@@ -374,24 +360,19 @@
   }
 }
 
-/* ---- The paper copy ---- */
+
 
 .bill-print {
   margin-left: auto;
 }
 
-/* Off-screen until the browser prints. Everything here is in points and
-   black-on-white: it is going to paper, not to a theme. */
+
 .bill-sheet {
   display: none;
 }
 
 @media print {
-  /* Only the sheet survives. The screen's version is taken out of the layout
-     rather than hidden, or its height would print as blank pages after it.
-     Scoped to a page that actually has a sheet, so printing anything else is
-     left alone. No @page rule here: the label sheet sets its own margin, and
-     two of them in one bundle would fight. */
+  
   body:has(.bill-sheet) .app-side,
   body:has(.bill-sheet) .app-top,
   body:has(.bill-sheet) .page-head,
@@ -400,8 +381,7 @@
     display: none;
   }
 
-  /* The shell is a two-column grid; hiding the sidebar leaves its 252px track
-     behind, which would indent the whole voucher. */
+  
   body:has(.bill-sheet) .app {
     display: block;
     min-height: 0;
@@ -411,8 +391,7 @@
     padding: 0;
   }
 
-  /* The label sheet's rules are global: if its stylesheet is loaded too, this
-     keeps the voucher where the paper starts instead of hiding it. */
+  
   .bill-sheet,
   .bill-sheet * {
     visibility: visible;
@@ -496,7 +475,7 @@
     font-size: 9.5pt;
   }
 
-  /* The label sits in its own column, so the values line up down the block */
+  
   .bill-sheet__parties p span {
     display: inline-block;
     width: 22mm;

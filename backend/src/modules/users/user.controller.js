@@ -1,7 +1,7 @@
 import * as userService from "./user.service.js";
 
-// Controllers only deal with req/res; logic lives in the service.
-// Express 5 forwards rejected promises to errorHandler, so no try/catch needed.
+
+
 export const me = (req, res) => res.json(req.user);
 
 export const list = async (_req, res) => res.json(await userService.findAll());

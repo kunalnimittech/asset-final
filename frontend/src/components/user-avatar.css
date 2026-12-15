@@ -1,4 +1,4 @@
-/* A round profile picture, or a default user icon on a neutral disc */
+
 .user-avatar {
   display: inline-grid;
   flex: none;
@@ -16,7 +16,7 @@
   object-fit: cover;
 }
 
-/* A photo brings its own edge; keep only a faint ring so it reads on white and black */
+
 .user-avatar[data-photo] {
   background: var(--hover);
 }

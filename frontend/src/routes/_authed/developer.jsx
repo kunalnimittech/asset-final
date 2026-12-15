@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authed/developer")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/** The small markdown the descriptions use: **bold**, `code`, and - bullets. */
+
 function Text({ children }) {
   const blocks = useMemo(() => {
     const out = [];
@@ -56,7 +56,7 @@ function Text({ children }) {
   );
 }
 
-/** A request or response body, as a list of fields. */
+
 function Shape({ schema, spec, depth = 0 }) {
   if (!schema) return null;
   if (schema.$ref) {
@@ -158,7 +158,7 @@ function Operation({ path, method, op, spec }) {
   );
 }
 
-/** Every endpoint this app talks to, drawn from the server's own description. */
+
 function DeveloperPage() {
   const spec = useQuery(openapiQuery());
   const [tab, setTab] = useState("all");

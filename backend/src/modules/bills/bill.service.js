@@ -16,7 +16,7 @@ export const STATUS = Object.freeze({
   CANCELLED: "Cancelled",
 });
 
-/** Still needs somebody to do something. */
+
 export const LIVE = [STATUS.DRAFT, STATUS.AWAITING, STATUS.APPROVED, STATUS.REJECTED];
 const FINISHED = [STATUS.PAID, STATUS.CANCELLED];
 
@@ -29,11 +29,7 @@ const LINE_LABEL = Object.freeze({
   other: "Other",
 });
 
-/**
- * intra — the party is in our state: CGST + SGST, half each.
- * inter — another state: IGST, the whole rate.
- * none  — they have no GSTIN (an unregistered local shop), so no tax at all.
- */
+
 export const TAX_MODES = Object.freeze({ INTRA: "intra", INTER: "inter", NONE: "none" });
 const TAX_MODE_LABEL = Object.freeze({
   intra: "CGST + SGST (same state)",
@@ -43,16 +39,11 @@ const TAX_MODE_LABEL = Object.freeze({
 
 export const PAYMENT_MODES = Object.freeze(["Bank transfer", "UPI", "Cheque", "Cash", "Card"]);
 
-/**
- * The rate a new line opens with. A DEFAULT, not the law: repair of computers
- * and peripherals (SAC 998713) sits at 18% today, and the accountant can change
- * any line. Whatever they settle on is copied onto the line, so a rate change
- * next year cannot move a bill that is already paid.
- */
+
 const GST_DEFAULT = 18;
 const REPAIR_SAC = "998713";
 
-/** An in-house job is never billed — our own people are on salary. */
+
 const BILLABLE_ROUTES = Object.freeze(["warranty", "official", "unofficial"]);
 
 const MAX_ATTACHMENTS = 5;
@@ -84,18 +75,15 @@ function toId(value, what = "Bill") {
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 const clean = (v) => text(v) || null;
 
-// ------------------------------------------------------------------- money
-// Everything is counted in paise as whole numbers. Adding up rupees as floats
-// leaves a stray paisa behind, and on a bill somebody has to sign, it shows.
+
+
+
 
 const toPaise = (v) => Math.round(Number(v) * 100);
 const toRupees = (p) => Number((p / 100).toFixed(2));
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
-/**
- * Work out every line's amount and tax, then the bill's totals.
- * Returns paise throughout; the caller converts once, at the edge.
- */
+
 function totals(lines, taxMode) {
   const priced = lines.map((l) => {
     const amountP = Math.round(Number(l.quantity) * toPaise(l.rate));
@@ -106,8 +94,8 @@ function totals(lines, taxMode) {
   const subTotal = priced.reduce((sum, l) => sum + l.amountP, 0);
   const tax = priced.reduce((sum, l) => sum + l.taxP, 0);
 
-  // Half of an odd number of paise has to land somewhere: CGST takes the floor,
-  // SGST the remainder, so the two always add back to the tax exactly.
+  
+  
   const cgst = taxMode === TAX_MODES.INTRA ? Math.floor(tax / 2) : 0;
   const sgst = taxMode === TAX_MODES.INTRA ? tax - cgst : 0;
   const igst = taxMode === TAX_MODES.INTER ? tax : 0;
@@ -115,7 +103,7 @@ function totals(lines, taxMode) {
   return { priced, subTotal, cgst, sgst, igst, grandTotal: subTotal + cgst + sgst + igst };
 }
 
-/** What the party's state means for tax, when nobody says otherwise. */
+
 export function suggestTaxMode(party) {
   if (!text(party?.gstin)) return TAX_MODES.NONE;
   const ours = text(env.company.state).toLowerCase();
@@ -124,7 +112,7 @@ export function suggestTaxMode(party) {
   return ours === theirs ? TAX_MODES.INTRA : TAX_MODES.INTER;
 }
 
-// -------------------------------------------------------------------- read
+
 
 const listSelect = {
   id: true,
@@ -155,7 +143,7 @@ const toRow = ({ _count, subTotal, grandTotal, ...b }) => ({
   attachments: _count.attachments,
 });
 
-/** Every bill, newest first. Only people who may see bills get here. */
+
 export async function list(user) {
   if (!views(user)) throw ApiError.forbidden("You can't see bills");
   return cached("bills:list:all", TTL, () => prisma.bill.findMany({ select: listSelect, orderBy: { id: "desc" } }).then((r) => r.map(toRow)), { tags: TAGS });
@@ -204,7 +192,7 @@ const loadDetail = (id) =>
     },
   });
 
-/** One bill in full, plus what the viewer may do with it. */
+
 export async function getById(idParam, user) {
   if (!views(user)) throw ApiError.forbidden("You can't see bills");
   const id = toId(idParam);
@@ -242,10 +230,7 @@ export async function getById(idParam, user) {
   };
 }
 
-/**
- * The jobs waiting to be billed: finished, sent to accounts by an admin, going
- * to somebody outside, and with no bill on them yet. The accountant's inbox.
- */
+
 export async function queue(user) {
   if (!views(user)) throw ApiError.forbidden("You can't see bills");
   return cached(
@@ -277,7 +262,7 @@ export async function queue(user) {
   );
 }
 
-/** The number beside "Bills" in the sidebar: whatever is on this person's plate. */
+
 export const openCount = async (user) => {
   if (!views(user)) return 0;
   const onlyApproves = approves(user) && !manages(user);
@@ -289,7 +274,7 @@ export const openCount = async (user) => {
   );
 };
 
-/** Everything one asset has cost us in repairs, for its own page. */
+
 export async function forAsset(assetIdParam, user) {
   if (!views(user)) return null;
   const assetId = toId(assetIdParam, "Asset");
@@ -324,9 +309,9 @@ export async function forAsset(assetIdParam, user) {
   );
 }
 
-// ------------------------------------------------------------------- write
 
-/** Check the lines the accountant typed, and fill in what they left out. */
+
+
 function readLines(input, taxMode) {
   if (!Array.isArray(input) || input.length === 0) throw ApiError.badRequest("A bill needs at least one line");
   if (input.length > 30) throw ApiError.badRequest("Keep it under 30 lines");
@@ -355,7 +340,7 @@ function readLines(input, taxMode) {
   });
 }
 
-/** Turn priced lines into rows Prisma can write. */
+
 const lineRows = (priced) =>
   priced.map((l) => ({
     kind: l.kind,
@@ -401,15 +386,7 @@ const partyFields = (party) => ({
 
 const partySelect = { id: true, name: true, kind: true, company: true, phone: true, address: true, state: true, gstin: true };
 
-/**
- * Raise a bill.
- *
- *   off a work order   { workOrderId, lines, vendorInvoiceNo, ... }
- *   on its own         { repairContactId, route, lines, ... }
- *
- * A warranty job with no lines opens with the one charge such a visit usually
- * carries — the technician's conveyance — because the brand covers the rest.
- */
+
 export async function create(user, body = {}) {
   if (!manages(user)) throw ApiError.forbidden("You can't raise a bill");
 
@@ -445,8 +422,8 @@ export async function create(user, body = {}) {
   } else {
     party = await prisma.repairContact.findUnique({ where: { id: Number(body.repairContactId) || 0 }, select: partySelect });
     if (!party) throw ApiError.badRequest("Choose who the bill is from");
-    // A brand service centre is only ever on a warranty job; the other two
-    // kinds name their own route.
+    
+    
     route = route || (party.kind === "company" ? "warranty" : party.kind);
     if (!BILLABLE_ROUTES.includes(route)) throw ApiError.badRequest(`Route must be one of: ${BILLABLE_ROUTES.join(", ")}`);
     if (body.assetId) assetId = toId(body.assetId, "Asset");
@@ -498,7 +475,7 @@ export async function create(user, body = {}) {
   return { ...created, grandTotal: num(created.grandTotal) };
 }
 
-/** Change a bill that hasn't been approved yet. Lines are replaced wholesale. */
+
 export async function update(idParam, user, body = {}) {
   if (!manages(user)) throw ApiError.forbidden("You can't change a bill");
   const id = toId(idParam);
@@ -525,8 +502,8 @@ export async function update(idParam, user, body = {}) {
     data.lines = { deleteMany: {}, create: lineRows(t.priced) };
     events.push(`Lines rewritten: ${t.priced.length}, total ₹${toRupees(t.grandTotal)}`);
   } else if (taxMode !== b.taxMode) {
-    // The split changed but the lines did not: price them again under the new
-    // mode, or the totals would still carry the old tax.
+    
+    
     const existing = await prisma.billLine.findMany({ where: { billId: id }, orderBy: { id: "asc" } });
     const t = totals(
       existing.map((l) => ({ ...l, quantity: num(l.quantity), rate: num(l.rate), gstRate: num(l.gstRate) })),
@@ -559,7 +536,7 @@ export async function update(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/** Hand it to whoever approves bills. */
+
 export async function submit(idParam, user) {
   if (!manages(user)) throw ApiError.forbidden("You can't send a bill for approval");
   const id = toId(idParam);
@@ -587,7 +564,7 @@ export async function submit(idParam, user) {
   return getById(id, user);
 }
 
-/** Approve it, or send it back with a reason. */
+
 export async function decide(idParam, user, body = {}) {
   if (!approves(user)) throw ApiError.forbidden("You can't approve bills");
   const id = toId(idParam);
@@ -629,7 +606,7 @@ export async function decide(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/** Record the payment. Only after somebody approved it. */
+
 export async function pay(idParam, user, body = {}) {
   if (!manages(user)) throw ApiError.forbidden("You can't pay a bill");
   const id = toId(idParam);
@@ -678,7 +655,7 @@ export async function pay(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/** Drop a bill. The work order goes back into the accountant's queue. */
+
 export async function cancel(idParam, user, body = {}) {
   if (!manages(user)) throw ApiError.forbidden("You can't cancel a bill");
   const id = toId(idParam);
@@ -697,10 +674,7 @@ export async function cancel(idParam, user, body = {}) {
   return getById(id, user);
 }
 
-/**
- * File their invoice against the bill. The uploader's name travels with the
- * file, so a year from now it is clear who put it there.
- */
+
 export async function attach(idParam, user, file) {
   if (!manages(user)) throw ApiError.forbidden("You can't attach an invoice");
   if (!file) throw ApiError.badRequest("Attach the invoice as a PDF, or a photo of it");
@@ -754,7 +728,7 @@ export async function attach(idParam, user, file) {
       prisma.billTimeline.create({ data: { billId: b.id, event: `Invoice copy added: ${file.originalname.slice(0, 80)}`, eventById: user.id } }),
     ]);
   } catch (err) {
-    // Saved nowhere: don't leave an orphan file in ImageKit.
+    
     await deleteFile(uploaded.fileId).catch(() => {});
     throw err;
   }
@@ -762,7 +736,7 @@ export async function attach(idParam, user, file) {
   return attachment;
 }
 
-/** Take an invoice copy off a bill that hasn't been paid yet. */
+
 export async function detach(idParam, fileIdParam, user) {
   if (!manages(user)) throw ApiError.forbidden("You can't remove an invoice");
   const id = toId(idParam);
@@ -783,11 +757,7 @@ export async function detach(idParam, fileIdParam, user) {
   await bump(TAG.BILLS);
 }
 
-/**
- * An accountant leaving: their unfinished bills lose their owner but keep their
- * place in the queue. Runs inside the caller's transaction (see modules/users),
- * so it writes but never notifies. Returns how many were handed back.
- */
+
 export async function handOffBills(tx, userId, actorId) {
   const rows = await tx.bill.findMany({ where: { raisedById: userId, status: { in: LIVE } }, select: { id: true } });
   if (!rows.length) return 0;

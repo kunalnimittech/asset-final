@@ -26,14 +26,14 @@ export const Route = createFileRoute("/_authed/team/")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-// Everyone first, because that is where the page opens: a manager wants the
-// whole team, then narrows to whoever needs them.
+
+
 const VIEWS = [
   { id: "all", label: "Everyone", test: () => true },
   { id: "attention", label: "Needs attention", test: (p) => p.toReview > 0 || p.openComplaints > 0 || p.liveJobs > 0 },
 ];
 
-/** The people who report to you, each with what they hold and what's open. */
+
 function TeamPage() {
   const team = useQuery(teamQuery());
   const [view, setView] = useState("all");
@@ -195,7 +195,7 @@ function Stat({ label, Icon, value, hint }) {
   );
 }
 
-/** Laptops and seats in one cell: the number that matters, then what it is. */
+
 function Holding({ person }) {
   if (!person.hardware && !person.seats) {
     return (
@@ -214,8 +214,7 @@ function Holding({ person }) {
   return (
     <span className="item-cell">
       {person.hardware > 0 ? <Laptop {...ICON} className="item-cell__icon" aria-hidden /> : <AppWindow {...ICON} className="item-cell__icon" aria-hidden />}
-      {/* One kind only? Then one line: a second line of filler under a real
-          phrase reads as noise. */}
+      
       <span className="cell-2">
         <strong>{parts[0]}</strong>
         {parts[1] && <span>{parts[1]}</span>}
@@ -224,7 +223,7 @@ function Holding({ person }) {
   );
 }
 
-/** The number itself, zero included, so every column reads as a count. */
+
 const Count = ({ n }) => (
   <strong className="mono-num" data-zero={n === 0 || undefined}>
     {n}

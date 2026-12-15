@@ -1,6 +1,6 @@
-// A picture for each module, shown at the top of its section in /api/docs.
-// Plain text on purpose: nothing to render, nothing to break, and it reads the
-// same in a terminal, a diff and a browser.
+
+
+
 
 export const DIAGRAMS = {
   Users: `

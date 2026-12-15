@@ -1,4 +1,4 @@
-/* The in-app guide: one card per part, then a page per part. */
+
 
 .doc-grid {
   display: grid;
@@ -6,9 +6,7 @@
   gap: 12px;
 }
 
-/* Icon on the left, everything else stacked beside it. The "who" chip gets
-   its own line: side by side it fought the title for width and squeezed it
-   into one word per line. */
+
 .doc-card {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr);
@@ -66,7 +64,7 @@
   color: var(--ink-3);
 }
 
-/* ---- one topic ---- */
+
 
 .doc__who {
   margin-left: 8px;
@@ -112,7 +110,7 @@
   color: var(--ink-2);
 }
 
-/* The one line worth remembering */
+
 .doc__note {
   margin: 14px 0;
   padding: 11px 14px;
@@ -123,7 +121,7 @@
   font-size: 14px;
 }
 
-/* Pictures are plain text, so they read the same everywhere */
+
 .doc__dia {
   margin: 14px 0;
   padding: 16px;
@@ -188,7 +186,7 @@
   color: var(--ink-3);
 }
 
-/* ---- Phones ---- */
+
 
 @media (max-width: 560px) {
   .doc {
@@ -205,8 +203,7 @@
   }
 
   .doc__dia {
-    /* Pictures are wider than a phone: let them scroll on their own, edge to
-       edge, instead of pushing the page sideways. */
+    
     margin-inline: -16px;
     border-radius: 0;
     padding: 14px 16px;

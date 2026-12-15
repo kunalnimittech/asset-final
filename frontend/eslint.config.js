@@ -21,14 +21,16 @@ export default defineConfig([
     },
   },
   {
-    // Server-side code (Vercel Function, Vite config) runs in Node.
+    files: ['pwa/sw.js'],
+    languageOptions: {
+      globals: { ...globals.browser, __PRECACHE__: 'readonly' },
+    },
+  },
+  {
     files: ['api/**/*.js', 'vite.config.js'],
     languageOptions: { globals: globals.node },
   },
   {
-    // A forgotten import of an icon or component named like a DOM interface
-    // (History, Notification, Image, Option, Text…) silently resolves to the
-    // browser global, and React throws "Illegal constructor" at render.
     files: ['src/**/*.{js,jsx}'],
     rules: {
       'no-restricted-globals': [
@@ -41,7 +43,6 @@ export default defineConfig([
     },
   },
   {
-    // Route files export `Route` alongside components; that's expected.
     files: ['src/routes/**/*.{js,jsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },

@@ -1,4 +1,4 @@
-/* ---- Lists: skeleton loading state (Skeleton.jsx) and pages (Pager.jsx) ---- */
+
 
 .visually-hidden {
   position: absolute;
@@ -9,7 +9,7 @@
   white-space: nowrap;
 }
 
-/* Grey blocks, the YouTube kind: flat fill, one soft shimmer sweeping across */
+
 :root,
 :root[data-theme="light"] {
   --sk: #ececec;
@@ -25,7 +25,7 @@
   overflow: hidden;
 }
 
-/* Inside .panel__body: reach the panel's edges like .table-wrap does */
+
 .sk-wrap--bleed {
   margin: 0 -24px;
 }
@@ -42,7 +42,7 @@
   background: var(--sk) linear-gradient(90deg, transparent 0, var(--sk-shine) 50%, transparent 100%) no-repeat;
   background-size: 200% 100%;
   background-position: 150% 0;
-  /* Every block shares one sweep, so the shine crosses the page as one band */
+  
   background-attachment: fixed;
   animation: sk-shine 1.6s linear infinite;
 }
@@ -91,7 +91,7 @@
   border-radius: 8px;
 }
 
-/* Two lines at the real cell's line heights (14px name, 12.5px sub line) */
+
 .sk-two {
   display: inline-grid;
   grid-template-rows: 21px 19px;
@@ -124,7 +124,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-/* Real rows arriving: top to bottom, a beat apart */
+
 .arrive > tbody > tr,
 .arrive > li {
   animation: sk-in 0.3s ease both;
@@ -155,7 +155,7 @@
   }
 }
 
-/* ---- Pager: "21–40 of 132 users" and the page buttons ---- */
+
 
 .panel {
   scroll-margin-top: 16px;
@@ -231,7 +231,7 @@
   color: var(--ink-3);
 }
 
-/* Phones: "Page 2 of 7" between the arrows instead of every number */
+
 .pager__of {
   display: none;
   padding: 0 6px;

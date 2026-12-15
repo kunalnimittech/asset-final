@@ -33,15 +33,15 @@ function SetupPage() {
   const roles = useQuery(rolesQuery);
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
-  const [openId, setOpenId] = useState(null); // whose permissions are open
+  const [openId, setOpenId] = useState(null); 
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all"); // all | a role key | inactive
+  const [filter, setFilter] = useState("all"); 
   const managesUsers = can(me, "users.manage");
   const managesPerms = can(me, "permissions.manage");
-  // Warm the permission list so the first dropdown opens at once.
+  
   useQuery({ ...permissionCatalogQuery, enabled: managesPerms });
 
-  // One mutation for every inline change (role, manager, status).
+  
   const change = useMutation({
     mutationFn: ({ id, ...body }) => api(`/users/${id}`, { method: "PATCH", body }),
     onSuccess: (updated) => {
@@ -54,7 +54,7 @@ function SetupPage() {
   const counts = active.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] ?? 0) + 1 }), {});
   const ready = users.data && roles.data;
 
-  // A role tile (or "Switched off") narrows the list; the box searches name and email.
+  
   const inFilter = filter === "all" ? all : filter === "inactive" ? all.filter((u) => u.status === "Inactive") : active.filter((u) => u.role === filter);
   const q = search.trim().toLowerCase();
   const shown = q ? inFilter.filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(q)) : inFilter;
@@ -78,8 +78,7 @@ function SetupPage() {
 
       {adding && ready && <AddUser roles={roles.data} managers={active.filter(isManager)} onDone={() => setAdding(false)} />}
 
-      {/* One column per role, so adding a role never wraps the row. Each tile
-          also filters the list below it. */}
+      
       <section className="stats stats--roles" aria-label="Active people per role" style={{ "--cols": roles.data?.length || 6 }}>
         {(roles.data ?? []).map((r) => (
           <button
@@ -224,7 +223,7 @@ function SetupPage() {
                             </select>
                           </td>
                           <td>
-                            {/* Admins and managers don't report to anyone here; everyone else picks a manager. */}
+                            
                             {u.role === "admin" || u.role === "manager" ? (
                               <span className="muted">—</span>
                             ) : (
@@ -248,7 +247,7 @@ function SetupPage() {
                                       {m.name}
                                     </option>
                                   ))}
-                                {/* Keep a deactivated manager visible rather than showing a blank. */}
+                                
                                 {u.reportingTo && !active.some((m) => m.id === u.reportingToId) && (
                                   <option value={u.reportingToId}>{u.reportingTo.name} (inactive)</option>
                                 )}
@@ -342,7 +341,7 @@ const EMPTY = {
   reportingToId: "",
 };
 
-/** Admin creates a sign-in for someone: email + a first password they change later. */
+
 function AddUser({ roles, managers, onDone }) {
   const [form, setForm] = useState(EMPTY);
   const queryClient = useQueryClient();

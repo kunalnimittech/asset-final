@@ -1,18 +1,16 @@
-/* Swap */
+
 
 @layer stageshow {
   .ss-swap {
     position: relative;
     display: inline-block;
     vertical-align: top;
-    /* Sideways only: a word can't spill while the box narrows, but a label
-       trimmed to cap height keeps its overshoot above and below */
+    
     overflow-x: clip;
     overflow-y: visible;
   }
 
-  /* While the box resizes, its edge is soft: a word passing it fades out
-     rather than being sliced */
+  
   .ss-swap[data-swapping] {
     mask-image: linear-gradient(to right, #000 calc(100% - 8px), transparent);
   }
@@ -22,8 +20,7 @@
     display: block;
     width: max-content;
     max-width: 100%;
-    /* A label trimmed to its cap height (text-box on the Swap) trims both
-       copies alike: the fading one is its own box and would sit lower */
+    
     text-box: inherit;
   }
 

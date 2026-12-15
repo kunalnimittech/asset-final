@@ -9,19 +9,19 @@ import { SocialButtons } from "../../features/auth/SocialButtons";
 import { ssoErrorMessage } from "../../features/auth/sso-errors";
 import { pageHead } from "../../lib/seo";
 
-// Development only: one-click sign-in as each test role (backend `npm run dev:seed`).
-// In a production build import.meta.env.DEV is false, so this import and the
-// account list are removed from the bundle entirely.
+
+
+
 const DevLogins = import.meta.env.DEV ? lazy(() => import("../../features/auth/DevLogins")) : null;
 
 export const Route = createFileRoute("/_site/login")({
-  // A sign-in form has nothing to rank for; keep it out of results.
+  
   head: () => pageHead({ title: "Sign in", path: "/login", index: false }),
   validateSearch: (search) => ({
     redirect: safeRedirect(search.redirect),
-    // "Add another account": show the form even though someone is signed in.
+    
     ...(search.add === "1" ? { add: "1" } : {}),
-    // Set by better-auth when a Google / Microsoft / Zoho sign-in fails.
+    
     ...(typeof search.error === "string" ? { error: search.error } : {}),
   }),
   beforeLoad: async ({ context, search }) => {
@@ -40,21 +40,21 @@ function LoginPage() {
   const [password, setPassword] = useState("");
 
   const signIn = useMutation({
-    // Credentials come from the form, or from a dev quick-login button.
+    
     mutationFn: async (creds) => {
       const { data, error } = await authClient.signIn.email(creds);
       if (error) throw new Error(authErrorMessage(error, "Sign in failed"));
       return data;
     },
     onSuccess: async () => {
-      // Adding a second account to this device: load the page afresh, so none
-      // of the account we were just in is left in the cache.
+      
+      
       if (add) {
         window.location.assign(redirectTo);
         return;
       }
-      // Force a fresh read: the cached value is the "signed out" null from beforeLoad,
-      // and a cached null would bounce the user straight back to /login.
+      
+      
       await queryClient.fetchQuery({ ...sessionQuery(), staleTime: 0 });
       navigate({ to: redirectTo, replace: true });
     },

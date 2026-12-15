@@ -1,4 +1,4 @@
-/* Stream */
+
 
 @layer stageshow {
   .ss-stream__w {
@@ -15,7 +15,7 @@
     filter: none;
   }
 
-  /* Changed words, joined into runs */
+  
   .ss-stream__w[data-mark] {
     background-color: var(--ss-success-soft);
   }

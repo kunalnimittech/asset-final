@@ -2,20 +2,20 @@ import { prisma } from "../../lib/prisma-client.js";
 import { TAG, bump, cached } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 
-// The repair contacts: the people we call when something breaks, with their
-// phone numbers. They cannot sign in — this is a phone book.
-//
-//   company    the product brand's own service — used while it's in warranty
-//   official   an authorised service centre — out of warranty
-//   unofficial a local repair shop — out of warranty
-//
-// Someone in-house fixing it isn't here: that's one of our own users.
+
+
+
+
+
+
+
+
 
 export const KINDS = Object.freeze(["company", "official", "unofficial"]);
 export const KIND_LABEL = Object.freeze({ company: "Brand service", official: "Authorised centre", unofficial: "Local shop" });
 const STATUSES = ["Active", "Inactive"];
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-const TTL = 3600; // changes rarely; every write bumps the tag
+const TTL = 3600; 
 
 const fields = {
   id: true,
@@ -35,7 +35,7 @@ const fields = {
   _count: { select: { workOrders: true } },
 };
 
-/** "jobs" is how many work orders have ever been sent their way. */
+
 const toRow = ({ _count, ...t }) => ({ ...t, jobs: _count.workOrders });
 
 function toId(value) {
@@ -44,13 +44,13 @@ function toId(value) {
   return id;
 }
 
-/** Everyone in the directory, brand service first, then by name. */
+
 export const list = () =>
   cached(
     "repair-contacts:all",
     TTL,
     () => prisma.repairContact.findMany({ select: fields, orderBy: [{ kind: "asc" }, { name: "asc" }] }).then((rows) => rows.map(toRow)),
-    // "jobs" counts work orders, so a job moving changes this list too.
+    
     { tags: [TAG.REPAIR, TAG.USERS, TAG.WORK_ORDERS] },
   );
 
@@ -67,8 +67,8 @@ function validate(data, { partial = false } = {}) {
     errors.push("That email doesn't look right");
   }
   if (data.status !== undefined && !STATUSES.includes(data.status)) errors.push(`Status must be one of: ${STATUSES.join(", ")}`);
-  // Without a GSTIN a bill from them can't carry GST at all, and without a
-  // state it can't tell CGST+SGST from IGST — so both are checked, not assumed.
+  
+  
   if (data.gstin !== undefined && data.gstin !== null && data.gstin !== "" && !GSTIN.test(String(data.gstin).trim().toUpperCase())) {
     errors.push("That GSTIN doesn't look right (15 characters, like 23AAAAA0000A1Z5)");
   }
@@ -87,7 +87,7 @@ export async function create(data = {}, actor) {
     data: {
       name: data.name.trim(),
       kind: data.kind,
-      // Only brand service is tied to a make; a shop fixes whatever comes in.
+      
       brand: data.kind === "company" ? clean(data.brand) : null,
       company: clean(data.company),
       phone: data.phone.trim(),
@@ -131,7 +131,7 @@ export async function update(idParam, data = {}, _actor) {
   return toRow(technician);
 }
 
-/** Delete only while no work order points at them; otherwise switch them off. */
+
 export async function remove(idParam) {
   const id = toId(idParam);
   const jobs = await prisma.workOrder.count({ where: { repairContactId: id } });

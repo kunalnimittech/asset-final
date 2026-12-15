@@ -5,10 +5,10 @@ import { requirePermission } from "../../lib/permissions.js";
 
 const router = Router();
 
-// Any signed-in user
+
 router.get("/me", requireAuth, ctrl.me);
 
-// Setup → Users. Reading the list also serves whoever manages permissions.
+
 router.use(requireAuth);
 router.get("/", requirePermission("users.manage", "permissions.manage"), ctrl.list);
 router.get("/:id", requirePermission("users.manage", "permissions.manage"), ctrl.getOne);

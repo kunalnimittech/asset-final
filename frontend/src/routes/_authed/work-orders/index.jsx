@@ -37,7 +37,7 @@ const WHERE = [
   { id: "unofficial", label: "Local shop" },
 ];
 
-/** Which route sent it out. */
+
 const RouteIcon = ({ route, ...rest }) =>
   route === "internal" ? <UserRound {...rest} /> : route === "unofficial" ? <Store {...rest} /> : <Building2 {...rest} />;
 

@@ -16,7 +16,7 @@ import "../../../features/assets/assets.css";
 import "../../../features/complaints/complaints.css";
 
 export const Route = createFileRoute("/_authed/complaints/$complaintId")({
-  // ?failed=2: that many photos didn't upload when the complaint was sent.
+  
   validateSearch: (search) => ({ failed: Number(search.failed) > 0 ? Number(search.failed) : undefined }),
   beforeLoad: guard("complaints"),
   loader: ({ context, params }) => context.queryClient.prefetchQuery(complaintQuery(params.complaintId)),
@@ -30,7 +30,7 @@ function ComplaintPage() {
   const { complaintId } = Route.useParams();
   const { failed } = Route.useSearch();
   const { user } = Route.useRouteContext();
-  // Opening it clears its notification from the bell and the menu count.
+  
   useSeen(`/complaints/${complaintId}`);
   const query = useQuery(complaintQuery(complaintId));
   const queryClient = useQueryClient();
@@ -175,7 +175,7 @@ function ComplaintPage() {
   );
 }
 
-// ---------------------------------------------------------------- photos and videos
+
 
 function Attachments({ complaint: c, onDone }) {
   const [files, setFiles] = useState([]);
@@ -186,7 +186,7 @@ function Attachments({ complaint: c, onDone }) {
       const failed = [];
       for (let i = 0; i < files.length; i++) {
         const setOne = (patch) => setFiles((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)));
-        setOne({ error: undefined, progress: 0 }); // a retry starts clean
+        setOne({ error: undefined, progress: 0 }); 
         try {
           await uploadFile(`/complaints/${c.id}/attachments`, files[i].file, (p) => setOne({ progress: p }));
           setOne({ progress: 1 });
@@ -199,11 +199,11 @@ function Attachments({ complaint: c, onDone }) {
     },
     onSuccess: async (failed) => {
       await onDone();
-      // Keep only what didn't go, so they can retry or remove it.
+      
       setFiles((fs) =>
         fs.flatMap((f) => {
           if (failed.some((x) => x.preview === f.preview)) return [{ file: f.file, preview: f.preview, error: f.error }];
-          URL.revokeObjectURL(f.preview); // sent: its preview is no longer needed
+          URL.revokeObjectURL(f.preview); 
           return [];
         }),
       );
@@ -233,7 +233,7 @@ function Attachments({ complaint: c, onDone }) {
                   <video src={a.url} controls preload="metadata" />
                 ) : (
                   <a href={a.url} target="_blank" rel="noreferrer" title="Open full size">
-                    {/* ImageKit resizes on the fly: ?tr=w-480 serves a small copy */}
+                    
                     <img src={`${a.url}?tr=w-480`} alt={a.name} loading="lazy" />
                   </a>
                 )}
@@ -278,7 +278,7 @@ function Attachments({ complaint: c, onDone }) {
   );
 }
 
-// ---------------------------------------------------------------- admin
+
 
 function AdminPanel({ complaint: c, onDone }) {
   const queryClient = useQueryClient();
@@ -340,7 +340,7 @@ function AdminPanel({ complaint: c, onDone }) {
   );
 }
 
-// ---------------------------------------------------------------- the person who raised it
+
 
 function RaiserActions({ complaint: c, onDone }) {
   const queryClient = useQueryClient();

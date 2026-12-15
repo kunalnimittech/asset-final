@@ -16,12 +16,12 @@ import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
-// given: what you handed out (manager; asset staff see everyone's).
-// team: what the people who report to you hold right now (manager only).
+
+
 const TABS = ["hardware", "software", "given", "team"];
 
 export const Route = createFileRoute("/_authed/assets")({
-  // ?tab=software opens the software tab directly (shareable link).
+  
   validateSearch: (search) => ({ tab: TABS.includes(search.tab) ? search.tab : "hardware" }),
   beforeLoad: guard("assets"),
   loader: ({ context }) => {
@@ -44,7 +44,7 @@ function AssetsPage() {
   const isManager = user?.role === "manager";
   const showGiven = isManager || !own;
   const showTeam = isManager;
-  // A link to a tab this role doesn't have falls back to Hardware.
+  
   const active = (tab === "given" && !showGiven) || (tab === "team" && !showTeam) ? "hardware" : tab;
 
   const hardware = useQuery(hardwareQuery());
@@ -112,7 +112,7 @@ function AssetsPage() {
   );
 }
 
-// ---------------------------------------------------------------- Hardware
+
 
 function HardwareTab({ query, own, manage, canScan }) {
   const queryClient = useQueryClient();
@@ -183,7 +183,7 @@ function HardwareTab({ query, own, manage, canScan }) {
                     <tr key={a.id}>
                       <td className="fit">
                         <span className="cell-2">
-                          {/* Opens the same page as scanning the asset's label. */}
+                          
                           {a.barcode && canScan ? (
                             <Link to="/asset/$code" params={{ code: a.barcode }} className="mono-num asset-link">
                               <strong>{a.assetNo}</strong>
@@ -249,7 +249,7 @@ function HardwareTab({ query, own, manage, canScan }) {
   );
 }
 
-// ---------------------------------------------------------------- Software (employee)
+
 
 function MySoftware({ query }) {
   const list = query.data ?? [];
@@ -314,7 +314,7 @@ function MySoftware({ query }) {
   );
 }
 
-// ---------------------------------------------------------------- Software (asset staff)
+
 
 function Licenses({ query, manage }) {
   const [open, setOpen] = useState(null);
@@ -458,7 +458,7 @@ function LicenseRow({ license: l, manage, open, onToggle }) {
   );
 }
 
-// ---------------------------------------------------------------- Small parts
+
 
 function Stat({ label, Icon, value }) {
   return (
@@ -481,7 +481,7 @@ function Holder({ user }) {
   );
 }
 
-/** "12 Mar 2027", with a warning when it's close or past; "Never" for perpetual. */
+
 function Expiry({ date, daysLeft }) {
   if (!date) return <span className="muted">Never</span>;
   if (daysLeft < 0) return <span className="status-chip" data-tone="bad">Expired {formatDate(date)}</span>;
@@ -494,7 +494,7 @@ function Expiry({ date, daysLeft }) {
   return <span className="muted">{formatDate(date)}</span>;
 }
 
-/** While loading: the list's blueprint. On failure: the error. */
+
 function Loading({ query, loading }) {
   if (query.isPending) return loading;
   if (query.isError)

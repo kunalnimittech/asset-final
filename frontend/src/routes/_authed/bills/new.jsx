@@ -14,14 +14,14 @@ import "../../../features/assets/assets.css";
 import "../../../features/bills/bills.css";
 
 export const Route = createFileRoute("/_authed/bills/new")({
-  // `?workOrder=12` comes off the billing queue; `?bill=3` reopens one to change.
+  
   validateSearch: (search) => ({
     workOrder: search.workOrder ? Number(search.workOrder) : undefined,
     bill: search.bill ? Number(search.bill) : undefined,
   }),
   beforeLoad: (opts) => {
     const ctx = guard("bills")(opts);
-    // Seeing bills is one thing; raising one is another.
+    
     if (!can(opts.context.user, "bills.manage")) throw notFound();
     return ctx;
   },
@@ -49,11 +49,7 @@ const back = (
   </Link>
 );
 
-/**
- * Waits for whatever the form is being opened with, then hands it over as
- * props. The form reads them once, into its own state, so there is no effect
- * racing a refetch to overwrite what somebody has typed.
- */
+
 function NewBillPage() {
   const { workOrder: fromJob, bill: editing } = Route.useSearch();
   const queue = useQuery({ ...billQueueQuery(), enabled: Boolean(fromJob) });
@@ -91,7 +87,7 @@ function NewBillPage() {
   return <BillForm key={`${editing ?? ""}-${fromJob ?? ""}`} editing={editing} fromJob={fromJob} bill={existing.data} job={job} />;
 }
 
-/** A warranty visit usually carries one charge: the technician getting there. */
+
 const startingLines = (bill, job) => {
   if (bill) {
     return bill.lines.map((l) => ({
@@ -121,13 +117,13 @@ function BillForm({ editing, fromJob, bill, job }) {
   const [lines, setLines] = useState(() => startingLines(bill, job));
   const [error, setError] = useState("");
 
-  // Who the bill is from: the job's own contact, one the accountant picked, or
-  // the party already written onto the bill being changed.
+  
+  
   const picked = useMemo(() => (contacts.data ?? []).find((c) => String(c.id) === contactId), [contacts.data, contactId]);
   const party = job?.repairContact ?? picked ?? (bill ? { name: bill.partyName, kind: bill.partyKind, gstin: bill.partyGstin, state: bill.partyState } : null);
 
-  // A party with no GSTIN can't charge GST at all, so the choice disappears and
-  // the mode is forced — derived, not stored, so it can never fall out of step.
+  
+  
   const registered = Boolean(party?.gstin);
   const mode = registered ? taxMode || "intra" : "none";
 
@@ -184,8 +180,7 @@ function BillForm({ editing, fromJob, bill, job }) {
           save.mutate();
         }}
       >
-        {/* Pinned under the top bar: a long bill shouldn't need scrolling to
-            find the one button that keeps it. */}
+        
         <div className="bill-save">
           <p className="bill-save__why">
             <strong>{formatINR(totals.grandTotal)}</strong>

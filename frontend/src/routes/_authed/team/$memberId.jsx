@@ -34,12 +34,12 @@ export const Route = createFileRoute("/_authed/team/$memberId")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/** Still somebody's problem — the same words the lists use. */
+
 const COMPLAINT_OPEN = ["Open", "In progress"];
 const JOB_LIVE = ["Open", "In progress", "On hold"];
 const REQUEST_OPEN = ["Submitted", "In review", "Awaiting stock"];
 
-/** One person on your team: what they hold, and every record of theirs. */
+
 function MemberPage() {
   const { memberId } = Route.useParams();
   const { user } = Route.useRouteContext();
@@ -135,7 +135,7 @@ function Empty({ children }) {
   return <p className="panel__body muted">{children}</p>;
 }
 
-/** Everything with them right now, newest first. Warranty included: it decides who fixes it. */
+
 function Items({ items }) {
   return (
     <Panel title="What they hold" note="With them right now — hardware and software seats.">
@@ -198,7 +198,7 @@ function Items({ items }) {
   );
 }
 
-/** Under warranty or not: what it changes is who may be sent to fix it. */
+
 function Warranty({ row }) {
   const till = row.kind === "SOFTWARE" ? row.expiresOn : row.warrantyTill;
   if (!till) return <span className="muted">No record</span>;
@@ -211,7 +211,7 @@ function Warranty({ row }) {
   );
 }
 
-/** Theirs to read: a manager already opens their team's complaints. */
+
 function Complaints({ rows, name }) {
   return (
     <Panel title="Complaints" note="Problems they reported. Open one to follow it.">
@@ -260,7 +260,7 @@ function Complaints({ rows, name }) {
   );
 }
 
-/** Which route sent it out — the same marks the Work orders list uses. */
+
 const RouteIcon = ({ route, ...rest }) =>
   route === "internal" ? <UserRound {...rest} /> : route === "unofficial" ? <Store {...rest} /> : <Building2 {...rest} />;
 
@@ -320,11 +320,7 @@ function Jobs({ rows, name }) {
   );
 }
 
-/**
- * Their requests. A request opens only for the manager it was sent to, which
- * is how it has always worked — so one that went to somebody else is listed
- * with where it sits, and no link that would only 404.
- */
+
 function Requests({ rows, me, name }) {
   return (
     <Panel title="Requests" note="What they asked for. The ones sent to you open from here.">

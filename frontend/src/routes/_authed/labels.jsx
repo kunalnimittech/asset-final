@@ -9,8 +9,8 @@ import { AssetLabel } from "../../features/assets/AssetLabel";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 
-// Labels for many assets at once (to stick on everything the first time).
-// Asset staff only: it lists every asset.
+
+
 export const Route = createFileRoute("/_authed/labels")({
   beforeLoad: (ctx) => {
     const result = guard("assets")(ctx);

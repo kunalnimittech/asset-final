@@ -22,12 +22,12 @@ const ICON = { size: 16, strokeWidth: 1.75 };
 const EMPTY = { name: "", kind: "company", brand: "", company: "", phone: "", email: "", address: "", notes: "" };
 const TABS = [{ id: "all", label: "Everyone" }, ...KINDS.map((k) => ({ id: k.id, label: k.label }))];
 
-/** The phone book of people we call when something breaks. */
+
 function RepairContactsPage() {
   const { user } = Route.useRouteContext();
   const contacts = useQuery(repairContactsQuery);
   const [tab, setTab] = useState("all");
-  const [editing, setEditing] = useState(null); // a contact, {} for a new one, or null
+  const [editing, setEditing] = useState(null); 
   const mayEdit = can(user, "repair.manage");
 
   const all = contacts.data ?? [];
@@ -157,7 +157,7 @@ function RepairContactsPage() {
   );
 }
 
-/** Add someone, or change their details. Brand only matters for brand service. */
+
 function ContactForm({ contact, onDone }) {
   const existing = Boolean(contact.id);
   const [form, setForm] = useState({ ...EMPTY, ...Object.fromEntries(Object.entries(contact).map(([k, v]) => [k, v ?? ""])) });

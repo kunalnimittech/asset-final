@@ -1,10 +1,10 @@
 import { roleLabel } from "../../lib/access";
 import "./dev-logins.css";
 
-// DEVELOPMENT ONLY. Loaded by routes/_site/login.jsx behind import.meta.env.DEV,
-// so it never ships in a production build. These accounts exist only in the
-// local Docker database (backend: `npm run dev:seed`); keep this list in sync
-// with backend/scripts/seed-dev.js.
+
+
+
+
 const PASSWORD = "password123";
 const ACCOUNTS = [
   { name: "Asha Admin", email: "admin@dev.local", role: "admin" },
@@ -19,7 +19,7 @@ const ACCOUNTS = [
   { name: "Vikram Vendor", email: "vendor@dev.local", role: "vendor" },
 ].map((a) => ({ ...a, password: PASSWORD }));
 
-/** One click to sign in as any test role and see their menu, data and dashboard. */
+
 export default function DevLogins({ onPick, busy }) {
   return (
     <section className="dev-logins" aria-label="Development test accounts">

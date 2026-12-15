@@ -1,17 +1,17 @@
 import { PERMISSIONS } from "../../constants/permissions.js";
 import { DIAGRAMS } from "./diagrams.js";
 
-// The API, written down. Two things read this:
-//   /api/openapi.json  — the machine-readable spec (Postman, Insomnia, Swagger)
-//   /api/docs          — the page people read (docs.routes.js renders it)
-//
-// Every operation says, in plain words, what it does and who may call it.
-// Keep it next to the routes: when a route changes, change it here too.
+
+
+
+
+
+
 
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
 const arrayOf = (name) => ({ type: "array", items: ref(name) });
 
-/** One operation. `who` is the plain-English answer to "who may call this?". */
+
 const op = ({ tag, summary, who, description, params = [], body, returns, codes = {} }) => ({
   tags: [tag],
   summary,
@@ -29,7 +29,7 @@ const op = ({ tag, summary, who, description, params = [], body, returns, codes 
 const pathParam = (name, what, type = "string") => ({ name, in: "path", required: true, schema: { type }, description: what });
 const id = pathParam("id", "The record's id");
 
-// ---------------------------------------------------------------- schemas
+
 
 const schemas = {
   Error: {
@@ -272,7 +272,7 @@ const schemas = {
   },
 };
 
-// ---------------------------------------------------------------- paths
+
 
 const paths = {
   "/health": {
@@ -284,7 +284,7 @@ const paths = {
     },
   },
 
-  // ---- Users
+  
   "/users/me": {
     get: op({
       tag: "Users",
@@ -354,7 +354,7 @@ const paths = {
   },
   "/roles": { get: op({ tag: "Users", summary: "The role list", who: "anyone signed in.", description: "The seven roles and their display names." }) },
 
-  // ---- Permissions
+  
   "/permissions": {
     get: op({
       tag: "Permissions",
@@ -390,12 +390,12 @@ const paths = {
     }),
   },
 
-  // ---- Products
+  
   "/products": {
     get: op({ tag: "Catalog", summary: "The product catalog", who: "anyone signed in. Prices are removed for people without `prices.view`.", description: "Everything that can be asked for." }),
   },
 
-  // ---- Requests
+  
   "/requests": {
     get: op({
       tag: "Requests",
@@ -496,7 +496,7 @@ const paths = {
     }),
   },
 
-  // ---- Assets
+  
   "/assets/hardware": {
     get: op({
       tag: "Assets",
@@ -557,7 +557,7 @@ const paths = {
     }),
   },
 
-  // ---- Complaints
+  
   "/complaints": {
     get: op({
       tag: "Complaints",
@@ -627,7 +627,7 @@ const paths = {
     }),
   },
 
-  // ---- My team
+  
   "/team": {
     get: op({
       tag: "My team",
@@ -763,7 +763,7 @@ const paths = {
     }),
   },
 
-  // ---- Activity
+  
   "/activity": {
     get: op({
       tag: "Notifications",
@@ -790,7 +790,7 @@ const paths = {
     }),
   },
 
-  // ---- Work orders
+  
   "/work-orders": {
     get: op({
       tag: "Work orders",
@@ -917,7 +917,7 @@ const paths = {
     }),
   },
 
-  // ---- Technicians
+  
   "/repair-contacts": {
     get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage`, `complaints.assign` or `workorders.manage`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),
     post: op({
@@ -942,7 +942,7 @@ const paths = {
     }),
   },
 
-  // ---- Notifications
+  
   "/notifications": {
     get: op({
       tag: "Notifications",
@@ -982,7 +982,7 @@ const paths = {
       codes: { 201: { description: "Sent" }, 409: { description: "There is nobody else to tell" } },
     }),
   },
-  // ---- Bills
+  
   "/bills": {
     get: op({
       tag: "Bills",
@@ -1188,7 +1188,7 @@ const paths = {
   },
 };
 
-// ---------------------------------------------------------------- the spec
+
 
 export const openapi = () => ({
   openapi: "3.1.0",
@@ -1225,7 +1225,7 @@ export const openapi = () => ({
   },
   security: [{ session: [] }],
   paths,
-  // Carried in the spec so the app's Developer page can draw them too.
+  
   "x-diagrams": DIAGRAMS,
   "x-permissions": PERMISSIONS,
 });

@@ -1,16 +1,12 @@
-// Helpers for photos and videos on complaints.
 
-/** In-page camera needs getUserMedia, which browsers allow only on https (or localhost). */
+
+
 export const cameraSupported = () => typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia) && window.isSecureContext;
 
 const MAX_SIDE = 1920;
-const SHRINK_OVER = 1024 * 1024; // photos over 1 MB are made smaller
+const SHRINK_OVER = 1024 * 1024; 
 
-/**
- * A phone photo is 3 to 5 MB; at 1920 px and JPEG quality 0.85 it's about
- * 300 to 600 KB and still sharp enough to see a cracked screen. Photos the
- * browser can't draw (HEIC outside Safari) are kept as they are.
- */
+
 export async function shrinkPhoto(file) {
   if (!file.type.startsWith("image/") || file.type === "image/gif" || file.size <= SHRINK_OVER) return file;
   try {

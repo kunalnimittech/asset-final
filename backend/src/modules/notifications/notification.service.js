@@ -3,10 +3,10 @@ import { TAG, bump } from "../../lib/cache.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { USER_STATUS } from "../../constants/roles.js";
 
-// What the bell shows: this person's recent notifications, newest first.
-// Read straight from Postgres on an index ([userId, createdAt]); there is
-// nothing to cache usefully, since each person's list is their own and
-// changes the moment they open it.
+
+
+
+
 
 const PAGE = 30;
 
@@ -20,10 +20,7 @@ export async function list(user) {
   return { rows, unread };
 }
 
-/**
- * Mark as read: the ids given, everything pointing at one page (`link`, used
- * when they open that request or complaint), or all of them when neither.
- */
+
 export async function markRead(user, { ids, link } = {}) {
   const picked = Array.isArray(ids) && ids.length ? { id: { in: ids.map(Number).filter(Number.isInteger) } } : null;
   const page = typeof link === "string" && link.startsWith("/") ? { link } : null;
@@ -33,14 +30,7 @@ export async function markRead(user, { ids, link } = {}) {
   return list(user);
 }
 
-/**
- * An announcement: one message, straight into everybody's bell. Only people
- * who can sign in get it, and the person sending it is left out — they know
- * what they wrote.
- *
- * `link` is optional. Without one the bell just marks it read when opened,
- * instead of taking them somewhere.
- */
+
 export async function announce(user, { title, body, link } = {}) {
   const text = typeof title === "string" ? title.trim() : "";
   const note = typeof body === "string" ? body.trim() : "";

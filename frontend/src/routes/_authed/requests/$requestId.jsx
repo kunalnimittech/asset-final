@@ -12,15 +12,15 @@ import { StatusChip } from "../../../features/requests/StatusChip";
 import "../../../features/requests/requests.css";
 
 export const Route = createFileRoute("/_authed/requests/$requestId")({
-  // No role guard: the requester, the manager it was sent to (who may not have
-  // the Requests menu at all) and staff all open it. The API decides; someone
-  // else's request comes back "not found".
+  
+  
+  
   loader: ({ context, params }) => context.queryClient.prefetchQuery(requestQuery(params.requestId)),
   component: RequestPage,
 });
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-// Where a request is: admin -> manager -> asset manager -> handed over.
+
 const STEPS = ["Sent to admin", "Manager review", "Asset manager", "Handed over"];
 const STEP_OF = { Submitted: 0, "In review": 1, "Awaiting stock": 2, Fulfilled: 4 };
 
@@ -28,13 +28,13 @@ function RequestPage() {
   const { requestId } = Route.useParams();
   const { user } = Route.useRouteContext();
   const request = useQuery(requestQuery(requestId));
-  // Opening it clears its notification from the bell and the menu count.
+  
   useSeen(`/requests/${requestId}`);
   const queryClient = useQueryClient();
-  // Every action changes the request, the lists and (often) stock.
+  
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["requests"] }), queryClient.invalidateQueries({ queryKey: ["assets"] })]);
 
-  // Back to where they came from: a manager's list, or Requests.
+  
   const fromReview = request.data?.reportingTo?.id === user.id && request.data?.requestedBy.id !== user.id;
   const back = (
     <Link to={fromReview ? "/review" : "/requests"} className="back-link">
@@ -64,7 +64,7 @@ function RequestPage() {
   const r = request.data;
   const step = STEP_OF[r.status];
   const holder = r.status === "In review" && r.reportingTo ? `With ${r.reportingTo.name}` : r.stage;
-  // A manager's own request: the admin reviews it, no manager step.
+  
   const steps = r.adminHandles ? ["Raised", "Admin review", "Asset manager", "Handed over"] : STEPS;
   const stepAt = r.adminHandles && r.status === "Submitted" ? 1 : step;
 
@@ -187,7 +187,7 @@ function RequestPage() {
   );
 }
 
-/** Admin: send the request to a manager (suggests the requester's own manager). */
+
 function RoutePanel({ request: r, onDone }) {
   const people = useQuery(peopleQuery());
   const [managerId, setManagerId] = useState(r.reportingTo?.id ?? r.requestedBy.reportingTo?.id ?? "");
@@ -235,7 +235,7 @@ function RoutePanel({ request: r, onDone }) {
   );
 }
 
-/** One requested product, with what the viewer can do about it. */
+
 function Line({ item, request: r, onDone, canScan }) {
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState("");
@@ -243,7 +243,7 @@ function Line({ item, request: r, onDone, canScan }) {
   const still = item.quantity - item.given;
   const [serials, setSerials] = useState(() => Array(Math.max(still, 0)).fill(""));
   const software = item.product.category.kind === "SOFTWARE";
-  // Hardware: which shelf units to hand over (first ones pre-picked).
+  
   const units = item.units ?? [];
   const [picked, setPicked] = useState(() => units.slice(0, Math.max(still, 0)).map((u) => u.id));
   const pickedNow = picked.filter((id) => units.some((u) => u.id === id));
@@ -251,9 +251,9 @@ function Line({ item, request: r, onDone, canScan }) {
     setPicked((p) => {
       if (p.includes(id)) return p.filter((x) => x !== id);
       if (p.length < still) return [...p, id];
-      // Already holding as many as the line needs: the one just clicked takes
-      // the place of the oldest pick, so no row is ever dead to a click. With
-      // one needed, that makes the list behave like a set of radio buttons.
+      
+      
+      
       return [...p.slice(1), id];
     });
   const name = `${item.product.brand} ${item.product.productName}`;
@@ -458,7 +458,7 @@ function Line({ item, request: r, onDone, canScan }) {
   );
 }
 
-/** Manager or admin: reject, with a reason the employee will see. */
+
 function RejectAction({ request: r, onDone }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -498,7 +498,7 @@ function RejectAction({ request: r, onDone }) {
   );
 }
 
-/** "3 in stock" / "None in stock" / "2 free seats" / "No free seats". */
+
 function stockLabel(n, software) {
   if (software) return n > 0 ? `${n} free seat${n === 1 ? "" : "s"}` : "No free seats";
   return n > 0 ? `${n} in stock` : "None in stock";

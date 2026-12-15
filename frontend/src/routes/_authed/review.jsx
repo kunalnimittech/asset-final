@@ -22,7 +22,7 @@ const TABS = [
   { id: "done", label: "Done", test: (r) => r.status === "Fulfilled" || r.status === "Rejected" },
 ];
 
-/** A manager's list: requests an admin sent them. Open one to assign from stock or ask the asset manager. */
+
 function ReviewPage() {
   const { user } = Route.useRouteContext();
   const review = useQuery(reviewQuery());

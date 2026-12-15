@@ -23,10 +23,7 @@ export const Route = createFileRoute("/_authed/inventory")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * The asset manager's desk: what managers asked for that isn't in stock
- * (oldest first), and stock levels per product with the low ones flagged.
- */
+
 function InventoryPage() {
   const { access } = Route.useRouteContext();
   const queue = useQuery(stockQueueQuery());

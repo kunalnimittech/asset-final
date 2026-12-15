@@ -1,10 +1,10 @@
-// Demo data to try the hardware + software flow:
-//   npm run db:seed-demo              add demo licences, laptops in stock, a few assignments
-//   npm run db:seed-demo -- --remove  take all of it out again
-//
-// Everything it creates is tagged, so --remove touches nothing else:
-//   licences: notes = "Demo data"      hardware: serial numbers start with "DEMO-"
-// The software and electronics catalogs themselves come from the migrations.
+
+
+
+
+
+
+
 import { prisma } from "../src/lib/prisma-client.js";
 import { TAG as CACHE_TAG, bump } from "../src/lib/cache.js";
 import { newBarcode, recordHistory } from "../src/modules/assets/stock.js";
@@ -13,12 +13,12 @@ const TAG = "Demo data";
 const DAY = 86_400_000;
 const inDays = (n) => new Date(Date.now() + n * DAY);
 
-// [product name, type, seats, expires in N days (null = perpetual), vendor]
+
 const LICENSES = [
   ["365 Business Standard", "SUBSCRIPTION", 25, 300, "Microsoft (via Ingram)"],
   ["Workplace Standard", "SUBSCRIPTION", 40, 200, "Zoho"],
-  ["Acrobat Pro", "SUBSCRIPTION", 5, 20, "Adobe"], // expires soon: shows the warning
-  ["Creative Cloud All Apps", "SUBSCRIPTION", 2, 150, "Adobe"], // tiny: fills up fast
+  ["Acrobat Pro", "SUBSCRIPTION", 5, 20, "Adobe"], 
+  ["Creative Cloud All Apps", "SUBSCRIPTION", 2, 150, "Adobe"], 
   ["Professional", "SUBSCRIPTION", 3, 90, "Figma"],
   ["Workplace Pro", "SUBSCRIPTION", 10, 45, "Zoom"],
   ["IntelliJ IDEA Ultimate", "SUBSCRIPTION", 3, 330, "JetBrains"],
@@ -27,7 +27,7 @@ const LICENSES = [
   ["Windows 11 Pro", "PERPETUAL", 20, null, "Microsoft (OEM)"],
 ];
 
-// [product name, how many, serial prefix, warranty years]
+
 const HARDWARE = [
   ["Latitude 5440", 4, "DL5440", 3],
   ["EliteBook 840 G10", 2, "HP840", 3],
@@ -42,7 +42,7 @@ const HARDWARE = [
 ];
 
 export async function removeDemo() {
-  const licenses = await prisma.license.deleteMany({ where: { notes: TAG } }); // seats cascade
+  const licenses = await prisma.license.deleteMany({ where: { notes: TAG } }); 
   const assets = await prisma.asset.deleteMany({ where: { serialNumber: { startsWith: "DEMO-" } } });
   console.log(`Removed ${licenses.count} demo licences and ${assets.count} demo hardware items.`);
 }
@@ -58,7 +58,7 @@ export async function addDemo() {
     return p;
   };
 
-  // Licences
+  
   const made = {};
   for (const [name, type, seats, days, vendor] of LICENSES) {
     const p = await product(name);
@@ -79,12 +79,12 @@ export async function addDemo() {
     });
   }
 
-  // Who's who (assignments below, and "by" on history entries)
+  
   const people = await prisma.user.findMany({ where: { status: "Active" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true } });
   const employees = people.filter((u) => u.role === "employee").slice(0, 3);
   const admin = people.find((u) => u.role === "admin");
 
-  // Hardware in stock
+  
   const laptops = [];
   for (const [name, count, prefix, years] of HARDWARE) {
     const p = await product(name);
@@ -106,9 +106,9 @@ export async function addDemo() {
     }
   }
 
-  // A few assignments so "my assets" isn't empty: up to 3 active employees get
-  // Microsoft 365 + Zoho, the first one also a laptop; the 2-seat Creative
-  // Cloud licence is filled so "no seats left" can be tried.
+  
+  
+  
   for (const e of employees) {
     for (const lic of ["365 Business Standard", "Workplace Standard"]) {
       await prisma.licenseSeat.create({ data: { licenseId: made[lic].id, userId: e.id, assignedById: admin?.id } });
@@ -127,7 +127,7 @@ export async function addDemo() {
   console.log(employees.length ? `Assigned Microsoft 365 + Zoho to: ${employees.map((e) => e.name).join(", ")}; a laptop to ${employees[0].name}.` : "No active employees yet, so nothing was assigned. Assign from the Assets page.");
 }
 
-// Run as a script (npm run db:seed-demo); scripts/seed-dev.js imports addDemo instead.
+
 if (/[\\/]seed-demo\.js$/.test(process.argv[1] ?? "")) {
   try {
     if (process.argv.includes("--remove")) await removeDemo();

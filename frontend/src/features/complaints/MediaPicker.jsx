@@ -7,15 +7,10 @@ import { cameraSupported, shrinkPhoto } from "./media";
 
 const ACCEPTED = MEDIA_ACCEPT.split(",");
 
-/**
- * Photos and videos before they're sent: a tile per file with its preview,
- * size and (while sending) upload progress, and three ways to add one:
- * take a photo, record a video (in-page camera), or upload a file.
- * `files` = [{ file, preview, progress?, error? }]; `max` = how many may be added.
- */
+
 export function MediaPicker({ files, onChange, disabled = false, max = MAX_ATTACHMENTS }) {
   const [problem, setProblem] = useState("");
-  const [camera, setCamera] = useState(null); // "photo" | "video" | null
+  const [camera, setCamera] = useState(null); 
   const photoInput = useRef(null);
   const videoInput = useRef(null);
 
@@ -45,7 +40,7 @@ export function MediaPicker({ files, onChange, disabled = false, max = MAX_ATTAC
     onChange(files.filter((_, j) => j !== i));
   };
 
-  // In-page camera where the browser allows it; otherwise the phone's own camera.
+  
   const open = (mode) => (cameraSupported() ? setCamera(mode) : (mode === "photo" ? photoInput : videoInput).current?.click());
   const pick = (e) => {
     add([...e.target.files]);
@@ -96,7 +91,7 @@ export function MediaPicker({ files, onChange, disabled = false, max = MAX_ATTAC
             <span>Upload</span>
             <input type="file" accept={MEDIA_ACCEPT} multiple className="media__file" onChange={pick} />
           </label>
-          {/* Without the in-page camera (plain http): the device's own camera app */}
+          
           <input ref={photoInput} type="file" accept="image/*" capture="environment" className="media__file" tabIndex={-1} aria-hidden onChange={pick} />
           <input ref={videoInput} type="file" accept="video/*" capture="environment" className="media__file" tabIndex={-1} aria-hidden onChange={pick} />
         </div>

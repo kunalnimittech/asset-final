@@ -32,7 +32,7 @@ function NotHere() {
   );
 }
 
-/** One part of the app, explained. */
+
 function TopicPage() {
   const { user } = Route.useRouteContext();
   const { topic } = Route.useParams();

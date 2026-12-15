@@ -7,32 +7,28 @@ import { STATUS as COMPLAINT } from "../complaints/complaint.service.js";
 import { STATUS as REQUEST } from "../requests/request.service.js";
 import { LIVE as JOBS_LIVE } from "../work-orders/work-order.service.js";
 
-// My team: what a manager sees about the people who report to them.
-//
-// Nothing new is recorded here. It is a read of what the rest of the app
-// already holds, gathered per person, so a manager has one place to look
-// instead of four lists filtered four ways:
-//
-//   roster(me)      one row per person: what they hold, what's open for them
-//   member(me, id)  one person in full: their items, complaints, jobs, requests
-//
-// Read only, and only downwards: a manager sees their own reports and nobody
-// else's. Prices never come down here, the same as the Assets lists.
-// Managers only — nobody else has people reporting to them (user.service.js
-// refuses a reportingTo that isn't an active manager).
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const TTL = 60;
 const TAGS = [TAG.USERS, TAG.INVENTORY, TAG.COMPLAINTS, TAG.WORK_ORDERS, TAG.REQUESTS];
 
-/** Complaints and requests that are still somebody's problem. */
+
 const COMPLAINTS_OPEN = [COMPLAINT.OPEN, COMPLAINT.IN_PROGRESS];
 const REQUESTS_OPEN = [REQUEST.SUBMITTED, REQUEST.IN_REVIEW, REQUEST.AWAITING_STOCK];
 
-/**
- * Roles that have no business in a team: an admin answers to nobody here, a
- * manager's own requests go to an admin whatever their reportingTo says
- * (request.service.js, adminHandles), and a vendor is somebody outside.
- */
+
 const NOT_INVITABLE = [ROLES.ADMIN, ROLES.MANAGER, ROLES.VENDOR];
 
 const text = (v) => (typeof v === "string" ? v.trim() : "");
@@ -48,14 +44,10 @@ const productBrief = { select: { brand: true, productName: true, subcategory: { 
 
 const memberSelect = { id: true, name: true, email: true, image: true, role: true, status: true, createdAt: true };
 
-/** id -> count, from a groupBy result keyed on `field`. */
+
 const tally = (rows, field) => new Map(rows.map((r) => [r[field], r._count._all]));
 
-/**
- * One row per person reporting to this manager, each with the numbers that
- * say whether they need attention: what they hold, what's open, and what is
- * sitting in this manager's own review queue.
- */
+
 export function roster(user) {
   return cached(
     `team:roster:${user.id}`,
@@ -75,8 +67,8 @@ export function roster(user) {
           where: { requestedById: { in: ids }, reportingToId: user.id, status: REQUEST.IN_REVIEW },
           _count: { _all: true },
         }),
-        // A job hangs off a complaint, so it can't be grouped by its owner in
-        // one query: fetch the live ones and tally them here. There are few.
+        
+        
         prisma.workOrder.findMany({
           where: { status: { in: JOBS_LIVE }, complaint: { raisedById: { in: ids } } },
           select: { complaint: { select: { raisedById: true } } },
@@ -109,7 +101,7 @@ export function roster(user) {
   );
 }
 
-/** Nobody reads another manager's team: it isn't a 403, it simply isn't theirs. */
+
 async function assertMine(user, id) {
   const p = await prisma.user.findUnique({ where: { id: String(id) }, select: { ...memberSelect, reportingToId: true } });
   if (!p || p.reportingToId !== user.id) throw ApiError.notFound("That person isn't on your team");
@@ -117,11 +109,7 @@ async function assertMine(user, id) {
   return rest;
 }
 
-/**
- * One person in full: everything they hold now, and every record of theirs
- * that a manager is already allowed to open. Read only — the actions stay on
- * the complaint, the request and the job.
- */
+
 export async function member(user, idParam) {
   const found = await assertMine(user, idParam);
   const id = found.id;
@@ -203,7 +191,7 @@ export async function member(user, idParam) {
           })),
         ].sort((x, y) => new Date(y.since ?? 0) - new Date(x.since ?? 0)),
         complaints,
-        // What was asked for, at a glance — the same line the Requests list shows.
+        
         requests: requests.map(({ items, ...r }) => ({
           ...r,
           summary: items.map((i) => `${i.quantity > 1 ? `${i.quantity} × ` : ""}${i.product.brand} ${i.product.productName}`).join(", "),
@@ -216,23 +204,23 @@ export async function member(user, idParam) {
   );
 }
 
-// ---------------------------------------------------------------- invitations
-//
-// An admin setting USER.reportingTo in Setup → Users is untouched and is still
-// the way somebody is moved between teams. This is the other direction: the
-// manager asks, and the person themselves says yes, because accepting changes
-// where their own work goes — their requests come to that manager to review,
-// and their complaints become theirs to follow.
-//
-// Only somebody with no manager yet can be asked. A manager cannot pull anyone
-// off another manager's team; that stays an admin's call.
+
+
+
+
+
+
+
+
+
+
 
 export const INVITE = Object.freeze({
   PENDING: "Pending",
   ACCEPTED: "Accepted",
   DECLINED: "Declined",
-  WITHDRAWN: "Withdrawn", // the manager took it back
-  LAPSED: "Lapsed", // it stopped being possible before it was answered
+  WITHDRAWN: "Withdrawn", 
+  LAPSED: "Lapsed", 
 });
 
 const NOTE_MAX = 300;
@@ -247,7 +235,7 @@ const inviteSelect = {
   user: { select: { ...person.select, role: true } },
 };
 
-/** Who this manager may ask: active, no manager yet, and in a role that has one. */
+
 export function invitable(user) {
   return cached(
     `team:invitable:${user.id}`,
@@ -259,8 +247,8 @@ export function invitable(user) {
           reportingToId: null,
           role: { notIn: NOT_INVITABLE },
           id: { not: user.id },
-          // Somebody already asked by this manager and still waiting is not
-          // offered again — the Send would only be refused.
+          
+          
           invitesGot: { none: { managerId: user.id, status: INVITE.PENDING } },
         },
         orderBy: { name: "asc" },
@@ -270,7 +258,7 @@ export function invitable(user) {
   );
 }
 
-/** What this manager has asked, newest first: waiting, and what was answered. */
+
 export function sent(user) {
   return cached(
     `team:invites:sent:${user.id}`,
@@ -280,14 +268,7 @@ export function sent(user) {
   );
 }
 
-/**
- * What is waiting on me. Anybody signed in has this; almost always empty.
- *
- * An invitation that can no longer be accepted is left out rather than shown
- * and then refused: once they have a manager — by accepting somebody else's
- * invitation, or because an admin set it — nothing is still waiting on them.
- * accept() checks the same thing again, for a POST that skips this list.
- */
+
 export function waitingFor(user) {
   return cached(
     `team:invites:mine:${user.id}`,
@@ -298,8 +279,8 @@ export function waitingFor(user) {
           userId: user.id,
           status: INVITE.PENDING,
           manager: { status: USER_STATUS.ACTIVE, role: ROLES.MANAGER },
-          // Their own role can change while it waits, and three roles don't
-          // report to a manager at all.
+          
+          
           user: { reportingToId: null, role: { notIn: NOT_INVITABLE } },
         },
         orderBy: { id: "desc" },
@@ -309,7 +290,7 @@ export function waitingFor(user) {
   );
 }
 
-/** A manager asks somebody to join. Nothing about them changes until they accept. */
+
 export async function invite(user, { userId, note } = {}) {
   const id = text(userId);
   if (!id) throw ApiError.badRequest("Say who you're inviting");
@@ -332,14 +313,14 @@ export async function invite(user, { userId, note } = {}) {
   try {
     row = await prisma.teamInvite.create({ data: { managerId: user.id, userId: id, note: line || null }, select: inviteSelect });
   } catch (err) {
-    // team_invite_one_pending_per_pair: two tabs both pressed Send.
+    
     if (err?.code === "P2002") throw ApiError.conflict(`You've already asked ${them.name}. They haven't answered yet.`);
     throw err;
   }
   await bump(TAG.TEAM_INVITES);
 
-  // No actorId: this is news for them about something the manager did, and
-  // they are not the manager, so nothing is filtered out.
+  
+  
   await notify([id], {
     kind: "team",
     title: `${user.name} invited you to join their team`,
@@ -350,7 +331,7 @@ export async function invite(user, { userId, note } = {}) {
   return row;
 }
 
-/** Only the one who asked can take it back, and only while it is unanswered. */
+
 export async function withdraw(user, idParam) {
   const id = toId(idParam, "Invitation");
   const row = await prisma.teamInvite.findUnique({ where: { id }, select: { id: true, managerId: true, status: true, user: { select: { name: true } } } });
@@ -361,17 +342,7 @@ export async function withdraw(user, idParam) {
   return out;
 }
 
-/**
- * The person says yes. This is the only place outside Setup → Users that
- * writes USER.reportingTo.
- *
- * Either side may have changed while the invitation sat there — an admin may
- * have given them a manager, or the manager's account may be switched off — so
- * it is checked again here. Marking the invitation Lapsed has to happen
- * outside the transaction that writes reportingTo: a throw inside it rolls
- * back, and the Lapsed would be rolled back with it, leaving the invitation
- * Pending and the next one blocked by the one-pending-per-pair index.
- */
+
 export async function accept(user, idParam) {
   const id = toId(idParam, "Invitation");
   const row = await load(user, id);
@@ -386,8 +357,8 @@ export async function accept(user, idParam) {
       ? `You are already on ${manager?.name ?? "that manager"}'s team`
       : me?.reportingToId
         ? "You have a manager now, so this invitation no longer applies. An admin can move you in Setup → Users."
-        : // Accepting writes a reporting line, and an admin, a manager or a
-          // vendor having one is not something the rest of the app expects.
+        : 
+          
           NOT_INVITABLE.includes(me?.role)
           ? `Your role changed to ${me.role}, which doesn't report to a manager, so this invitation no longer applies.`
           : !manager || manager.status !== USER_STATUS.ACTIVE
@@ -402,20 +373,20 @@ export async function accept(user, idParam) {
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    // Two accepts at once, or an admin assigning them in the same moment: the
-    // last word is this read, inside the transaction.
+    
+    
     const fresh = await tx.user.findUnique({ where: { id: user.id }, select: { reportingToId: true } });
     if (fresh?.reportingToId) throw ApiError.conflict("You have a manager now, so this invitation no longer applies.");
 
     await tx.user.update({ where: { id: user.id }, data: { reportingToId: row.managerId } });
     const out = await tx.teamInvite.update({ where: { id }, data: { status: INVITE.ACCEPTED, respondedAt: new Date() }, select: inviteSelect });
-    // Anything else still waiting on them is moot now.
+    
     await tx.teamInvite.updateMany({ where: { userId: user.id, status: INVITE.PENDING }, data: { status: INVITE.LAPSED, respondedAt: new Date() } });
     return out;
   });
 
-  // Their manager is part of many cached lists (requests, complaints, jobs),
-  // and every one of those depends on the USERS tag.
+  
+  
   await bump(TAG.USERS, TAG.TEAM_INVITES);
 
   await notify([row.managerId], {
@@ -425,7 +396,7 @@ export async function accept(user, idParam) {
     link: "/team",
     actorId: user.id,
   });
-  // The org chart is the admin's to keep straight, so they are told it moved.
+  
   await notifyPermission("users.manage", {
     kind: "notice",
     title: `${user.name} now reports to ${result.manager.name}`,
@@ -436,7 +407,7 @@ export async function accept(user, idParam) {
   return result;
 }
 
-/** The person says no. The manager is told, and may ask again later. */
+
 export async function decline(user, idParam) {
   const id = toId(idParam, "Invitation");
   const row = await load(user, id);
@@ -452,7 +423,7 @@ export async function decline(user, idParam) {
   return out;
 }
 
-/** An invitation that is mine to answer, or nothing at all. */
+
 async function load(user, id) {
   const row = await prisma.teamInvite.findUnique({ where: { id }, select: { id: true, userId: true, managerId: true, status: true } });
   if (!row || row.userId !== user.id) throw ApiError.notFound("Invitation not found");

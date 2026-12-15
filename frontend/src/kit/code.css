@@ -1,4 +1,4 @@
-/* Code (code.tsx). */
+
 
 @layer stageshow {
   .ss-code {
@@ -25,7 +25,7 @@
     --ss-code-fn: var(--ss-text-strong);
   }
 
-  /* Lines not yet shown are laid out but hidden, so streaming never reflows */
+  
   .ss-code__line {
     display: flex;
     padding-right: 12px;
@@ -46,7 +46,7 @@
     color: var(--ss-text-faint);
   }
 
-  /* Wide enough that the + or − stands clear of the code after it */
+  
   .ss-code__mark {
     flex-shrink: 0;
     width: 16px;
@@ -60,8 +60,7 @@
     white-space: pre;
   }
 
-  /* A line longer than the block fades at its right edge, never cut hard;
-     the diff tint behind it still runs the full width */
+  
   .ss-code__text[data-over] {
     mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
   }

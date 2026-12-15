@@ -30,7 +30,7 @@ const STATES = [
   { id: "all", label: "All", test: () => true },
 ];
 
-/** Who the bill is from. */
+
 const PartyIcon = ({ kind, ...rest }) => (kind === "unofficial" ? <Store {...rest} /> : <Building2 {...rest} />);
 
 function BillsPage() {

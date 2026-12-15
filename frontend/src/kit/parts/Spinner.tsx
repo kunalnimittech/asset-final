@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import './Spinner.css'
 
-/** A pending indicator: a thin arc turning, in the current color. Holds still under reduced motion. Swap it for a `Check` when the thing finishes. */
+
 export function Spinner({ size = 14, className, style, ...rest }: { size?: number; className?: string; style?: CSSProperties } & Record<`data-${string}`, unknown>) {
   return (
     <svg {...rest} className={`ss-spinner${className ? ` ${className}` : ''}`} viewBox="0 0 16 16" width={size} height={size} style={style} aria-hidden>

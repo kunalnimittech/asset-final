@@ -12,10 +12,7 @@ export const Route = createFileRoute("/_authed/scan")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * What a scan or a typed code means: our label link (…/asset/NT-…), a bare
- * barcode (NT-…), or an asset number (AST-…). Returns the code, or null.
- */
+
 function codeFrom(text) {
   const t = String(text ?? "").trim();
   const fromUrl = t.match(/\/asset\/([A-Za-z0-9-]+)\/?$/);
@@ -24,12 +21,7 @@ function codeFrom(text) {
   return null;
 }
 
-/**
- * Scan an asset label. Three ways in:
- *  - the phone's own camera app (the QR is a link, so it opens the asset page directly)
- *  - this page's camera (browsers with the BarcodeDetector API: Chrome, Edge, Android)
- *  - typing the code, or a USB/Bluetooth barcode scanner (it types the code + Enter)
- */
+
 function ScanPage() {
   const navigate = useNavigate();
   const [typed, setTyped] = useState("");
@@ -65,7 +57,7 @@ function ScanPage() {
             const found = await detector.detect(video);
             if (found[0]?.rawValue && open(found[0].rawValue)) return;
           } catch {
-            /* a frame that couldn't be read; try the next one */
+            void detector;
           }
           setTimeout(tick, 250);
         };
@@ -79,8 +71,6 @@ function ScanPage() {
       stop = true;
       stream?.getTracks().forEach((t) => t.stop());
     };
-    // open() only navigates; it doesn't need to restart the camera.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scanning]);
 
   return (

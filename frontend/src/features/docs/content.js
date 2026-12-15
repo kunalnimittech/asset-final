@@ -14,20 +14,20 @@ import {
 } from "lucide-react";
 import { can } from "../../lib/access";
 
-// The product guide, in plain Hinglish — for the people who use the app, not
-// for developers. (The API lives on the Developer page.)
-//
-// Blocks a topic can hold:
-//   { h }      a heading
-//   { p }      a paragraph
-//   { steps }  a numbered list
-//   { dia }    a picture, as plain text
-//   { note }   a highlighted line worth remembering
-//   { table }  { head: [], rows: [[]] }
-//   { links }  [{ to, label }]  — where to go in the app
+
+
+
+
+
+
+
+
+
+
+
 
 export const TOPICS = [
-  // ------------------------------------------------------------------ start
+  
   {
     id: "shuruaat",
     title: "Shuruaat",
@@ -81,7 +81,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ requests
+  
   {
     id: "requests",
     title: "Requests — kuch maangna",
@@ -135,7 +135,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ approvals
+  
   {
     id: "approvals",
     title: "Approvals aur To review",
@@ -192,7 +192,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ my team
+  
   {
     id: "team",
     title: "My team — apni team par nazar",
@@ -279,7 +279,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ assets
+  
   {
     id: "assets",
     title: "Assets — kiske paas kya hai",
@@ -336,7 +336,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ inventory
+  
   {
     id: "inventory",
     title: "Inventory — stock",
@@ -361,7 +361,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ complaints
+  
   {
     id: "complaints",
     title: "Complaints — problem batana",
@@ -418,7 +418,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ work orders
+  
   {
     id: "work-orders",
     title: "Work orders — kaam ka parcha",
@@ -551,7 +551,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ bills
+  
   {
     id: "bills",
     title: "Bills — bahar wale ka kharcha",
@@ -688,7 +688,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ notifications
+  
   {
     id: "notifications",
     title: "Notifications aur counts",
@@ -742,7 +742,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ users
+  
   {
     id: "users",
     title: "Log aur unki permissions",
@@ -797,7 +797,7 @@ export const TOPICS = [
     ],
   },
 
-  // ------------------------------------------------------------------ account
+  
   {
     id: "account",
     title: "Apna account",
@@ -825,7 +825,7 @@ export const TOPICS = [
 
 export const topicById = (id) => TOPICS.find((t) => t.id === id);
 
-/** A role sees the common guide plus its own guide. Managers also see employee guides. */
+
 export function topicsForUser(user) {
   if (!user) return [];
   if (user.role === "admin") return TOPICS;

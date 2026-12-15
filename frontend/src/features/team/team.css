@@ -1,15 +1,11 @@
-/* ---- My team: a manager's own people ---- */
-/* Only what the shared sheets don't already give: the identity cell that opens
-   a person, the page head on their own page, and the two small marks the
-   tables need. Everything else is .table--assets, .stat and .panel. */
+
+
 
 .team-stats {
   margin-bottom: 20px;
 }
 
-/* The person cell: the whole name and email open them, so the hit area is the
-   cell, not just the words. A link, so no hover surface of its own — the row
-   carries that. */
+
 .team-who {
   display: inline-flex;
   align-items: center;
@@ -27,7 +23,7 @@
   color: var(--accent-text);
 }
 
-/* The chevron at the end of a row: quiet until the row is under the pointer. */
+
 .team-open {
   display: inline-flex;
   align-items: center;
@@ -59,14 +55,13 @@
   background: var(--accent-soft);
 }
 
-/* A zero is still a number, not a dash — but it is not news either, so it
-   drops to the quiet ink and the normal weight while a real count stays bold. */
+
 .table--team [data-zero] {
   font-weight: 400;
   color: var(--ink-3);
 }
 
-/* The role, and only when it matters, that the account is switched off. */
+
 .team-role {
   display: inline-flex;
   align-items: center;
@@ -77,8 +72,7 @@
   width: 26%;
 }
 
-/* Their own page: the avatar and the name read as one object, so the title
-   sits against the face rather than above it. */
+
 .team-head {
   display: flex;
   align-items: center;
@@ -98,7 +92,7 @@
   font-size: 13.5px;
 }
 
-/* Under warranty or lapsed: the one fact that decides who may be sent to fix it. */
+
 .team-warranty {
   display: inline-flex;
   align-items: center;
@@ -115,7 +109,7 @@
   color: var(--ok);
 }
 
-/* Who the job went to: the route's mark, then the name. */
+
 .team-route {
   display: inline-flex;
   align-items: flex-start;
@@ -128,7 +122,7 @@
   color: var(--ink-3);
 }
 
-/* ---- Invitations: a manager asking, and the person answering ---- */
+
 
 .inv-list {
   margin: 0;
@@ -136,7 +130,7 @@
   list-style: none;
 }
 
-/* One invitation: face, who, the line they wrote, then the answer. */
+
 .inv-row {
   display: flex;
   align-items: center;
@@ -161,7 +155,7 @@
   color: var(--ink-2);
 }
 
-/* The manager's list: their note takes the middle, the button sits at the end. */
+
 .inv-row > .btn {
   flex: none;
   margin-left: auto;
@@ -172,7 +166,7 @@
   margin-left: 12px;
 }
 
-/* The person's own card: the sentence leads, the two answers sit together. */
+
 .inv-row--card {
   align-items: flex-start;
   padding: 18px 24px;
@@ -203,7 +197,7 @@
   gap: 8px;
 }
 
-/* It is waiting on them, so it reads as the one live thing on the page. */
+
 .inv-card {
   margin-bottom: 20px;
   box-shadow: inset 0 0 0 1px var(--accent-soft);

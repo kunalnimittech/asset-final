@@ -29,16 +29,16 @@ import { after, before, beat, LEAD, STEP, useInView, usePictureWidth } from "./h
 import { useTheme } from "../../lib/theme";
 import "./feature-grid.css";
 
-// NimitTech Assets — the features section, a ruled bento with dashed dividers.
-//
-//   Tile       Span   Kind        The one thing                           Moves
-//   Register   2 × 1  Hero UI     the asset register, one laptop handed   status turns Assigned, holder appears
-//   Sheets     1 × 1  Stat        "0" spreadsheets                        counts down from 6
-//   Lifecycle  1 × 1  Diagram     procured → retired, one live stage      the line fills to Assigned
-//   Service    2 × 1  Component   the service schedule                    the jobs draw in, one flags due
-//   Kinds      3 × 1  Collection  asset categories, bleeding off          the rows drift apart
-//
-// Wide: 2 + 1, 1 + 2, then the band — the two middle rows mirror each other.
+
+
+
+
+
+
+
+
+
+
 
 const ACCENT = "#1f5eff";
 
@@ -57,7 +57,7 @@ function Tile({ area, title, children, picture }) {
   );
 }
 
-/* ---------------- Register (hero) ---------------- */
+
 
 const ROWS = [
   { name: 96, tag: 44, holder: 70 },
@@ -186,7 +186,7 @@ function RegisterTile() {
   );
 }
 
-/* ---------------- Sheets (stat) ---------------- */
+
 
 function SheetsTile() {
   const reduced = useReducedMotion();
@@ -207,7 +207,7 @@ function SheetsTile() {
   );
 }
 
-/* ---------------- Lifecycle (diagram) ---------------- */
+
 
 const STAGES = ["Procured", "In stock", "Assigned", "In repair", "Retired"];
 const LIVE = 2;
@@ -245,10 +245,10 @@ function LifecycleTile() {
   );
 }
 
-/* ---------------- Service (component) ---------------- */
+
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-// Each job: start and length in months (0–6); one is real and due soon
+
 const JOBS = [
   { at: 0.4, len: 1.1, label: 92 },
   { at: 2.05, len: 0.8, real: true },
@@ -313,7 +313,7 @@ function ServiceTile() {
   );
 }
 
-/* ---------------- Kinds (collection) ---------------- */
+
 
 const KINDS = [
   [[Laptop, "Laptops"], [Monitor, "Monitors"], [Smartphone, "Phones"], [KeyRound, "Software licences"], [Car, "Vehicles"], [Sofa, "Furniture"], [Server, "Servers"], [Printer, "Printers"], [ScanLine, "Scanners"], [IdCard, "Access cards"], [Zap, "Generators"], [Tv, "Displays"]],

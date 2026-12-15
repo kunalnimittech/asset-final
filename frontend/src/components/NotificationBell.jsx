@@ -10,7 +10,7 @@ import "./notifications.css";
 const ICON = { size: 16, strokeWidth: 1.75 };
 const KIND_ICON = { request: ClipboardList, complaint: MessageSquareWarning, notice: Megaphone, work_order: Wrench, team: Users, bill: ReceiptIndianRupee };
 
-/** "3 min ago", "2 h ago", "Tue" — short enough to sit beside the title. */
+
 function ago(iso) {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   if (mins < 1) return "just now";
@@ -20,7 +20,7 @@ function ago(iso) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-/** The bell in the top bar: a count, and a list that opens the thing it's about. */
+
 export function NotificationBell({ user }) {
   const [open, setOpen] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -31,8 +31,8 @@ export function NotificationBell({ user }) {
   const queryClient = useQueryClient();
   const { data } = useQuery(notificationsQuery());
 
-  // An announcement goes to everybody at once, so it is kept behind its own
-  // permission and asks before sending.
+  
+  
   const announce = useMutation({
     mutationFn: () => api("/notifications/announce", { method: "POST", body: { title, body: note } }),
     onSuccess: () => {
@@ -64,7 +64,7 @@ export function NotificationBell({ user }) {
 
   const openOne = (n) => {
     if (!n.readAt) read.mutate([n.id]);
-    // An announcement has nowhere to go: reading it is the whole point.
+    
     if (!n.link) return;
     setOpen(false);
     navigate({ to: n.link });

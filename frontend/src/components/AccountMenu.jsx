@@ -9,18 +9,14 @@ import "./account-menu.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * The signed-in user's menu: who you are, where to go, and Sign out.
- * `variant="avatar"` is a round trigger for a header; `variant="card"` is the
- * full-width name-and-email trigger at the foot of the app sidebar.
- */
+
 export function AccountMenu({ user, variant = "avatar", showDashboard = false }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const signOut = useSignOut();
 
-  // The other accounts signed in on this device (better-auth multi-session).
-  // Only asked for once the menu is open: nobody needs it before that.
+  
+  
   const { data: devices } = useQuery({
     queryKey: ["device-sessions"],
     enabled: open,
@@ -34,8 +30,8 @@ export function AccountMenu({ user, variant = "avatar", showDashboard = false })
   });
   const others = (devices ?? []).filter((d) => d.user?.id && d.user.id !== user.id);
 
-  // Switching reloads the page on purpose: every cached list, count and
-  // notification belongs to the account being left behind.
+  
+  
   const switchTo = useMutation({
     mutationFn: async (sessionToken) => {
       const { authClient } = await import("../lib/auth-client");

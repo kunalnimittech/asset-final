@@ -26,7 +26,7 @@ function ProfilePage() {
     },
     onSuccess: async () => {
       await queryClient.fetchQuery({ ...sessionQuery(), staleTime: 0 });
-      router.invalidate(); // refresh the route context's user too
+      router.invalidate(); 
     },
   });
 

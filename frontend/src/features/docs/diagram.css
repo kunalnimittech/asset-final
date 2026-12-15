@@ -1,5 +1,4 @@
-/* Relationship diagrams use SVG nodes and connectors, retaining legible text
-   on small screens by scrolling inside the diagram rather than scaling down. */
+
 
 .dg {
   margin: 20px 0;

@@ -1,4 +1,4 @@
-/* Camera */
+
 
 @property --ss-feather {
   syntax: '<length>';
@@ -7,8 +7,7 @@
 }
 
 @layer stageshow {
-  /* The camera's frame: clips the zoomed scene and feathers its edges while
-     zoomed (the feather eases in and out with the move) */
+  
   .ss-camera-view {
     position: absolute;
     inset: 0;

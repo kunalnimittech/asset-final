@@ -3,8 +3,8 @@ import * as repair from "./repair.service.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { requirePermission } from "../../lib/permissions.js";
 
-// /api/repair-contacts — who we call when something breaks.
-// Reading it is also what the complaint's "send for repair" picker needs.
+
+
 const router = Router();
 
 router.use(requireAuth);

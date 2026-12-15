@@ -11,23 +11,11 @@ import { StatusChip } from "../requests/StatusChip";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * The jobs on this complaint, and the form that raises the next one.
- *
- * The complaint is what the employee reported; a WORK ORDER is what somebody
- * was told to do about it. Raising one is two questions, in order:
- *
- *   1. in-house, or an outside repair contact?
- *   2. outside: in warranty -> the brand's service;
- *               out of warranty -> an authorised centre or a local shop.
- *
- * The warranty is read from the asset, so step 2 only ever offers what is
- * actually allowed.
- */
+
 export function WorkOrderPanel({ complaint: c, onDone }) {
   const jobs = c.workOrders ?? [];
   const live = jobs.some((w) => LIVE.includes(w.status));
-  // A manager reading their team's complaint sees the jobs but raises nothing.
+  
   const mayRaise = Boolean(c.can?.assign);
   const [raising, setRaising] = useState(mayRaise && jobs.length === 0);
 
@@ -78,11 +66,11 @@ export function WorkOrderPanel({ complaint: c, onDone }) {
   );
 }
 
-/** Who the route sends it to. */
+
 const RouteIcon = ({ route, ...rest }) =>
   route === "internal" ? <UserRound {...rest} /> : route === "unofficial" ? <Store {...rest} /> : <Building2 {...rest} />;
 
-/** One job: its number, where it went, who has it, how far along. */
+
 function JobRow({ job: w }) {
   const who = w.repairContact?.name ?? w.assignee?.name ?? "Nobody yet";
   return (
@@ -115,11 +103,11 @@ function RaiseForm({ complaint: c, onCancel, onDone }) {
   const contacts = useQuery({ ...repairContactsQuery, enabled: outside });
   const people = useQuery({ ...peopleQuery(), enabled: !outside });
 
-  // In warranty, the brand covers it, so that is the only outside route.
+  
   const inWarranty = Boolean(c.warranty?.under);
   const route = outside ? (inWarranty ? "warranty" : kindRoute) : "internal";
   const wanted = ROUTE_KIND[route];
-  // The brand's own people first when we know the make.
+  
   const list = (contacts.data ?? [])
     .filter((t) => t.kind === wanted && t.status === "Active")
     .sort((a, b) => Number(b.brand === c.warranty?.brand) - Number(a.brand === c.warranty?.brand) || a.name.localeCompare(b.name));

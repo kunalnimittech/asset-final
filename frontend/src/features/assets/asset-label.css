@@ -1,5 +1,4 @@
-/* The asset sticker: 62 x 29 mm (a common thermal label), QR on the left.
-   Always black on white, in both themes, because that's what gets printed. */
+
 .asset-label {
   display: grid;
   grid-template-columns: 25mm minmax(0, 1fr);
@@ -72,7 +71,7 @@
   letter-spacing: 0.02em;
 }
 
-/* Printing: only what's inside .print-area, nothing of the app around it. */
+
 @media print {
   @page {
     margin: 8mm;

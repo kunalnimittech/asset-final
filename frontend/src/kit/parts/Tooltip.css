@@ -1,4 +1,4 @@
-/* Tooltip */
+
 
 @layer stageshow {
   .ss-tooltip {
@@ -34,7 +34,7 @@
     transform: translate(-50%, -100%);
   }
 
-  /* Centered on its letters, not its line box */
+  
   .ss-tooltip__label {
     display: block;
     text-box: trim-both cap alphabetic;

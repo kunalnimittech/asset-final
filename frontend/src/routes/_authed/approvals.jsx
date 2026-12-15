@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authed/approvals")({
 });
 
 const ICON = { size: 16, strokeWidth: 1.75 };
-// A manager's own request has no one above it, so it comes to the admin to review.
+
 const yours = (r) => r.adminHandles && (r.status === "Submitted" || (r.status === "In review" && !r.reportingTo));
 const TABS = [
   { id: "new", label: "Needs a manager", test: (r) => r.status === "Submitted" && !r.adminHandles },
@@ -35,7 +35,7 @@ const EMPTY = {
   open: ["Nothing in progress", "Requests with a manager or waiting on stock show up here until they're done."],
 };
 
-/** Admin: every new request waits here until someone picks the manager who reviews it. */
+
 function ApprovalsPage() {
   const requests = useQuery(requestsQuery());
   const [tab, setTab] = useState("new");
@@ -87,13 +87,13 @@ function ApprovalsPage() {
   );
 }
 
-/** Pick a manager (their own manager is suggested) and send it. */
+
 function SendTo({ request: r }) {
   const people = useQuery(peopleQuery());
   const queryClient = useQueryClient();
   const [managerId, setManagerId] = useState(r.requestedBy.reportingTo?.id ?? "");
-  // Somebody who could review this one. Until there is one, the request stays
-  // with the admin — who can open it and hand the stock over themselves.
+  
+  
   const managers = (people.data ?? []).filter((p) => isManager(p) && p.id !== r.requestedBy.id);
   const send = useMutation({
     mutationFn: () => api(`/requests/${r.id}/route`, { method: "POST", body: { managerId } }),

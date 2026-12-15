@@ -5,12 +5,12 @@ import { requireAuth } from "../../middleware/auth.js";
 import { requirePermission } from "../../lib/permissions.js";
 import { isDev } from "../../config/env.js";
 
-// /api/openapi.json  the spec, for Postman, Insomnia, Swagger, codegen
-// /api/docs          the same thing as a page people can read
-//
-// The page is built here from the spec, with no script from anywhere else, so
-// it works offline and cannot break because a CDN moved. On a live server you
-// have to be signed in to read it; on your laptop it is open.
+
+
+
+
+
+
 
 const router = Router();
 const gate = isDev
@@ -22,11 +22,11 @@ router.get("/docs", gate, (_req, res) => res.type("html").send(page(openapi())))
 
 export default router;
 
-// ---------------------------------------------------------------- rendering
+
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** The little markdown the descriptions use: **bold**, `code`, - bullets, blank lines. */
+
 function text(md = "") {
   const inline = (s) =>
     esc(s)
@@ -51,7 +51,7 @@ function text(md = "") {
   return out.join("");
 }
 
-/** A request or response body, as an indented list of fields. */
+
 function shape(schema, spec, depth = 0) {
   if (!schema) return "";
   if (schema.$ref) {

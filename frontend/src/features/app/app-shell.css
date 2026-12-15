@@ -1,4 +1,4 @@
-/* The signed-in app: sidebar + top bar + page, full width, both themes. */
+
 .app {
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr);
@@ -7,11 +7,9 @@
   background: var(--surface);
 }
 
-/* ---- Sidebar ---- */
 
-/* Full height of the screen as it is right now (dvh), not the small viewport
-   (svh): when a phone or tablet hides its address bar while scrolling, the
-   screen grows, and an svh sidebar stopped short, showing its edge. */
+
+
 .app-side {
   position: sticky;
   top: 0;
@@ -97,7 +95,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* ---- Top bar and page ---- */
+
 
 .app-main-col {
   display: flex;
@@ -135,8 +133,7 @@
   margin-left: auto;
 }
 
-/* Fills the main column with the same side padding as the top bar, so the
-   page's left and right edges line up with the title and the theme button. */
+
 .app-content {
   width: 100%;
   padding: clamp(24px, 3.5vw, 48px) clamp(16px, 3vw, 40px) 64px;
@@ -146,7 +143,7 @@
   display: none;
 }
 
-/* ---- Phones and small tablets: the sidebar becomes a drawer ---- */
+
 
 @media (max-width: 900px) {
   .app {
@@ -157,8 +154,7 @@
     position: fixed;
     z-index: 40;
     inset: 0 auto 0 0;
-    /* Stretch top to bottom (inset) instead of a fixed height, so the drawer
-       always reaches the bottom of the screen, address bar shown or not. */
+    
     height: auto;
     width: min(280px, 84vw);
     transform: translateX(-100%);
@@ -193,7 +189,7 @@
   }
 }
 
-/* ---- Page building blocks ---- */
+
 
 .page-head {
   margin-bottom: 28px;
@@ -263,7 +259,7 @@
   color: #16a34a !important;
 }
 
-/* Stat strip: one frame, cells split by dashed lines (the site's bento motif) */
+
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -418,7 +414,7 @@
   flex: 1;
 }
 
-/* Settings: theme choice as two cards */
+
 .choice {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 200px));
@@ -500,7 +496,7 @@
   color: var(--ink-2);
 }
 
-/* ---- RBAC bits: users table, role picker (.access-chip lives in account-menu.css) ---- */
+
 
 .table__who .access-chip {
   margin-top: 0;
@@ -582,9 +578,7 @@
   font-weight: 500;
 }
 
-/* The chevron is drawn here rather than left to the browser: a native one sits
-   hard against the right edge, out of line with every other glyph in the
-   column (a date picker's calendar, a search icon, a row's chip). */
+
 .select {
   height: 34px;
   padding: 0 30px 0 10px;
@@ -599,7 +593,7 @@
   cursor: pointer;
 }
 
-/* Edge and old Firefox keep their own arrow on top of ours without this */
+
 .select::-ms-expand {
   display: none;
 }
@@ -614,7 +608,7 @@
   outline-offset: 1px;
 }
 
-/* ---- Setup: add user, status, compact row actions ---- */
+
 
 .access-chip--inline {
   margin: 0 0 0 8px;
@@ -632,8 +626,7 @@
   font-size: 13px;
 }
 
-/* A select inside a form field matches the text inputs' height, radius and
-   padding, so a column of fields reads as one shape whichever it is. */
+
 .select--field {
   width: 100%;
   height: 42px;
@@ -655,7 +648,7 @@
   }
 }
 
-/* A small count on a menu item (e.g. requests waiting for your review) */
+
 .app-nav-item__count {
   min-width: 20px;
   height: 20px;
@@ -671,7 +664,7 @@
   color: #fff;
 }
 
-/* A role tile that also filters the list under it */
+
 .stat--pick {
   width: 100%;
   border-top: 0;

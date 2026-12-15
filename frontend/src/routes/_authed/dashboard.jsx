@@ -18,12 +18,12 @@ import { SkeletonList } from "../../components/Skeleton";
 export const Route = createFileRoute("/_authed/dashboard")({
   beforeLoad: guard("dashboard"),
   loader: ({ context }) => {
-    // Only ask for what this person is allowed to open.
+    
     if (accessFor(context.user, "requests")) context.queryClient.prefetchQuery(requestsQuery());
     if (accessFor(context.user, "assets")) context.queryClient.prefetchQuery(hardwareQuery());
-    // Everyone has their own activity, whatever their role.
+    
     context.queryClient.prefetchQuery(activityQuery());
-    // A manager may have asked them to join their team. Usually empty.
+    
     context.queryClient.prefetchQuery(myInvitesQuery());
   },
   component: DashboardPage,
@@ -39,8 +39,8 @@ function DashboardPage() {
   const requestAccess = accessFor(user, "requests");
   const assetAccess = accessFor(user, "assets");
   const seesAllAssets = assetAccess === "full" || assetAccess === "view";
-  // Whoever looks after everyone's requests gets the org list; everybody else
-  // gets their own activity, which is the only thing that means much to them.
+  
+  
   const orgRequests = requestAccess === "full" || requestAccess === "view";
 
   return (
@@ -50,8 +50,7 @@ function DashboardPage() {
         <p>{requestAccess === "own" ? "Your requests at a glance." : "Here's what's happening with NimitTech's assets."}</p>
       </div>
 
-      {/* Somebody asked them to join their team: it is waiting on them, so it
-          sits above everything else until they answer. */}
+      
       <TeamInviteCard />
 
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : seesAllAssets ? <AssetStats /> : <PlaceholderStats />}
@@ -120,7 +119,7 @@ function RequestStats({ own }) {
   );
 }
 
-/** Every laptop, for the roles that look after them. */
+
 function AssetStats() {
   const { data, isPending } = useQuery(hardwareQuery());
   const list = data ?? [];
@@ -147,7 +146,7 @@ function AssetStats() {
   );
 }
 
-/** Everyone's latest five, for whoever looks after requests. */
+
 function RecentRequests({ canRaise, prices }) {
   const { data, isPending, isError, error } = useQuery(requestsQuery());
   const recent = (data ?? []).slice(0, 5);
@@ -204,20 +203,20 @@ function RecentRequests({ canRaise, prices }) {
   );
 }
 
-// Someone with neither requests nor assets (a vendor, for now): four dashes
-// said nothing, so the row is left out entirely.
+
+
 const PlaceholderStats = () => null;
 
-// What this person has been up to: what they asked for, what they reported,
-// the jobs handed to them, and the things handed over to them. Everyone has
-// some of it, which is why this is what a technician or a vendor sees here.
+
+
+
 const ACTIVITY = {
   request: { Icon: ClipboardList, what: "Request" },
   complaint: { Icon: MessageSquareWarning, what: "Complaint" },
   work_order: { Icon: Wrench, what: "Work order" },
   asset: { Icon: Package, what: "Handed to you" },
 };
-// Work order statuses the rest of the app doesn't know a tone for.
+
 const TONE = { "On hold": "muted", Done: "ok", Cancelled: "muted", Yours: "ok", Returned: "muted" };
 
 function RecentActivity({ canRaise }) {
@@ -262,7 +261,7 @@ function RecentActivity({ canRaise }) {
   );
 }
 
-/** One line. A handover with no label code has nowhere to go, so it isn't a link. */
+
 function ActivityRow({ item: a }) {
   const { Icon, what } = ACTIVITY[a.kind] ?? ACTIVITY.request;
   const body = (

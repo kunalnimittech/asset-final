@@ -1,4 +1,4 @@
-/* Chart (chart.tsx). */
+
 
 @layer stageshow {
   .ss-chart {
@@ -6,9 +6,7 @@
     overflow: visible;
   }
 
-  /* Draws in: a wipe over the line and its fill, led by the dot riding the
-     curve at the wipe's edge (Chart drives both on one timeline, through an SVG
-     clip rect in the chart's own units). Hiding fades the whole chart at once. */
+  
   .ss-chart__draw {
     opacity: 0;
     transition: opacity 0.25s ease;

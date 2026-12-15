@@ -34,14 +34,14 @@ function NewComplaintPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("Medium");
-  const [files, setFiles] = useState([]); // [{ file, preview, progress, error }]
+  const [files, setFiles] = useState([]); 
 
   const choices = useMemo(() => (kind === "HARDWARE" ? items.data?.hardware : items.data?.software) ?? [], [items.data, kind]);
-  // Default to their first item of this kind, or Other when they hold none.
+  
   const picked = item || (items.data ? (choices[0] ? String(choices[0].id) : OTHER) : "");
 
-  // Previews are object URLs: free them when the page goes away.
-  useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  
+  useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.preview)), []); 
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -51,7 +51,7 @@ function NewComplaintPage() {
       else body.licenseSeatId = Number(picked);
       const created = await api("/complaints", { method: "POST", body });
 
-      // Then the photos and videos, one request each (Vercel caps a request at 4.5 MB).
+      
       let failed = 0;
       for (let i = 0; i < files.length; i++) {
         const setOne = (patch) => setFiles((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)));
@@ -67,7 +67,7 @@ function NewComplaintPage() {
     },
     onSuccess: async ({ id, failed }) => {
       await queryClient.invalidateQueries({ queryKey: ["complaints"] });
-      // A failed upload is said on the complaint's page, where they can try again.
+      
       navigate({ to: "/complaints/$complaintId", params: { complaintId: String(id) }, search: failed ? { failed } : {} });
     },
   });
@@ -83,8 +83,7 @@ function NewComplaintPage() {
         <p>Tell us what's wrong and attach a photo or a short video if it helps. Your manager and the admin can see it.</p>
       </div>
 
-      {/* Two halves, like New request: the problem on the left; how urgent,
-          the photos and Send on the right. */}
+      
       <form
         className="split split--cart cmp-new"
         onSubmit={(e) => {
@@ -182,7 +181,7 @@ function NewComplaintPage() {
   );
 }
 
-/** Equal-width options in one track (Hardware | Software, Low | Medium | High). */
+
 function Segmented({ label, value, onChange, options }) {
   return (
     <div className="kind-switch kind-switch--full" role="radiogroup" aria-label={label}>

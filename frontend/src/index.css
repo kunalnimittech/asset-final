@@ -1,12 +1,9 @@
-/* NimitTech Assets — page shell. One centred column framed by solid lines;
-   section dividers are solid lines that run out past the column. Inside the
-   bento, cells are split by dashed lines. Two themes: light and dark,
-   chosen by data-theme on <html> (see src/lib/theme.js). */
+
 :root,
 :root[data-theme="light"] {
   --ink: #0b0d12;
   --ink-2: #5b6170;
-  --ink-3: #686f7c; /* 4.6:1+ on page, surface and wash (WCAG AA) */
+  --ink-3: #686f7c; 
   --page: #f4f5f7;
   --surface: #fff;
   --surface-2: #fafbfc;
@@ -18,7 +15,7 @@
   --hatch: #e6e8ec;
   --accent: #1f5eff;
   --accent-hover: #1a4fd9;
-  --accent-fill: #1f5eff; /* primary button fill: white text 5.1:1 */
+  --accent-fill: #1f5eff; 
   --accent-fill-hover: #1a4fd9;
   --accent-soft: rgba(31, 94, 255, 0.1);
   --accent-wash: #f3f6ff;
@@ -35,10 +32,9 @@
   --shadow-lg: 0 18px 40px -16px rgba(20, 30, 70, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04);
   --track: #dfe3ea;
   --node: #c3c9d4;
-  /* The arrow a <select> draws for itself sits flush to the edge; this one
-     can be placed like any other icon. */
+  
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6170' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  /* Placeholder ink for kit Bars/Avatars drawn outside a Stage */
+  
   --ss-ink-1: rgba(0, 0, 0, 0.04);
   --ss-ink-2: rgba(0, 0, 0, 0.06);
   --ss-ink-3: rgba(0, 0, 0, 0.08);
@@ -50,7 +46,7 @@
 :root[data-theme="dark"] {
   --ink: #f2f4f7;
   --ink-2: #a1a7b3;
-  --ink-3: #868d9a; /* 5:1+ on page, surface, raised and hover (WCAG AA) */
+  --ink-3: #868d9a; 
   --page: #050608;
   --surface: #0b0c0f;
   --surface-2: #0e1014;
@@ -62,7 +58,7 @@
   --hatch: #1c1f25;
   --accent: #3d74ff;
   --accent-hover: #5a89ff;
-  --accent-fill: #2f68f5; /* primary button fill: white text 4.75:1 */
+  --accent-fill: #2f68f5; 
   --accent-fill-hover: #2558e0;
   --accent-soft: rgba(61, 116, 255, 0.18);
   --accent-wash: rgba(61, 116, 255, 0.12);
@@ -79,8 +75,7 @@
   --shadow-lg: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
   --track: #2a2e36;
   --node: #3a3f49;
-  /* The arrow a <select> draws for itself sits flush to the edge; this one
-     can be placed like any other icon. */
+  
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a7b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ss-ink-1: rgba(255, 255, 255, 0.05);
   --ss-ink-2: rgba(255, 255, 255, 0.07);
@@ -91,9 +86,9 @@
 }
 
 :root {
-  /* Side padding that grows with the screen */
+  
   --gutter: clamp(16px, 2.6vw, 44px);
-  /* Frame lines are solid; lines inside a bento are dashed */
+  
   --hline: var(--line);
   --hline-dashed: repeating-linear-gradient(90deg, var(--dash) 0 5px, transparent 5px 9px);
 
@@ -115,14 +110,13 @@
 
 body {
   margin: 0;
-  /* Dividers run to the screen edges; never let them add a sideways scroll */
+  
   overflow-x: clip;
 }
 
-/* The public site: one centred column framed by solid lines. (The signed-in
-   app uses the full width instead; see features/app/app-shell.css.) */
+
 .site {
-  /* Fills laptops and large monitors, capped so lines stay readable */
+  
   width: min(100%, 1440px);
   margin: 0 auto;
   min-height: 100svh;
@@ -136,7 +130,7 @@ p {
   margin: 0;
 }
 
-/* ---- Header ---- */
+
 
 .app-header {
   position: sticky;
@@ -186,7 +180,7 @@ p {
   color: var(--ink-3);
 }
 
-/* ---- Buttons ---- */
+
 
 .btn {
   display: inline-flex;
@@ -260,7 +254,7 @@ p {
   font-weight: 600;
 }
 
-/* ---- Sections ---- */
+
 
 .page {
   display: flex;
@@ -284,9 +278,7 @@ p {
   text-align: center;
 }
 
-/* Horizontal dividers: dashed hairlines that run out past the page column
-   into the margins on both sides, fading away toward the screen edges.
-   Every section sits on one (the header and CTA carry theirs on top). */
+
 .app-header::after,
 .tiles::after,
 .section::after,
@@ -394,7 +386,7 @@ p {
   color: var(--accent-text);
 }
 
-/* Dashboard tiles: three equal cells split by dashed rules */
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -430,7 +422,7 @@ p {
   }
 }
 
-/* ---- Forms ---- */
+
 
 .form {
   display: flex;
@@ -489,9 +481,7 @@ p {
   color: var(--ink-3);
 }
 
-/* A hint that lives inside the field, under its control. It isn't the field's
-   label, so it drops the label weight and colour; and it isn't pulled up,
-   because the -8px above is for a hint sitting outside the field. */
+
 .form-field > .form-hint {
   margin-top: 2px;
   font-size: 12.5px;
@@ -511,7 +501,7 @@ p {
   margin-top: 6px;
 }
 
-/* ---- Single sign-on ---- */
+
 
 .sso {
   display: grid;
@@ -545,7 +535,7 @@ p {
   margin-top: 12px;
 }
 
-/* "or sign in with email": a dashed rule with the words centred on it */
+
 .or {
   display: flex;
   align-items: center;
@@ -563,8 +553,7 @@ p {
   border-top: 1px dashed var(--dash);
 }
 
-/* ---- Hatched band: a strip of diagonal hatching between two sections,
-   framed by solid lines that run out past the column ---- */
+
 .band {
   position: relative;
   height: clamp(28px, 3vw, 44px);
@@ -590,13 +579,13 @@ p {
   bottom: 0;
 }
 
-/* The band brings its own lines, so its neighbours drop theirs */
+
 .hero::after,
 .band + .cta::before {
   content: none;
 }
 
-/* ---- Theme toggle ---- */
+
 .btn--icon {
   width: 36px;
   padding: 0;
@@ -610,7 +599,7 @@ p {
   background: var(--danger-soft);
 }
 
-/* ---- Phone header: actions fold into a menu button ---- */
+
 .app-header__burger,
 .site-menu {
   display: none;
@@ -662,14 +651,12 @@ p {
   }
 }
 
-/* The illustrations (kit Stages) use the app font too. The kit's own tokens
-   live in a CSS layer, so this plain rule wins. */
+
 .ss-stage {
   --ss-font: var(--sans);
 }
 
-/* Holds the features grid's place while it loads (routes/_site/index.jsx), at
-   the same row heights as feature-grid.css, so nothing below it jumps. */
+
 .feature-grid-placeholder {
   container-type: inline-size;
 }
@@ -677,23 +664,23 @@ p {
 .feature-grid-placeholder::before {
   content: "";
   display: block;
-  height: 1620px; /* 400 + 330 + 320 + 340 + 230 */
+  height: 1620px; 
 }
 
 @container (min-width: 600px) {
   .feature-grid-placeholder::before {
-    height: 1230px; /* 400 + 320 + 300 + 210 */
+    height: 1230px; 
   }
 }
 
 @container (min-width: 900px) {
   .feature-grid-placeholder::before {
-    height: 920px; /* 400 + 320 + 200 */
+    height: 920px; 
   }
 }
 
 @container (min-width: 1200px) {
   .feature-grid-placeholder::before {
-    height: 990px; /* 440 + 340 + 210 */
+    height: 990px; 
   }
 }

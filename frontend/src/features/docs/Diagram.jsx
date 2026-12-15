@@ -79,7 +79,7 @@ function DiagramFrame({ title, description, width, height, children }) {
   );
 }
 
-/** A relationship map: concepts are nodes, and the connection labels explain how they relate. */
+
 export function Flow({ steps }) {
   const count = steps.length;
   const columns = Math.min(FLOW_COLUMNS, count);
@@ -130,7 +130,7 @@ export function Flow({ steps }) {
   );
 }
 
-/** A relationship map with one question connected to its possible outcomes. */
+
 export function Branch({ q, paths }) {
   const width = BRANCH_MARGIN * 2 + paths.length * BRANCH_CARD_WIDTH + Math.max(0, paths.length - 1) * BRANCH_GAP_X;
   const maxSteps = Math.max(1, ...paths.map((path) => path.steps?.length ?? 0));
@@ -208,7 +208,7 @@ export function Branch({ q, paths }) {
   );
 }
 
-/** Two related concepts shown as an SVG comparison map. */
+
 export function Compare({ sides }) {
   const width = 720;
   const margin = 18;
@@ -259,7 +259,7 @@ export function Compare({ sides }) {
   );
 }
 
-/** A compact SVG showing how permissions add up to the final result. */
+
 export function Sum({ rows, result }) {
   const width = 720;
   const rowHeight = 58;

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authed/requests/new")({
   component: NewRequestPage,
 });
 
-// Today as yyyy-mm-dd in local time, the earliest expected date allowed.
+
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -38,11 +38,11 @@ function NewRequestPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  // Hardware or software first, then the type within it (Laptops, Design...).
+  
   const [kind, setKind] = useState("HARDWARE");
   const [type, setType] = useState("All");
   const [search, setSearch] = useState("");
-  // productId -> quantity, in the order they were added.
+  
   const [cart, setCart] = useState(() => new Map());
   const [expectedDate, setExpectedDate] = useState("");
   const [remarks, setRemarks] = useState("");

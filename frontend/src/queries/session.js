@@ -1,13 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
 
-// The signed-in user lives in the React Query cache under ["session"].
-// Value: { user, session } when signed in, null when signed out.
+
+
 export const sessionQuery = () =>
   queryOptions({
     queryKey: ["session"],
     queryFn: async () => {
-      // better-auth loads on first use, not with the page: it isn't needed to
-      // paint anything, and leaving it out keeps the first download smaller.
+      
+      
       const { authClient } = await import("../lib/auth-client");
       const { data, error } = await authClient.getSession();
       if (error) throw new Error(authErrorMessage(error, "Could not check your session"));
@@ -17,12 +17,7 @@ export const sessionQuery = () =>
     retry: false,
   });
 
-/**
- * What the signed-in person may do: their role's permissions plus whatever an
- * admin gave or took away. Asked again on every page change (if older than
- * 10 s), every 30 s while the app is open and when the tab is focused (see
- * AppShell), so a change made in Setup shows up without signing out.
- */
+
 export const permissionsQuery = () =>
   queryOptions({
     queryKey: ["session", "permissions"],
@@ -35,11 +30,7 @@ export const permissionsQuery = () =>
     retry: false,
   });
 
-/**
- * Read the session in a route guard. If the server can't be reached the
- * visitor is treated as signed out, so public pages (login, signup) still load
- * instead of crashing on a session error.
- */
+
 export async function getSessionSafe(queryClient) {
   try {
     return await queryClient.ensureQueryData(sessionQuery());
@@ -48,7 +39,7 @@ export async function getSessionSafe(queryClient) {
   }
 }
 
-/** A readable message for a better-auth error, including "server is down". */
+
 export function authErrorMessage(error, fallback) {
   if (!error) return fallback;
   const status = error.status ?? 0;

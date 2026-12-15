@@ -1,4 +1,4 @@
-/* Connector */
+
 
 @layer stageshow {
   .ss-connector {
@@ -81,12 +81,12 @@
     transition: opacity 0.2s ease;
   }
 
-  /* The head arrives as the line reaches it */
+  
   .ss-connector[data-arrived] .ss-connector__arrow {
     opacity: 1;
   }
 
-  /* The head is always solid: it must not pick up the line's draw-in dash */
+  
   .ss-connector__arrow {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
@@ -111,7 +111,7 @@
     transition: opacity 0.2s ease;
   }
 
-  /* A step number: a small circle on the line */
+  
   .ss-connector__label[data-step] {
     display: grid;
     place-items: center;

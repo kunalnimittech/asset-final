@@ -1,7 +1,7 @@
-/* Facepile */
+
 
 @layer stageshow {
-  /* Facepile: each face is cut out where the next overlaps it (a mask, not a ring) */
+  
   .ss-facepile {
     display: inline-flex;
     align-items: center;

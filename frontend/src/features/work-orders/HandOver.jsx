@@ -9,29 +9,17 @@ import { ROUTE_KIND } from "../../queries/work-orders";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * Hand a live job to somebody else — same job, new fixer. The two questions
- * are the ones on the complaint: in-house or outside, and which contact.
- *
- * The brand's own service is offered whenever the item is still in warranty,
- * even on a job that started in-house. Otherwise a contact added after the
- * complaint was raised could never be reached: raising the job is the only
- * other place that offers the warranty route, and that moment has passed.
- *
- * A lapsed warranty drops the option, and an authorised centre or local shop
- * stays available even while the warranty runs — the brand does sometimes
- * refuse, and somebody still has to get the thing fixed.
- */
+
 export function HandOver({ job: w, onDone }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  // Read off the job's own asset, which the detail already carries.
+  
   const inWarranty = Boolean(w.asset?.warrantyTill && new Date(w.asset.warrantyTill) > new Date());
   const brand = w.asset?.product?.brand ?? null;
   const [outside, setOutside] = useState(w.route !== "internal");
   const [kindRoute, setKindRoute] = useState(() => {
     if (w.route === "internal") return inWarranty ? "warranty" : "official";
-    // On the brand's service with the warranty since lapsed: it has to move.
+    
     if (w.route === "warranty" && !inWarranty) return "official";
     return w.route;
   });
@@ -43,7 +31,7 @@ export function HandOver({ job: w, onDone }) {
 
   const route = outside ? kindRoute : "internal";
   const wanted = ROUTE_KIND[route];
-  // The brand's own people first when we know the make.
+  
   const list = (contacts.data ?? [])
     .filter((t) => t.kind === wanted && t.status === "Active")
     .sort((a, b) => Number(b.brand === brand) - Number(a.brand === brand) || a.name.localeCompare(b.name));
@@ -87,8 +75,7 @@ export function HandOver({ job: w, onDone }) {
           send.mutate();
         }}
       >
-        {/* Read it before choosing, not after: the warranty decides whether the
-            brand's own service is even on the table. */}
+        
         {w.asset &&
           (w.asset.warrantyTill ? (
             <p className="rep__warranty" data-under={inWarranty || undefined}>

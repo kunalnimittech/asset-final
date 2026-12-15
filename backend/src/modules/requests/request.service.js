@@ -6,18 +6,18 @@ import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { HW_STATUS, addHardware, addSeats, availability, takeHardware, takeSeat } from "../assets/stock.js";
 
-// The request workflow:
-//
-//   Employee raises it ............................... Submitted     "With admin"
-//   Admin sends it to a manager ...................... In review     "With manager"
-//   (A manager raises it: no one above them, so it skips that step and the
-//    admin reviews it directly ....................... In review     "With admin")
-//   Manager (or admin), line by line:
-//     in stock  -> assigns it (laptop / seat) ........ line Assigned
-//     no stock  -> asks the asset manager, with a note line Awaiting stock
-//   Asset manager gets the stock and assigns it ...... line Assigned
-//   Every line assigned .............................. Fulfilled     "Closed"
-//   Manager or admin can reject (before anything is handed out) .. Rejected
+
+
+
+
+
+
+
+
+
+
+
+
 
 export const STATUS = Object.freeze({
   SUBMITTED: "Submitted",
@@ -38,23 +38,23 @@ const OPEN = [STATUS.IN_REVIEW, STATUS.AWAITING_STOCK];
 
 const MAX_LINES = 20;
 const MAX_QTY = 50;
-const MAX_UNITS = 25; // in-stock units listed per line
-const TTL = 600; // safety net; every write bumps the REQUESTS tag
+const MAX_UNITS = 25; 
+const TTL = 600; 
 const TAGS_LIST = [TAG.REQUESTS, TAG.USERS];
 const TAGS_DETAIL = [TAG.REQUESTS, TAG.USERS, TAG.INVENTORY];
 
 const seesAll = (user) => can(user, "requests.view_all") || can(user, "requests.route") || can(user, "requests.review");
-// Acts on any open request (the admin, or someone given "requests.review").
+
 const reviewsAny = (user) => can(user, "requests.review");
 const routes = (user) => can(user, "requests.route");
 const seesPrices = (user) => can(user, "prices.view");
-// A manager's own request has no manager above it: the admin reviews it.
+
 const adminHandles = (requester) => requester?.role === ROLES.MANAGER;
-// Lines can be acted on while a request is open. A "Submitted" request (not yet
-// sent to a manager) can also be acted on directly by whoever reviews any
-// request — the admin, or someone given "requests.review" — so an employee
-// request is never stuck when there's no manager to route it to. (A manager's
-// own request is Submitted-and-adminHandled for the same reason.)
+
+
+
+
+
 const actionable = (status, requester, actor) =>
   OPEN.includes(status) || (status === STATUS.SUBMITTED && (adminHandles(requester) || (actor && reviewsAny(actor))));
 const isAdmin = (user) => user.role === ROLES.ADMIN;
@@ -66,7 +66,7 @@ function toId(value, what) {
   return id;
 }
 
-// ---------------------------------------------------------------- reads
+
 
 const listSelect = {
   id: true,
@@ -80,11 +80,11 @@ const listSelect = {
   items: { select: { quantity: true, price: true, itemStatus: true, product: { select: { brand: true, productName: true } } } },
 };
 
-// One row per request with its counts and total, for lists and the dashboard.
+
 const toRow = ({ items, ...r }) => ({
   ...r,
   adminHandles: adminHandles(r.requestedBy),
-  // "Dell Latitude 5440, Logitech MX Master 3S" — what was asked for, at a glance.
+  
   summary: items.map((i) => `${i.quantity > 1 ? `${i.quantity} × ` : ""}${i.product.brand} ${i.product.productName}`).join(", "),
   itemCount: items.reduce((n, i) => n + i.quantity, 0),
   waitingOnStock: items.filter((i) => i.itemStatus === ITEM.AWAITING_STOCK).length,
@@ -95,7 +95,7 @@ const withoutPrices = (user, rows) => (seesPrices(user) ? rows : rows.map(({ tot
 
 const findRows = (where) => prisma.assetRequest.findMany({ where, select: listSelect, orderBy: { id: "desc" } }).then((rs) => rs.map(toRow));
 
-/** Everyone's requests (admin, procurer, asset manager) or your own. */
+
 export async function list(user) {
   const rows = seesAll(user)
     ? await cached("requests:list:v2:all", TTL, () => findRows({}), { tags: TAGS_LIST })
@@ -103,7 +103,7 @@ export async function list(user) {
   return withoutPrices(user, rows);
 }
 
-/** Requests an admin sent to you to review (you're their manager). */
+
 export async function reviewQueue(user) {
   const rows = await cached(`requests:list:v2:review:${user.id}`, TTL, () => findRows({ reportingToId: user.id }), { tags: TAGS_LIST });
   return withoutPrices(user, rows);
@@ -148,8 +148,8 @@ async function loadDetail(id) {
   const hardwareIds = r.items.filter((i) => i.product.category.kind === "HARDWARE").map((i) => i.product.id);
   const [stock, inStock] = await Promise.all([
     availability(),
-    // The actual units on the shelf, so the manager can open each one's history
-    // (scan card) and pick which to hand over.
+    
+    
     hardwareIds.length
       ? prisma.asset.findMany({
           where: { productId: { in: hardwareIds }, status: HW_STATUS.IN_STOCK },
@@ -163,19 +163,19 @@ async function loadDetail(id) {
     items: r.items.map((i) => ({
       ...i,
       given: i.assets.length + i.seats.length,
-      // How many could be handed out right now (shown to the people who act on it).
+      
       available: stock[i.product.id] ?? 0,
       units: inStock.filter((a) => a.productId === i.product.id).slice(0, MAX_UNITS).map(({ productId: _p, ...a }) => a),
     })),
   };
 }
 
-/** One request, if you're allowed to see it: yours, the one you manage, or (staff) any. */
+
 export async function getById(id, user) {
   const requestId = toId(id, "Request");
   const r = await cached(`requests:detail:v3:${requestId}`, TTL, () => loadDetail(requestId), { tags: TAGS_DETAIL });
   const manager = r?.reportingTo?.id === user.id;
-  // Someone else's request is "not found", not "forbidden": don't confirm it exists.
+  
   if (!r || (!seesAll(user) && r.requestedBy.id !== user.id && !manager)) throw ApiError.notFound("Request not found");
 
   const actsOnStock = manager || stocksUp(user) || reviewsAny(user);
@@ -189,7 +189,7 @@ export async function getById(id, user) {
     items,
     adminHandles: adminHandles(r.requestedBy),
     ...(seesPrices(user) && { total: r.items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) }),
-    // What this person may do here (the server checks again on every action).
+    
     can: {
       route: routes(user) && !adminHandles(r.requestedBy) && [STATUS.SUBMITTED, STATUS.IN_REVIEW].includes(r.status),
       review: (manager || reviewsAny(user)) && (r.requestedBy.id !== user.id || isAdmin(user)) && actionable(r.status, r.requestedBy, user),
@@ -199,10 +199,7 @@ export async function getById(id, user) {
   };
 }
 
-/**
- * The asset manager's queue: lines a manager asked for stock on, oldest first,
- * with how many are still needed.
- */
+
 export function stockQueue() {
   return cached(
     "requests:stock-queue",
@@ -228,7 +225,7 @@ export function stockQueue() {
   );
 }
 
-// ---------------------------------------------------------------- raise
+
 
 function validateNew({ items, expectedDate, remarks }) {
   const errors = [];
@@ -259,10 +256,7 @@ function validateNew({ items, expectedDate, remarks }) {
   if (errors.length) throw ApiError.badRequest("Validation failed", [...new Set(errors)]);
 }
 
-/**
- * Raise a request. It goes to the admin first, who picks the manager; a
- * manager's own request goes straight into review, by the admin.
- */
+
 export async function create(user, data = {}) {
   const direct = adminHandles(user);
   validateNew(data);
@@ -274,7 +268,7 @@ export async function create(user, data = {}) {
   });
   if (products.length !== productIds.length) throw ApiError.badRequest("One or more products are no longer available");
   const byId = new Map(products.map((p) => [p.id, p]));
-  // One person holds one seat of a piece of software.
+  
   const extraSeats = data.items.find((i) => byId.get(i.productId).category.kind === "SOFTWARE" && i.quantity > 1);
   if (extraSeats) throw ApiError.badRequest(`${byId.get(extraSeats.productId).productName}: one seat per person, so the quantity must be 1`);
 
@@ -285,7 +279,7 @@ export async function create(user, data = {}) {
         expectedDate: data.expectedDate ? new Date(data.expectedDate) : null,
         remarks: data.remarks?.trim() || null,
         status: direct ? STATUS.IN_REVIEW : STATUS.SUBMITTED,
-        stage: STAGE[STATUS.SUBMITTED], // "With admin" either way
+        stage: STAGE[STATUS.SUBMITTED], 
         ...(direct && { routedAt: new Date() }),
         items: {
           create: data.items.map((i) => ({ productId: i.productId, quantity: i.quantity, price: byId.get(i.productId).unitPrice })),
@@ -299,7 +293,7 @@ export async function create(user, data = {}) {
       },
       select: { id: true },
     });
-    // The number comes from the id, so it's unique and in order: REQ-00001.
+    
     return tx.assetRequest.update({
       where: { id: request.id },
       data: { requestNo: `REQ-${String(request.id).padStart(5, "0")}` },
@@ -308,7 +302,7 @@ export async function create(user, data = {}) {
   });
 
   await bump(TAG.REQUESTS);
-  // The admin picks the manager, so they're the ones who need to know.
+  
   await notifyPermission("requests.route", {
     kind: "request",
     title: direct ? `${created.requestNo} from ${user.name} is with you` : `${created.requestNo} needs a manager`,
@@ -319,9 +313,9 @@ export async function create(user, data = {}) {
   return created;
 }
 
-// ---------------------------------------------------------------- admin
 
-/** Admin: send a request to a manager to review (or hand it to a different one). */
+
+
 export async function route(id, managerId, actor) {
   if (!routes(actor)) throw ApiError.forbidden("You can't send requests to managers");
   const requestId = toId(id, "Request");
@@ -360,9 +354,9 @@ export async function route(id, managerId, actor) {
   });
 }
 
-// ---------------------------------------------------------------- manager / asset manager
 
-/** Loads a line with what's needed to act on it, and checks the actor may. */
+
+
 async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
   const item = await prisma.requestItem.findUnique({
     where: { id: toId(itemId, "Line") },
@@ -387,10 +381,7 @@ async function lineFor(itemId, actor, { allowAssetManager = false } = {}) {
   return { ...item, still, name: `${item.product.brand} ${item.product.productName}` };
 }
 
-/**
- * After a line changes: work out the request's status. Any line still with the
- * manager -> In review; else any waiting on stock -> Awaiting stock; else Fulfilled.
- */
+
 async function settle(tx, requestId, actorId) {
   const items = await tx.requestItem.findMany({ where: { requestId }, select: { itemStatus: true } });
   const status = items.some((i) => i.itemStatus === ITEM.PENDING)
@@ -404,7 +395,7 @@ async function settle(tx, requestId, actorId) {
     where: { id: requestId },
     data: {
       status,
-      // In review with no manager = a manager's own request, with the admin.
+      
       stage: status === STATUS.IN_REVIEW && !before.reportingToId ? STAGE[STATUS.SUBMITTED] : STAGE[status],
       ...(status === STATUS.FULFILLED && {
         closedAt: new Date(),
@@ -414,7 +405,7 @@ async function settle(tx, requestId, actorId) {
   });
 }
 
-/** Tell the person who asked, once everything on their request has been handed over. */
+
 async function tellIfFulfilled(requestId, actorId) {
   const r = await prisma.assetRequest.findUnique({ where: { id: requestId }, select: { status: true, requestNo: true, requestedById: true } });
   if (r?.status !== STATUS.FULFILLED) return;
@@ -427,11 +418,7 @@ async function tellIfFulfilled(requestId, actorId) {
   });
 }
 
-/**
- * Manager (or the asset manager, once stock is in): hand out what's in stock
- * for this line. Hardware: the units picked (`assetIds`), or else as many as
- * are available; the rest stays open.
- */
+
 export async function assignFromStock(itemId, actor, assetIds) {
   const line = await lineFor(itemId, actor, { allowAssetManager: true });
   const picked = pickedUnits(assetIds, line);
@@ -473,7 +460,7 @@ export async function assignFromStock(itemId, actor, assetIds) {
   return result;
 }
 
-/** Validates the units a manager picked: unique ids, no more than still needed. */
+
 function pickedUnits(assetIds, line) {
   if (assetIds === undefined || assetIds === null) return null;
   if (line.product.category.kind === "SOFTWARE") throw ApiError.badRequest("Software seats can't be picked");
@@ -485,7 +472,7 @@ function pickedUnits(assetIds, line) {
   return assetIds;
 }
 
-/** Manager: not in stock -> ask the asset manager for it, with a note. */
+
 export async function askForStock(itemId, note, actor) {
   const text = typeof note === "string" ? note.trim() : "";
   if (text.length < 3 || text.length > 500) throw ApiError.badRequest("Add a short note for the asset manager (3 to 500 characters)");
@@ -512,11 +499,7 @@ export async function askForStock(itemId, note, actor) {
   });
 }
 
-/**
- * Asset manager: the stock arrived. Hardware: one serial number per item
- * (blanks allowed); software: the licence grows by the seats needed. Either
- * way it goes straight to the employee.
- */
+
 export async function restock(itemId, body, actor) {
   if (!stocksUp(actor)) throw ApiError.forbidden("You can't add stock");
   const line = await lineFor(itemId, actor, { allowAssetManager: true });
@@ -550,7 +533,7 @@ export async function restock(itemId, body, actor) {
   await tellIfFulfilled(line.requestId, actor.id);
 }
 
-/** Manager or admin: say no, with a reason. Only before anything is handed out. */
+
 export async function reject(id, reason, actor) {
   const requestId = toId(id, "Request");
   const text = typeof reason === "string" ? reason.trim() : "";

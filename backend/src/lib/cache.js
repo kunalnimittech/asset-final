@@ -2,58 +2,58 @@ import { createClient } from "redis";
 import { Redis as UpstashRedis } from "@upstash/redis";
 import { env, isDev } from "../config/env.js";
 
-// Redis in front of Postgres for reads. Postgres stays the source of truth.
-//
-// Two things live here:
-//
-//  1. A read cache with TAGS. Every cached read says which data it depends on:
-//
-//       cached("requests:all", 300, load, { tags: [TAG.REQUESTS, TAG.USERS] })
-//
-//     and every write bumps the tags it changes:
-//
-//       await bump(TAG.REQUESTS)
-//
-//     Bumping a tag gives it a new version number, and the version is part of
-//     every key that depends on it, so all of them go stale at once. Nothing
-//     has to remember which keys to delete (that's where the old gaps were:
-//     a renamed user stayed renamed-wrong in cached request lists, for one).
-//     TTLs are only a safety net.
-//
-//  2. Session storage for better-auth (sessionStore), so the "who is signed
-//     in?" check on every API call is a Redis read, not a Postgres query.
-//
-// Connect with one of (backend/.env):
-//   REDIS_URL=redis://localhost:6379          local Docker, or rediss:// (Upstash TCP)
-//   UPSTASH_REDIS_REST_URL + _TOKEN           Upstash over HTTPS (serverless)
-// Neither set: no cache, everything reads Postgres. Redis down: same, quietly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const PREFIX = "assets:";
 
-/** The kinds of data a cached read can depend on. */
+
 export const TAG = Object.freeze({
-  CATALOG: "catalog", // categories, products
+  CATALOG: "catalog", 
   ROLES: "roles",
-  USERS: "users", // names, roles, status, managers (shown inside many lists)
-  REQUESTS: "requests", // requests, their lines and timeline
-  INVENTORY: "inventory", // hardware, licences, seats (stock)
-  COMPLAINTS: "complaints", // complaints, their photos and timeline
-  PERMISSIONS: "permissions", // one person's extra / removed permissions
-  REPAIR: "repair", // the directory of people we call when something breaks
-  WORK_ORDERS: "work-orders", // the jobs: who is fixing what, and how far along
-  NOTIFICATIONS: "notifications", // the bell
-  TEAM_INVITES: "team-invites", // a manager asking somebody to join their team
-  BILLS: "bills", // what we owe the people who fixed things, and what we paid
+  USERS: "users", 
+  REQUESTS: "requests", 
+  INVENTORY: "inventory", 
+  COMPLAINTS: "complaints", 
+  PERMISSIONS: "permissions", 
+  REPAIR: "repair", 
+  WORK_ORDERS: "work-orders", 
+  NOTIFICATIONS: "notifications", 
+  TEAM_INVITES: "team-invites", 
+  BILLS: "bills", 
 });
 
-// ---------------------------------------------------------------- drivers
-// Both store plain strings; JSON is done here, so they behave the same.
+
+
 
 function tcpDriver(url) {
   let warned = false;
   const client = createClient({
     url,
-    // Fail fast while disconnected instead of queueing: reads fall back to Postgres.
+    
     disableOfflineQueue: true,
     socket: { connectTimeout: 3000, reconnectStrategy: (tries) => Math.min(tries * 500, 10_000) },
   });
@@ -84,12 +84,12 @@ function tcpDriver(url) {
 }
 
 function upstashDriver(url, token) {
-  // automaticDeserialization off: values come back exactly as stored (strings).
+  
   const client = new UpstashRedis({ url, token, automaticDeserialization: false });
   console.log(`[cache] Upstash Redis (REST) at ${new URL(url).hostname}`);
   return {
     name: "upstash",
-    ready: Promise.resolve(true), // HTTP: nothing to connect
+    ready: Promise.resolve(true), 
     get: (key) => client.get(key),
     mget: (keyList) => client.mget(...keyList),
     set: (key, value, ttl) => (ttl ? client.set(key, value, { ex: ttl }) : client.set(key, value)),
@@ -110,18 +110,14 @@ if (!driver) console.log("[cache] Redis not configured — reading straight from
 
 export const cacheEnabled = Boolean(driver);
 
-// In development, log cache traffic so you can see Redis working.
+
 const trace = (what, key) => isDev && console.log(`[cache] ${what} ${key}`);
 
-// ---------------------------------------------------------------- read cache
+
 
 const tagKey = (tag) => `${PREFIX}tag:${tag}`;
 
-/**
- * Read `key` from Redis, or run `load`, store the result for `ttl` seconds and
- * return it. `tags` = the data it depends on; bump() any of them and this key
- * is never served again.
- */
+
 export async function cached(key, ttl, load, { tags = [] } = {}) {
   if (!driver) return load();
   let fullKey = PREFIX + key;
@@ -143,36 +139,32 @@ export async function cached(key, ttl, load, { tags = [] } = {}) {
   try {
     await driver.set(fullKey, JSON.stringify(value), ttl);
   } catch {
-    // Not cached this time; the next read tries again.
+    
   }
-  // Same shape whether it came from Redis or Postgres (dates as strings, Decimals as strings).
+  
   return JSON.parse(JSON.stringify(value));
 }
 
-/** After a write: everything cached under these tags is stale from now on. */
+
 export async function bump(...tags) {
   if (!driver || tags.length === 0) return;
   try {
     await Promise.all(tags.map((t) => driver.incr(tagKey(t))));
     trace("BUMP", tags.join(", "));
   } catch {
-    // Redis unreachable: its entries can't be read either, and TTLs end them.
+    
   }
 }
 
-// Migrations write roles and catalog rows straight in SQL (e.g. the Manager
-// role), so no app write bumps their tags, and their long TTLs would keep
-// serving the old list. Every deploy runs migrations and then restarts the
-// server, so a bump on start clears whatever a migration changed.
+
+
+
+
 driver?.ready.then((ok) => ok && bump(TAG.ROLES, TAG.CATALOG));
 
-// ---------------------------------------------------------------- sessions
 
-/**
- * better-auth `secondaryStorage`. Sessions are also kept in Postgres
- * (storeSessionInDatabase), so if Redis is down or empty, sign-in still works
- * from the database: errors here become "not found", never a failed login.
- */
+
+
 export const sessionStore = driver
   ? {
       async get(key) {
@@ -186,19 +178,19 @@ export const sessionStore = driver
         try {
           await driver.set(`${PREFIX}auth:${key}`, value, ttl);
         } catch {
-          /* falls back to the database copy */
+          
         }
       },
       async delete(key) {
         try {
           await driver.del([`${PREFIX}auth:${key}`]);
         } catch {
-          /* see cacheStatus(): deactivation refuses to run while Redis is down */
+          
         }
       },
-      // Rate limiting (better-auth turns it on in production and keeps its
-      // counters here): count one hit in a window of `ttl` seconds, return the
-      // count so far. The first hit starts the window.
+      
+      
+      
       async increment(key, ttl) {
         const k = `${PREFIX}auth:rl:${key}`;
         try {
@@ -206,22 +198,18 @@ export const sessionStore = driver
           if (count === 1) await driver.expire(k, Math.max(1, Math.ceil(ttl)));
           return count;
         } catch {
-          return 0; // Redis down: let the request through rather than lock everyone out
+          return 0; 
         }
       },
     }
   : undefined;
 
-/**
- * Local development only (dev:seed --reset): empty the local Redis, sessions
- * included, so nothing cached survives a wiped database. Only the local TCP
- * driver supports it; Upstash (production) never does.
- */
+
 export async function flushLocalCache() {
   if (driver?.flush) await driver.flush();
 }
 
-/** For /api/health, and for writes that must reach Redis (ending sessions). */
+
 export async function cacheStatus() {
   if (!driver) return { enabled: false, driver: null, ok: false };
   try {

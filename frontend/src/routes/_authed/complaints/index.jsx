@@ -38,12 +38,12 @@ const KINDS = [
 function ComplaintsPage() {
   const { user } = Route.useRouteContext();
   const complaints = useQuery(complaintsQuery());
-  // Sees everyone's (admin, or given "see all" / "handle complaints").
+  
   const isAdmin = can(user, "complaints.view_all") || can(user, "complaints.manage");
   const isManager = !isAdmin && user.role === "manager";
   const canRaise = can(user, "complaints.create");
 
-  // Manager: their own, or the people who report to them.
+  
   const [scope, setScope] = useState(isManager ? "team" : "mine");
   const [state, setState] = useState("active");
   const [kind, setKind] = useState("");

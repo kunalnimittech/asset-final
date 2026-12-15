@@ -6,14 +6,11 @@ import { sessionQuery } from "../queries/session";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
 
-/**
- * The public site's header: brand on the left, account actions on the right.
- * On phones, Sign in and Get started fold into a menu button.
- */
+
 export function SiteHeader() {
   const { data: session } = useQuery(sessionQuery());
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Open only on the page where it was opened, so navigating closes it.
+  
   const [openAt, setOpenAt] = useState(null);
   const open = openAt === pathname;
   const headerRef = useRef(null);

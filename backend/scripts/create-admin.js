@@ -1,5 +1,5 @@
-// Usage: npm run create-admin -- <email> <password> [name]
-// Creates an admin, or promotes an existing user to admin.
+
+
 import { prisma } from "../src/lib/prisma-client.js";
 import * as userService from "../src/modules/users/user.service.js";
 import { ROLES } from "../src/constants/roles.js";

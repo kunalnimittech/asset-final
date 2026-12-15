@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- For crawlers that don't run JavaScript. The app removes it on start and
-         each route sets its own title (src/main.jsx, route `head`). -->
+    
     <title data-static>NimitTech Assets | Asset Management Software</title>
     <meta
       name="description"
@@ -14,12 +13,12 @@
     <meta name="author" content="NimitTech" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
 
-    <!-- Icons: NimitTech's "N", cut from the logo at nimittech.com. -->
+    
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- PWA: installable app (manifest + service worker registered in src/main.jsx). -->
+    
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c0f" />
@@ -29,8 +28,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
 
-    <!-- Link previews (WhatsApp, LinkedIn, Slack, X). These apps don't run
-         JavaScript, so the preview always comes from these static tags. -->
+    
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NimitTech Assets" />
     <meta property="og:locale" content="en_IN" />
@@ -52,7 +50,7 @@
     />
     <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
 
-    <!-- Structured data: who makes the app, and what it is. -->
+    
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -85,7 +83,6 @@
     </script>
 
     <script>
-      // Apply the saved theme (or the system's) before first paint.
       (function () {
         try {
           var t = localStorage.getItem("theme");
@@ -93,7 +90,6 @@
             t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           }
           document.documentElement.dataset.theme = t;
-          // Browser bar follows the app's theme, not just the system's.
           var bar = t === "dark" ? "#0b0c0f" : "#ffffff";
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
             m.setAttribute("content", bar);
@@ -105,11 +101,7 @@
     </script>
   </head>
   <body>
-    <!-- Pre-rendered home page: plain HTML of what React renders at "/", so the
-         hero paints as soon as the CSS arrives instead of after the JavaScript.
-         Keep it in step with src/routes/_site/index.jsx and SiteChrome.jsx.
-         React replaces it on start (src/main.jsx); on other pages it's removed
-         straight away by the script below. -->
+    
     <div id="root" data-shell>
       <div class="site">
         <header class="app-header">
@@ -146,7 +138,6 @@
       </div>
     </div>
     <script>
-      // The shell is the home page only: anywhere else, start from empty.
       if (location.pathname !== "/") {
         var r = document.getElementById("root");
         r.removeAttribute("data-shell");

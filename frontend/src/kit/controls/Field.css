@@ -1,9 +1,7 @@
-/* Field */
+
 
 @layer stageshow {
-  /* The box never grows past the width it was given: a chip opening, or any
-     content, clips inside the text area instead of pushing the trailing
-     control and the box edge out into whatever sits next to the field */
+  
   .ss-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -16,7 +14,7 @@
     color: var(--ss-text-strong);
   }
 
-  /* The ring is a shadow, so focusing never moves the text */
+  
   .ss-field__box {
     display: flex;
     align-items: center;
@@ -31,9 +29,7 @@
     transition: box-shadow 0.2s ease, padding 0.35s cubic-bezier(0.45, 0, 0.1, 1);
   }
 
-  /* A chip sits the same distance from every edge of the field: the box gives
-     up its left padding to the chip's own, at the same pace, so the text
-     inside never moves while the chip opens around it */
+  
   .ss-field__box:has(.ss-field__value[data-chip]) {
     padding-left: calc((var(--ss-control) - 24px) / 2);
   }
@@ -57,7 +53,7 @@
     white-space: pre;
   }
 
-  /* Leaves the moment the first character lands; fades back when emptied */
+  
   .ss-field__placeholder {
     position: absolute;
     top: 50%;
@@ -76,9 +72,7 @@
     letter-spacing: 1.5px;
   }
 
-  /* Committed as a chip in place: the text never swaps or changes weight; the
-     surface fades in around it, the padding opens it out, and the x grows in
-     beside it. Cleared, the whole chip fades holding its text. */
+  
   .ss-field__value {
     display: inline-flex;
     flex: none;
@@ -87,14 +81,11 @@
     padding: 0;
     border-radius: var(--ss-radius-pill);
     background-color: transparent;
-    /* Released once it has faded: out of sight, so nothing needs to move */
+    
     transition: none;
   }
 
-  /* Centered on the cap height, not the line box (which reads low) or the
-     x-height (which reads high once the words have ascenders: an email, a
-     name). Cap to baseline is what a real text field centers. The
-     placeholder is centered the same way, so they share a line. */
+  
   .ss-field__chars,
   .ss-field__placeholder {
     line-height: 1;
@@ -124,7 +115,7 @@
     transition: opacity 0.25s ease;
   }
 
-  /* The placeholder waits for a cleared chip to finish fading, never crossing it */
+  
   .ss-field:has(.ss-field__value[data-leaving]) .ss-field__placeholder {
     opacity: 0;
     transition: none;
@@ -134,8 +125,7 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    /* Always whole: it slides out from under the text's end by margin, so its
-       icon is never sliced while the chip opens */
+    
     width: 16px;
     height: 16px;
     margin-left: -16px;
@@ -164,7 +154,7 @@
     margin-left: 6px;
   }
 
-  /* Solid while typing (each keystroke remounts it), blinking once it rests */
+  
   .ss-field__caret {
     flex-shrink: 0;
     transition: margin 0.35s cubic-bezier(0.45, 0, 0.1, 1);
@@ -191,7 +181,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 1;
-    /* Drawn at rest, so a still (animations off) still shows it */
+    
     animation: ss-draw 0.35s cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 

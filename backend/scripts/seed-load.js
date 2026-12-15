@@ -1,18 +1,18 @@
-// LOCAL DEVELOPMENT ONLY: bulk data, to see how the app feels with a real
-// amount in it — pagination, the menu counts, the bell, list speed.
-//
-//   npm run dev:load                 ~44 people, 150 requests, 80 complaints
-//   npm run dev:load-assets          laptops only: no made-up people at all
-//   npm run dev:load -- --scale=3    three times as much
-//   npm run dev:load -- --remove     take all of it back out
-//
-// Everything it writes is tagged, so --remove touches nothing you made by
-// hand: people have @load.local emails, laptops have LOAD- serial numbers,
-// technicians are noted "Load test data", and every request, complaint and
-// notification belongs to those people.
-//
-// Refuses to run unless DATABASE_URL points at this machine, so it can never
-// reach production.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { randomUUID } from "node:crypto";
 import { env } from "../src/config/env.js";
 
@@ -38,8 +38,8 @@ const arg = (name, fallback) => {
 };
 const SCALE = arg("scale", 1);
 const REMOVE = process.argv.includes("--remove");
-// Just stock to play with: no made-up people, requests or complaints. The
-// laptops that go out are handed to whoever already has an account.
+
+
 const ASSETS_ONLY = process.argv.includes("--assets");
 
 const DAY = 86_400_000;
@@ -73,7 +73,7 @@ const TECHNICIANS = [
   ["Nehru Place Fix-It", "unofficial", null, null, "+91 98100 33002"],
 ];
 
-// ---------------------------------------------------------------- remove
+
 
 async function remove() {
   const users = await prisma.user.findMany({ where: { email: { endsWith: DOMAIN } }, select: { id: true } });
@@ -91,7 +91,7 @@ async function remove() {
     await prisma.complaintAttachment.deleteMany({ where: { complaintId: { in: cIds } } });
     await prisma.complaint.deleteMany({ where: { id: { in: cIds } } });
     await prisma.requestTimeline.deleteMany({ where: { requestId: { in: rIds } } });
-    // Anything handed out on these requests goes back on the shelf.
+    
     await prisma.asset.updateMany({
       where: { requestItem: { requestId: { in: rIds } } },
       data: { status: "In stock", assignedToId: null, assignedOn: null, requestItemId: null, heldBeforeId: null },
@@ -102,7 +102,7 @@ async function remove() {
     await prisma.asset.updateMany({ where: { assignedToId: { in: ids } }, data: { status: "In stock", assignedToId: null, assignedOn: null } });
     await prisma.asset.updateMany({ where: { heldBeforeId: { in: ids } }, data: { heldBeforeId: null } });
   }
-  // The laptops this script added go with it (their history cascades).
+  
   await prisma.asset.deleteMany({ where: { id: { in: assetIds } } });
   if (ids.length) {
     await prisma.session.deleteMany({ where: { userId: { in: ids } } });
@@ -114,7 +114,7 @@ async function remove() {
   console.log(`Removed: ${ids.length} people, ${assetIds.length} laptops, and everything of theirs.`);
 }
 
-// ---------------------------------------------------------------- add
+
 
 async function add() {
   const t0 = Date.now();
@@ -126,7 +126,7 @@ async function add() {
   }
   const admin = await prisma.user.findFirst({ where: { role: "admin" }, select: { id: true } });
 
-  // --- technicians
+  
   if (!ASSETS_ONLY)
     await prisma.technician.createMany({
     data: TECHNICIANS.map(([name, kind, brand, company, phone]) => ({ name, kind, brand, company, phone, notes: TECH_NOTE, createdById: admin?.id ?? null })),
@@ -134,7 +134,7 @@ async function add() {
     });
   const technicians = await prisma.technician.findMany({ where: { notes: TECH_NOTE }, select: { id: true, kind: true } });
 
-  // --- people (one password hash, reused: hashing 40 times is slow and pointless here)
+  
   const managerCount = ASSETS_ONLY ? 0 : 4 * SCALE;
   const employeeCount = ASSETS_ONLY ? 0 : 40 * SCALE;
   const ctx = await auth.$context;
@@ -158,10 +158,10 @@ async function add() {
     await prisma.user.createMany({ data: employees.map((e) => ({ ...e, reportingToId: pick(managers).id })) });
     await prisma.account.createMany({ data: people.map((u) => ({ id: randomUUID(), userId: u.id, accountId: u.id, providerId: "credential", password: hash })) });
   }
-  // Who the laptops go to: the people just made, or the real accounts already there.
+  
   const holders = people.length ? employees : await prisma.user.findMany({ where: { status: "Active" }, select: { id: true } });
 
-  // --- laptops, most of them with someone
+  
   const assetCount = 120 * SCALE;
   const made = [];
   for (let i = 0; i < assetCount; i++) {
@@ -176,13 +176,13 @@ async function add() {
       assignedOn: holder ? daysAgo(Math.floor(Math.random() * 200)) : null,
       purchaseCost: product.unitPrice,
       purchasedOn: daysAgo(Math.floor(Math.random() * 500) + 60),
-      // A third are out of warranty, so the repair flow has both cases to show.
+      
       warrantyTill: chance(0.33) ? daysAgo(Math.floor(Math.random() * 200)) : new Date(Date.now() + Math.floor(Math.random() * 500) * DAY),
     });
   }
   await prisma.asset.createMany({ data: made });
   const assets = await prisma.asset.findMany({ where: { serialNumber: { startsWith: SERIAL }, assetNo: null }, select: { id: true, assignedToId: true } });
-  // assetNo comes from the id, the same way the app does it.
+  
   await prisma.$transaction(assets.map((a) => prisma.asset.update({ where: { id: a.id }, data: { assetNo: `AST-${String(a.id).padStart(5, "0")}` } })));
   await prisma.assetHistory.createMany({
     data: assets.flatMap((a) => [
@@ -191,7 +191,7 @@ async function add() {
     ]),
   });
 
-  // --- requests, spread across every step of the flow
+  
   const requestCount = ASSETS_ONLY ? 0 : 150 * SCALE;
   const STATES = [
     ...Array(35).fill("Submitted"),
@@ -232,7 +232,7 @@ async function add() {
       select: { id: true, items: { select: { id: true, quantity: true } } },
     });
     await prisma.assetRequest.update({ where: { id: made_.id }, data: { requestNo: `REQ-${String(made_.id).padStart(5, "0")}` } });
-    // Fulfilled ones really hold a laptop, so the Assets page adds up.
+    
     if (status === "Fulfilled") {
       for (const line of made_.items) {
         const take = spare.splice(0, line.quantity);
@@ -245,7 +245,7 @@ async function add() {
     }
   }
 
-  // --- complaints at every step, some already with a technician
+  
   const complaintCount = ASSETS_ONLY ? 0 : 80 * SCALE;
   const held = await prisma.asset.findMany({ where: { serialNumber: { startsWith: SERIAL }, assignedToId: { not: null } }, select: { id: true, assignedToId: true, assetNo: true, warrantyTill: true, product: { select: { brand: true, productName: true } } } });
   const C_STATES = [...Array(30).fill("Open"), ...Array(30).fill("In progress"), ...Array(25).fill("Resolved"), ...Array(15).fill("Closed")];
@@ -279,7 +279,7 @@ async function add() {
     await prisma.complaint.update({ where: { id: c.id }, data: { complaintNo: `CMP-${String(c.id).padStart(5, "0")}` } });
   }
 
-  // --- a bell full of news for the admin
+  
   if (admin && !ASSETS_ONLY) {
     const openOnes = await prisma.complaint.findMany({ where: { status: "Open", raisedBy: { email: { endsWith: DOMAIN } } }, take: 12, select: { id: true, complaintNo: true, title: true, raisedBy: { select: { id: true, name: true } } } });
     const waiting = await prisma.assetRequest.findMany({ where: { status: "Submitted", requestedBy: { email: { endsWith: DOMAIN } } }, take: 12, select: { id: true, requestNo: true, requestedBy: { select: { id: true, name: true } } } });

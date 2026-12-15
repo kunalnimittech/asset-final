@@ -2,12 +2,12 @@ import multer from "multer";
 import { env } from "../config/env.js";
 import { ApiError } from "../utils/ApiError.js";
 
-// multer reads a multipart/form-data upload into memory (req.file.buffer);
-// the service sends those bytes on to ImageKit. Nothing is written to disk,
-// which also suits Vercel (its functions have no lasting disk).
-//
-// One file per request: Vercel refuses request bodies over 4.5 MB, so the app
-// uploads a complaint's photos one at a time rather than all in one go.
+
+
+
+
+
+
 
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"];
 export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
@@ -22,8 +22,8 @@ const media = multer({
   },
 });
 
-// An invoice arrives either as a PDF from the service centre or as a photo of
-// the paper one, so paperwork takes both — but never a video.
+
+
 const paperwork = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.uploadMaxMb * 1024 * 1024, files: 1, fields: 5 },
@@ -33,7 +33,7 @@ const paperwork = multer({
   },
 });
 
-/** Turn multer's own errors into plain 400s, whatever the upload was. */
+
 const asBadRequest = (next, oneAtATime) => (err) => {
   if (!err) return next();
   if (err instanceof multer.MulterError) {
@@ -44,10 +44,10 @@ const asBadRequest = (next, oneAtATime) => (err) => {
   next(err);
 };
 
-/** One photo or video in the form field `field`, as req.file. Errors come back as 400s with a plain message. */
+
 export const oneMedia = (field) => (req, res, next) =>
   media.single(field)(req, res, asBadRequest(next, "Send one photo or video at a time"));
 
-/** One invoice (PDF or photo) in the form field `field`, as req.file. */
+
 export const oneDocument = (field) => (req, res, next) =>
   paperwork.single(field)(req, res, asBadRequest(next, "Attach one file at a time"));

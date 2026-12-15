@@ -1,10 +1,6 @@
 import { LEVEL_LABELS, moduleByKey } from "../../lib/access";
 
-/**
- * A module that isn't built yet: what it will do, the user's access level in
- * it, and when it's planned. The route is already role-guarded, so this page
- * only ever shows to roles that are allowed in.
- */
+
 export function ModulePage({ moduleKey, access }) {
   const mod = moduleByKey(moduleKey);
   const { Icon } = mod;

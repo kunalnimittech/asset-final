@@ -1,4 +1,4 @@
-/* Account menu: a trigger and a popover of links, ending in Sign out */
+
 .acct {
   position: relative;
 }
@@ -26,7 +26,7 @@
   outline-offset: 2px;
 }
 
-/* Sidebar card: name and email beside the avatar */
+
 .acct[data-variant="card"] .acct__trigger {
   width: 100%;
   padding: 8px;
@@ -66,7 +66,7 @@
   color: var(--ink-3);
 }
 
-/* The popover */
+
 .acct__menu {
   position: absolute;
   z-index: 50;
@@ -80,7 +80,7 @@
   animation: acct-in 0.14s ease-out;
 }
 
-/* In the sidebar it opens upward, the full width of the card */
+
 .acct[data-variant="card"] .acct__menu {
   top: auto;
   bottom: calc(100% + 8px);
@@ -153,8 +153,7 @@
   }
 }
 
-/* Role chip. Lives here, not in app-shell.css, because the account menu
-   also shows on the public site, where the app's stylesheet isn't loaded. */
+
 .access-chip {
   display: inline-flex;
   align-items: center;
@@ -175,9 +174,9 @@
   margin-top: 6px;
 }
 
-/* Other accounts signed in on this device: a row each, like the trigger */
+
 .acct__switch {
-  /* Two lines of text, so it cannot keep the 34px row height */
+  
   height: auto;
   gap: 10px;
   padding: 8px 10px;

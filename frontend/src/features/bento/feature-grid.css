@@ -1,7 +1,4 @@
-/* NimitTech Assets — the features bento. One frame, dashed rules between the
-   cells, no gaps. The rules are each cell's own dashed top and left border;
-   the frame clips the outermost ones so the page's own dividers form the edge.
-   Each picture is its own Stage at 1:1, pinned to its cell's bottom. */
+
 .feature-grid {
   --pad: 28px;
   --cell: var(--surface);
@@ -10,8 +7,7 @@
   container-type: inline-size;
   -webkit-font-smoothing: antialiased;
 
-  /* Holds the row heights, shared by the grid and the full-bleed row lines.
-     (A container query can't style the container, so they live one level in.) */
+  
   & .fg-body {
     position: relative;
     --r1: 400px; --r2: 330px; --r3: 320px; --r4: 340px; --r5: 230px;
@@ -29,7 +25,7 @@
     grid-template-areas: "hero" "stat" "flow" "service" "kinds";
   }
 
-  /* A tablet: the hero across, a pair, then two bands */
+  
   @container (min-width: 600px) {
     & .fg-body {
       --r1: 400px; --r2: 320px; --r3: 300px; --r4: 210px;
@@ -41,7 +37,7 @@
     }
   }
 
-  /* Desktop: 2 + 1, then the mirror 1 + 2, then the full-width band */
+  
   @container (min-width: 900px) {
     & .fg-body {
       --r1: 400px; --r2: 320px; --r3: 200px;
@@ -53,7 +49,7 @@
     }
   }
 
-  /* Large monitors: a little more room per row */
+  
   @container (min-width: 1200px) {
     & .fg-grid {
       --pad: 36px;
@@ -72,7 +68,7 @@
     }
   }
 
-  /* ---- The cell: one frame for all five ---- */
+  
 
   & .fg-cell {
     position: relative;
@@ -114,7 +110,7 @@
     max-width: 760px;
   }
 
-  /* ---- Pictures: pinned to the cell's bottom ---- */
+  
 
   & .fg-picture {
     position: absolute;
@@ -137,7 +133,7 @@
     background: transparent;
   }
 
-  /* ---- Register (hero): the one window ---- */
+  
 
   & .fg-window {
     position: absolute;
@@ -271,7 +267,7 @@
     white-space: nowrap;
   }
 
-  /* The status turns, then the holder arrives a beat later */
+  
   & .fg-reg-row .ss-states__item[data-on] {
     transition-delay: 0.15s, 0.15s, 0.15s;
   }
@@ -296,7 +292,7 @@
     transform: none;
   }
 
-  /* ---- Sheets (stat) ---- */
+  
 
   & .fg-stat {
     display: flex;
@@ -342,7 +338,7 @@
     text-wrap: pretty;
   }
 
-  /* ---- Lifecycle (diagram) ---- */
+  
 
   & .fg-flow {
     --step: 40px;
@@ -444,7 +440,7 @@
     opacity: 1;
   }
 
-  /* ---- Service (component) ---- */
+  
 
   & .fg-service {
     --label: 176px;
@@ -566,7 +562,7 @@
     transition: opacity 0.3s ease 0.9s;
   }
 
-  /* Narrow: the tag sits before its bar so it never meets the crop */
+  
   & .fg-service[data-layout="compact"] .fg-service__due {
     left: auto;
     right: calc(100% + 8px);
@@ -576,7 +572,7 @@
     opacity: 1;
   }
 
-  /* ---- Kinds (collection) ---- */
+  
 
   & .fg-kinds {
     position: absolute;
@@ -620,12 +616,11 @@
   }
 }
 
-/* The grid's inner horizontal rules, one at each row edge. They stay inside
-   the box; only the section dividers above and below run out past it. */
+
 .feature-grid .fg-hlines {
   position: absolute;
   inset: 0;
-  /* Above the white cells, which are positioned and would cover the lines */
+  
   z-index: 2;
   pointer-events: none;
 }
@@ -643,7 +638,7 @@
 .feature-grid .fg-hline:nth-child(3) { top: calc(var(--r1) + var(--r2) + var(--r3)); }
 .feature-grid .fg-hline:nth-child(4) { top: calc(var(--r1) + var(--r2) + var(--r3) + var(--r4)); }
 
-/* Three columns: 3 rows, 2 inner lines. Two columns: 4 rows, 3 lines. */
+
 @container (min-width: 600px) {
   .feature-grid .fg-hline:nth-child(4) { display: none; }
 }

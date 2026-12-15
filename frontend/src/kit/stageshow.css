@@ -1,7 +1,4 @@
-/* Stageshow kit: every style in one import, for a host that wants them all
-   loaded up front. Components import their own files, so a demo that
-   imports from kit/index.ts needs nothing else. The order is the order
-   the components load them in. */
+
 
 @import './stage.css';
 @import './keys.css';

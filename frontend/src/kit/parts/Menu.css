@@ -1,4 +1,4 @@
-/* Menu */
+
 
 @layer stageshow {
   .ss-menu {
@@ -22,7 +22,7 @@
     background-color: var(--ss-ink-2);
   }
 
-  /* The item under the cursor highlights, as in a real menu; fast in, eased out */
+  
   .ss-menu__item {
     transition: background-color 0.15s ease;
   }

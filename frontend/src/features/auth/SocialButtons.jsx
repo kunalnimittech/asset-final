@@ -2,7 +2,7 @@ import { useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { authClient } from "../../lib/auth-client";
 
-// Which sign-in methods the backend has credentials for.
+
 const providersQuery = () =>
   queryOptions({
     queryKey: ["auth-providers"],
@@ -38,7 +38,7 @@ function MicrosoftMark() {
 }
 
 function ZohoMark() {
-  // Zoho's four colours, as its mark sets them: red, green, blue, yellow
+  
   return (
     <svg viewBox="0 0 28 18" width="24" height="16" aria-hidden>
       <rect x="0.5" y="3" width="6" height="12" rx="1.2" fill="#E42527" transform="rotate(-8 3.5 9)" />
@@ -55,16 +55,13 @@ const PROVIDERS = [
   { id: "zoho", name: "Zoho", Mark: ZohoMark },
 ];
 
-/**
- * Google, Microsoft and Zoho single sign-on. better-auth sends the browser to
- * the provider and back to /api/auth/callback/<id>, then on to `redirectTo`.
- */
+
 export function SocialButtons({ redirectTo, onError }) {
   const { data: enabled, isError, refetch } = useQuery(providersQuery());
   const [pending, setPending] = useState(null);
 
-  // Buttons are always clickable. If a provider has no credentials in
-  // backend/.env yet, the click explains that instead of failing silently.
+  
+  
   const start = async (provider, name) => {
     onError?.(null);
     let config = enabled;
@@ -86,7 +83,7 @@ export function SocialButtons({ redirectTo, onError }) {
       callbackURL: origin + redirectTo,
       errorCallbackURL: origin + "/login",
     });
-    // On success the page is already navigating to the provider.
+    
     if (error) {
       setPending(null);
       onError?.(error.message || "Could not start single sign-on.");

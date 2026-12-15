@@ -1,5 +1,4 @@
-/* Development-only quick sign-in (never in a production build). Dashed frame,
-   like the site's bento rules, so it reads as a tool, not part of the product. */
+
 .dev-logins {
   margin-top: 24px;
   padding: 14px;

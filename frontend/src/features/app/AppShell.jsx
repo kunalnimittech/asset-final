@@ -17,29 +17,29 @@ const ACCOUNT_NAV = [
   { to: "/settings", label: "Settings", Icon: Settings },
 ];
 
-/** The signed-in app: a sidebar of sections, a top bar, and the page. */
+
 export function AppShell() {
   const context = useRouteContext({ from: "/_authed" });
-  // Prefer the live session so a renamed user shows up at once.
+  
   const { data: session } = useQuery(sessionQuery());
-  // Permissions an admin changes in Setup arrive here (every 30 s, and when
-  // the tab is focused), so the menu updates without signing out.
+  
+  
   const { data: livePermissions } = useQuery({ ...permissionsQuery(), refetchInterval: 30_000, refetchOnWindowFocus: true });
   const permissions = livePermissions ?? context.user.permissions;
   const user = { ...(session?.user ?? context.user), permissions };
 
-  // Changed? Re-run the page guards and contexts: a page they lost sends them
-  // to the dashboard, and pages read the new list.
+  
+  
   const router = useRouter();
   const changed = livePermissions && livePermissions.join() !== (context.user.permissions ?? []).join();
   useEffect(() => {
     if (changed) router.invalidate();
   }, [changed, router]);
 
-  // The number beside a menu item: how many things are waiting on them.
+  
   const { data: counts } = useQuery(countsQuery());
 
-  // The menu is built from what they may do (permissions, see lib/access.js).
+  
   const nav = [
     {
       label: roleLabel(user.role),
@@ -49,15 +49,15 @@ export function AppShell() {
   ];
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Opening a page is a good moment to re-check what's waiting: the numbers
-  // beside the menu are "still on your plate", not "unread", so they only
-  // move when something really changes — but they should move at once.
+  
+  
+  
   const queryClient = useQueryClient();
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ["counts"] });
   }, [pathname, queryClient]);
-  // The phone drawer remembers the page it was opened on, so moving to
-  // another page closes it without an effect.
+  
+  
   const [drawerAt, setDrawerAt] = useState(null);
   const drawer = drawerAt === pathname;
   const setDrawer = (open) => setDrawerAt(open ? pathname : null);

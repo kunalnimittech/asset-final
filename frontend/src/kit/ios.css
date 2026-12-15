@@ -1,17 +1,14 @@
-/* The iOS keyboard (ios.tsx). */
+
 
 @layer stageshow {
-  /* ---- iOS keyboard (ios.tsx) ----
-     iOS 27, at true points inside a Phone. Measured from iOS 27 screenshots:
-     keys 31.8 × 41.6 with 5.8 gaps on a 52.6 row pitch, special keys the
-     letters' color, a 123 / space / return row of 88 / 182 / 88. */
+  
   .ss-kb {
     --ss-kb-sheet: #e3e4e9;
     --ss-kb-key: #fff;
     --ss-kb-down: #c4c6cd;
     --ss-kb-ink: #000;
     --ss-kb-faint: #3c3c43;
-    /* Nearly the screen's full width: 3pt in from each edge */
+    
     position: relative;
     flex: none;
     margin: 0 3px 4px;
@@ -48,7 +45,7 @@
   }
 
   .ss-kb__row {
-    /* One key: ten keys and nine gaps fill the row, on every row */
+    
     --k: calc((100% - 54px) / 10);
     display: flex;
     justify-content: center;
@@ -79,7 +76,7 @@
     transition: none;
   }
 
-  /* Letters show their callout instead of darkening */
+  
   .ss-kb__row:not(.ss-kb__row--bottom) .ss-kb__key:not(.ss-kb__key--wide)[data-down] {
     background: var(--ss-kb-key);
   }
@@ -106,7 +103,7 @@
     width: auto;
   }
 
-  /* The magnified letter that rises out of a pressed key */
+  
   .ss-kb__callout {
     position: absolute;
     bottom: 30px;
@@ -125,13 +122,13 @@
     z-index: 2;
   }
 
-  /* Joins the balloon to its key, over the balloon's shadow */
+  
   .ss-kb__callout::after {
     content: '';
     position: absolute;
     top: 100%;
     left: 50%;
-    /* The key's own width (the balloon is 145% of it) */
+    
     width: 69%;
     height: 14px;
     margin-top: -4px;

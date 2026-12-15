@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authed/docs/")({
   component: DocsIndex,
 });
 
-/** The guide's front page: one card per part of the app. */
+
 function DocsIndex() {
   const { user } = Route.useRouteContext();
   const topics = topicsForUser(user);

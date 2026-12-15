@@ -1,5 +1,5 @@
-// Small JSON client for the backend (/api is same-origin: Vite proxy in dev,
-// api/proxy.js on Vercel). Throws an Error with the server's message.
+
+
 export async function api(path, { method = "GET", body } = {}) {
   let res;
   try {
@@ -15,7 +15,7 @@ export async function api(path, { method = "GET", body } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    // The backend's errorHandler sends { error: { message, details } }.
+    
     const err = data?.error ?? data;
     const details = Array.isArray(err?.details) ? `: ${err.details.join(", ")}` : "";
     throw new Error((err?.message || `Request failed (${res.status})`) + details);
@@ -23,10 +23,7 @@ export async function api(path, { method = "GET", body } = {}) {
   return data;
 }
 
-/**
- * Upload one file as multipart/form-data (field "file"), reporting progress
- * (0..1) as it goes. XHR rather than fetch: fetch can't report upload progress.
- */
+
 export function uploadFile(path, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -39,7 +36,7 @@ export function uploadFile(path, file, onProgress) {
       try {
         data = JSON.parse(xhr.responseText);
       } catch {
-        /* not JSON (e.g. a proxy's "request too large" page) */
+        void data;
       }
       if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
       const err = data?.error ?? data;

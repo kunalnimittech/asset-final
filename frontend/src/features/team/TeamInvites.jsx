@@ -8,21 +8,21 @@ import { invitableQuery, myInvitesQuery, sentInvitesQuery } from "../../queries/
 import { UserAvatar } from "../../components/UserAvatar";
 import "./team.css";
 
-// Invitations, both ends of them.
-//
-//   InvitePanel     a manager asks somebody to join (the My team page)
-//   TeamInviteCard  the person answers (their dashboard, whatever their role)
-//
-// An admin setting the manager in Setup → Users is untouched. This is the
-// other direction, and the person themselves says yes, because accepting
-// changes where their own requests and complaints go.
+
+
+
+
+
+
+
+
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 const NOTE_MAX = 300;
 
-// ---------------------------------------------------------------- the manager
 
-/** Ask somebody to join, and see what you have already asked. */
+
+
 export function InvitePanel({ open, onClose }) {
   const invites = useQuery(sentInvitesQuery());
   const rows = invites.data ?? [];
@@ -77,7 +77,7 @@ function SentInvite({ invite }) {
   );
 }
 
-/** Pick a person, add a line, send it. Only people with no manager are offered. */
+
 function InviteForm({ onClose }) {
   const people = useQuery(invitableQuery());
   const [userId, setUserId] = useState("");
@@ -159,7 +159,7 @@ function InviteForm({ onClose }) {
   );
 }
 
-/** The button that opens the form, for the My team page's head. */
+
 export function InviteButton({ onClick }) {
   return (
     <button type="button" className="btn btn--primary" onClick={onClick}>
@@ -169,13 +169,9 @@ export function InviteButton({ onClick }) {
   );
 }
 
-// ---------------------------------------------------------------- the person
 
-/**
- * "Manoj invited you to join their team." Shown on the dashboard to whoever
- * was asked, whatever their role. Nothing about them changes until they press
- * Accept, so Decline is a plain button, not a scary one.
- */
+
+
 export function TeamInviteCard() {
   const invites = useQuery(myInvitesQuery());
   const rows = invites.data ?? [];
@@ -200,8 +196,8 @@ export function TeamInviteCard() {
 
 function Invitation({ invite }) {
   const queryClient = useQueryClient();
-  // Accepting rewrites who their manager is, and that decides what the whole
-  // app shows them, so this one answer takes every list with it.
+  
+  
   const refresh = () => queryClient.invalidateQueries();
   const accept = useMutation({ mutationFn: () => api(`/team/invites/${invite.id}/accept`, { method: "POST" }), onSuccess: refresh });
   const decline = useMutation({ mutationFn: () => api(`/team/invites/${invite.id}/decline`, { method: "POST" }), onSuccess: refresh });

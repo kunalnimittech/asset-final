@@ -13,9 +13,9 @@ import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
 import "../../../features/bills/bills.css";
 
-// What an asset's QR label opens: /asset/NT-XXXXXXXXXX (or /asset/AST-00012).
-// Signed-out visitors go to the login page first and come straight back here.
-// Only roles with Scan access (admin, manager, procurer, asset manager).
+
+
+
 export const Route = createFileRoute("/_authed/asset/$code")({
   beforeLoad: guard("scan"),
   loader: ({ context, params }) => context.queryClient.prefetchQuery(assetQuery(params.code)),
@@ -57,9 +57,9 @@ function AssetPage() {
   const a = asset.data;
   const software = a.product.category.kind === "SOFTWARE";
   const w = a.warranty;
-  // "Came from": the request it was handed out for, or — when an admin handed
-  // it over straight from the register — who did that, and when. The newest
-  // history row is what put it where it is now.
+  
+  
+  
   const last = a.history?.[a.history.length - 1];
   const handover =
     a.status === "Assigned" && last?.eventBy
@@ -214,11 +214,7 @@ function AssetPage() {
   );
 }
 
-/**
- * What this one machine has cost in repairs, and the invoices behind it.
- * Purchase cost plus repairs is the number that says when a laptop has cost
- * more to keep than to replace.
- */
+
 function RepairSpend({ assetId }) {
   const bills = useQuery(assetBillsQuery(assetId));
   const data = bills.data;

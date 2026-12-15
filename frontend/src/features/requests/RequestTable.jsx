@@ -4,13 +4,7 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { StatusChip } from "./StatusChip";
 import { SkeletonTable } from "../../components/Skeleton";
 
-/**
- * Requests as a table. Each row opens the request. Columns switch on and off:
- *   who     - who asked (lists that show other people's requests)
- *   manager - who's reviewing it
- *   prices  - the estimated total (only for roles that see prices)
- *   action  - (row) => an extra cell at the end, e.g. "send to manager"
- */
+
 export function RequestTable({ rows, who = true, manager = true, prices = false, action }) {
   const navigate = useNavigate();
   const open = (r) => navigate({ to: "/requests/$requestId", params: { requestId: String(r.id) } });
@@ -34,7 +28,7 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
             <tr key={r.id} onClick={() => open(r)}>
               <td className="fit">
                 <span className="cell-2">
-                  {/* The link keeps each row reachable by keyboard. */}
+                  
                   <Link to="/requests/$requestId" params={{ requestId: String(r.id) }} className="req-no" onClick={(e) => e.stopPropagation()}>
                     {r.requestNo}
                   </Link>
@@ -76,7 +70,7 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
   );
 }
 
-/** The same table as a blueprint while the list loads (same columns, same widths). */
+
 export function RequestTableSkeleton({ who = true, manager = true, prices = false, action = false, what = "requests" }) {
   const cols = [
     { label: "Request", className: "fit", kind: "two" },

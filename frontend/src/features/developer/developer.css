@@ -1,4 +1,4 @@
-/* The Developer page: the API, drawn from the server's own description. */
+
 
 .dev__group {
   margin-top: 24px;
@@ -16,7 +16,7 @@
   color: var(--ink-2);
 }
 
-/* The module's picture: plain text, so it reads the same everywhere */
+
 .dev__diagram {
   margin: 12px 0 0;
   padding: 16px;
@@ -133,11 +133,11 @@
   color: var(--ok);
 }
 
-/* ---- Phones ---- */
+
 
 @media (max-width: 560px) {
   .dev__diagram {
-    /* Scrolls on its own, edge to edge, rather than widening the page. */
+    
     margin-inline: -16px;
     border-radius: 0;
     padding: 14px 16px;

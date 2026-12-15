@@ -1,11 +1,11 @@
-// End-to-end check of the bill flow, over real HTTP with real sign-ins, so the
-// permission layer is exercised the way the browser exercises it.
-//
-//   node scripts/check-bills.mjs        (needs `npm run dev` running)
-//
-// Everything it creates, it deletes. Nothing that existed before it ran is
-// touched: it records the highest id of each table first and only ever removes
-// rows above that line.
+
+
+
+
+
+
+
+
 import { prisma } from "../src/lib/prisma-client.js";
 import * as users from "../src/modules/users/user.service.js";
 
@@ -55,7 +55,7 @@ async function call(cookie, method, path, body) {
 }
 
 async function main() {
-  // The line below which anything is ours to delete.
+  
   const high = async (model) => (await prisma[model].findFirst({ orderBy: { id: "desc" }, select: { id: true } }))?.id ?? 0;
   const mark = {
     bill: await high("bill"),
@@ -64,7 +64,7 @@ async function main() {
   };
   const sessionsBefore = await prisma.session.findMany({ select: { id: true } }).then((r) => r.map((s) => s.id));
 
-  // An accountant to sign in as.
+  
   let accountant = await prisma.user.findUnique({ where: { email: "accounts@dev.local" }, select: { id: true, role: true } });
   if (!accountant) {
     accountant = await users.create({ name: "Nita Accountant", email: "accounts@dev.local", password: PASSWORD, role: "accountant" });
@@ -82,7 +82,7 @@ async function main() {
 
   console.log(`\nasset ${asset.assetNo} (id ${asset.id})\n`);
 
-  // ---------------------------------------------------------- permissions
+  
   console.log("who can see what");
   check("an accountant can list bills", (await call(acc, "GET", "/bills")).status === 200);
   check("a technician cannot list bills", (await call(tech, "GET", "/bills")).status === 403);
@@ -93,7 +93,7 @@ async function main() {
   check("the accountant does NOT hold bills.approve", !perms.includes("bills.approve"));
   check("the accountant does NOT hold workorders.manage", !perms.includes("workorders.manage"));
 
-  // ------------------------------------------------------------- the flow
+  
   console.log("\nan authorised centre, out of warranty");
   const contact = await call(admin, "POST", "/repair-contacts", {
     name: "Test Service Centre",
@@ -130,7 +130,7 @@ async function main() {
   const queued = await call(acc, "GET", "/bills/queue");
   check("now it is in the accountant's queue", (queued.data ?? []).some((j) => j.id === woId));
 
-  // --------------------------------------------------------------- the maths
+  
   console.log("\nthe bill, and its GST");
   const made = await call(acc, "POST", "/bills", {
     workOrderId: woId,
@@ -158,7 +158,7 @@ async function main() {
   check("their invoice number is kept", bill?.vendorInvoiceNo === "TSC/2026/0042");
   check("the bill names us as the one billed", bill?.billedTo?.name?.includes("NimitTech"));
 
-  // ------------------------------------------------------- the invoice copy
+  
   console.log(ns + "their invoice, filed against the asset");
   const pdf = Buffer.from(
     "%PDF-1.4" + ns +
@@ -182,13 +182,13 @@ async function main() {
   const techSees = await call(tech, "GET", `/bills/${billId}`);
   check("a technician cannot open the invoice copy", techSees.status === 403, `got ${techSees.status}`);
 
-  // Removed here on purpose: deleting the bill row later would cascade the
-  // attachment row but leave the file itself sitting in ImageKit.
+  
+  
   const off = await call(acc, "DELETE", `/bills/${billId}/attachments/${copy?.id}`);
   check("the copy can be taken off while the bill is a draft", off.status === 204, `got ${off.status}`);
   check("and it is gone", ((await call(acc, "GET", `/bills/${billId}`)).data?.attachments ?? []).length === 0);
 
-  // --------------------------------------------------------------- approval
+  
   console.log("\nwho may approve, and who may pay");
   check("the accountant cannot approve their own bill", (await call(acc, "POST", `/bills/${billId}/decide`, { approve: true })).status === 403);
   check("it cannot be paid before approval", (await call(acc, "POST", `/bills/${billId}/pay`, { paymentMode: "UPI" })).status === 409);
@@ -222,7 +222,7 @@ async function main() {
   check("paying twice is refused", (await call(acc, "POST", `/bills/${billId}/pay`, { paymentMode: "UPI" })).status === 409);
   check("a made-up payment mode is refused", (await call(acc, "POST", `/bills/${billId}/pay`, { paymentMode: "Barter" })).status === 409);
 
-  // ------------------------------------------------------------- the asset
+  
   console.log("\nwhat the asset has cost");
   const onAsset = (await call(acc, "GET", `/bills/asset/${asset.id}`)).data;
   check("the bill shows on its asset", (onAsset?.bills ?? []).some((b) => b.id === billId));
@@ -230,7 +230,7 @@ async function main() {
   check("nothing is left pending", onAsset?.pending === 0, `got ${onAsset?.pending}`);
   check("the job is out of the queue once billed", !((await call(acc, "GET", "/bills/queue")).data ?? []).some((j) => j.id === woId));
 
-  // -------------------------------------------------------------- the edges
+  
   console.log("\nthe cases that should be refused");
   const inHouse = await call(admin, "POST", "/work-orders", {
     assetId: asset.id,
@@ -278,7 +278,7 @@ async function main() {
   check("IGST carries the whole 18%", igst?.igst === 180 && igst?.cgst === 0 && igst?.sgst === 0, `igst ${igst?.igst}, cgst ${igst?.cgst}`);
   check("and the total is 1180", igst?.grandTotal === 1180, `got ${igst?.grandTotal}`);
 
-  // ------------------------------------------------------------- an accountant leaving
+  
   console.log("\nwhen the accountant is switched off");
   const beforeOff = await prisma.bill.count({ where: { raisedById: accountant.id, status: { in: ["Draft", "Awaiting approval", "Approved", "Rejected"] } } });
   await users.update(accountant.id, { status: "Inactive" }, (await prisma.user.findFirst({ where: { email: "admin@dev.local" }, select: { id: true } })).id);
@@ -286,7 +286,7 @@ async function main() {
   check(`their ${beforeOff} unfinished bill(s) were handed back to accounts`, orphan >= beforeOff, `${orphan} unowned`);
   await users.update(accountant.id, { status: "Active" }, (await prisma.user.findFirst({ where: { email: "admin@dev.local" }, select: { id: true } })).id);
 
-  // ------------------------------------------------------------------ clean
+  
   console.log("\ncleaning up what this run created");
   const gone = {
     bills: (await prisma.bill.deleteMany({ where: { id: { gt: mark.bill } } })).count,

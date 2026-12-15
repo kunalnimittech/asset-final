@@ -1,9 +1,7 @@
-/* Phones (phone.tsx): frames, the status bar, the lock screen and
-   notification banners. */
+
 
 @layer stageshow {
-  /* Zero specificity for the positioning, so a demo's own class (.xx-phone
-     { position: absolute }) wins whichever stylesheet happens to load last */
+  
   :where(.ss-phone) {
     position: relative;
   }
@@ -22,12 +20,11 @@
   .ss-phone__window {
     position: relative;
     overflow: hidden;
-    /* Keeps the scaled screen clipped to the rounded corners in Safari */
+    
     isolation: isolate;
   }
 
-  /* The iOS frames paint their bands as strokes of the screen's outline
-     (Phone's BANDS), from these colors; the body and glass paint nothing */
+  
   .ss-phone:is([data-frame="pro"], [data-frame="silver"], [data-frame="bezel"], [data-frame="clay"], [data-frame="outline"], [data-frame="bare"]) {
     --ss-phone-glass: #0b0b0c;
     --ss-phone-rim: #2c2c2d;
@@ -47,7 +44,7 @@
     position: relative;
   }
 
-  /* Pro: brushed titanium band around black glass */
+  
   .ss-phone[data-frame="pro"] {
     --ss-phone-band-1: #e3e3e6;
     --ss-phone-band-2: #9a9ba0;
@@ -56,7 +53,7 @@
     --ss-phone-band-5: #c9cacd;
   }
 
-  /* On dark stages, black titanium: a light band would be the brightest thing in the shot */
+  
   .ss-stage[data-theme="dark"] .ss-phone[data-frame="pro"],
   .ss-stage[data-theme="glass"] .ss-phone[data-frame="pro"][data-dark] {
     --ss-phone-band-1: #5b5c61;
@@ -66,7 +63,7 @@
     --ss-phone-band-5: #404145;
   }
 
-  /* Silver: light titanium around black glass */
+  
   .ss-phone[data-frame="silver"] {
     --ss-phone-band-1: #f4f4f6;
     --ss-phone-band-2: #c9cacf;
@@ -75,13 +72,12 @@
     --ss-phone-band-5: #e6e6ea;
   }
 
-  /* Bezel: a plain black border */
+  
   .ss-phone[data-frame="bezel"] {
     --ss-phone-glass: #111113;
   }
 
-  /* Clay: one matte color, soft and thick, lit from above like a rendered
-     model rather than a black ring. Light by default; set --ss-phone-clay */
+  
   .ss-phone[data-frame="clay"] {
     --ss-phone-clay-top: color-mix(in srgb, var(--ss-phone-clay, #ecebe8), #fff 45%);
     --ss-phone-clay-bottom: color-mix(in srgb, var(--ss-phone-clay, #ecebe8), #000 6%);
@@ -96,8 +92,7 @@
     --ss-phone-seam: #333338;
   }
 
-  /* Outline: line art. One fine stroke for the body, a hairline for the
-     screen; no shadow, nothing filled */
+  
   .ss-phone[data-frame="outline"] {
     box-shadow: none;
   }
@@ -106,10 +101,7 @@
     --ss-phone-line: var(--ss-line);
   }
 
-  /* Every iPhone frame lays the status bar out exactly as Apple's iOS 27 UI
-     kit does (Status bar, iPhone, in points): the time centered in the first
-     138.5, its 22pt line from y 21.5; signal, wifi and battery from x 285.25,
-     8 apart, their tops at 26.33, 25.33 and 25.67 */
+  
   .ss-phone:not([data-frame="android"], [data-frame="soft"]) .ss-phone__status {
     height: 62px;
     padding: 0;
@@ -140,10 +132,7 @@
     margin-top: 0.33px;
   }
 
-  /* Photo: Apple's iPhone 18 Pro product bezel, silver, black on dark stages.
-     The body paints nothing but keeps the phone's soft shadow (a shadow on
-     the image would also fall inward, through its cut-out, onto the screen);
-     the image lies over the screen, its cut-out framing it */
+  
   .ss-phone[data-frame="photo"] {
     position: relative;
     background: none;
@@ -161,7 +150,7 @@
     background-image: var(--ss-phone-photo-dark, var(--ss-phone-photo-light, none));
   }
 
-  /* Android: an even dark frame, a punch-hole camera instead of an island */
+  
   .ss-phone[data-frame="android"] {
     background: linear-gradient(150deg, #3a3b3f, #1d1e21 40%, #2f3034 70%, #1a1b1e);
   }
@@ -197,10 +186,8 @@
     height: 4px;
   }
 
-  /* Soft: a frosted white frame with a hairline edge. */
-  /* Soft: the illustrative phone of a product marketing page. One pale,
-     even band with a hairline ring, a soft shade along its inner bottom edge
-     (lit from above), a light lifted shadow; no island, no status bar */
+  
+  
   .ss-phone[data-frame="soft"] {
     box-shadow:
       0 0 0 calc(var(--ps) * 1.5) rgba(10, 37, 64, 0.05),
@@ -226,7 +213,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    /* Most iOS screens are white; a grouped list (Settings) sets #f2f2f7 itself */
+    
     background: #fff;
     color: #000;
     font-family: -apple-system, system-ui, sans-serif;
@@ -252,17 +239,13 @@
     justify-content: space-between;
     height: 54px;
     padding: 0 34px 0 52px;
-    /* Light to dark content fades, never cuts, when an app opens over a dark
-       screen or closes back to it */
+    
     transition: color 0.3s ease;
-    /* A layer of its own for good: when an app launches under it, it would
-       otherwise be lifted onto one mid-open and its text would shift */
+    
     will-change: transform;
   }
 
-  /* iOS sets the time in SF Pro Text. At this size a browser's system font
-     switches to the Display cut, whose 9 has a straighter tail; name Text
-     first, and ask the variable system font for text optics */
+  
   .ss-phone__time {
     font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
     font-variation-settings: "opsz" 17;
@@ -304,14 +287,12 @@
     padding-top: 62px;
   }
 
-  /* Frames without a status bar keep its safe area: content starts below the
-     corner's curve, never tucked into it */
+  
   .ss-phone__content:not([data-status]) {
     padding-top: 44px;
   }
 
-  /* With no frame, the screen's edge is the object's edge, and iOS's 20pt
-     margins read as cramped against it. Bare screens get a wider margin */
+  
   .ss-phone[data-frame="bare"] .ss-phone__content {
     padding-right: 8px;
     padding-left: 8px;
@@ -327,11 +308,9 @@
     border-radius: 2.5px;
     background: currentColor;
     transform: translateX(-50%);
-    /* The color fades, not the fill: currentColor is a keyword, so a
-       background-color transition never sees it change and the bar snaps */
+    
     transition: color 0.3s ease;
-    /* Its own layer for good, as the status bar: lifted onto one mid-open,
-       the thin bar would jump half a pixel and thin out */
+    
     will-change: transform;
   }
 
@@ -371,7 +350,7 @@
     text-align: left;
   }
 
-  /* Under the clock instead, for a phone cropped by the stage's bottom edge */
+  
   .ss-lock__stack[data-at='top'] {
     top: 290px;
     bottom: auto;
@@ -392,24 +371,18 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    /* The lock screen's frosted buttons: a dim, blurred disc with a white glyph */
+    
     background: rgba(10, 12, 24, 0.26);
     backdrop-filter: blur(24px) saturate(1.3);
     color: #fff;
   }
 
-  /* iOS notification banner, in points, measured from Apple's own iOS 26
-     screenshots: 38pt icon 14pt from the edges, 13pt to the text, 17pt on the
-     right, 15pt type on 18pt lines. The radius is the icon's 9 plus 14. On a
-     wallpaper it is frosted glass, so the wallpaper tints it. */
+  
   .ss-notification {
     display: flex;
     align-items: center;
     gap: 13px;
-    /* Inset well inside the screen's corners, as iOS sets lock screen banners.
-       Where the stage (or a clipping tile) cuts the screen's sides, the
-       banner measures the cut and insets from the visible edge instead, so
-       a phone drawn past the sides at true size keeps its banner whole */
+    
     margin: 0 18px;
     padding: 14px 17px 14px 14px;
     border-radius: 23px;
@@ -420,15 +393,13 @@
     text-align: left;
   }
 
-  /* Unlocked: the banner drops in at the top, just under the island, over
-     the app. Mount and unmount it with the story; it eases down from above */
+  
   .ss-notification[data-banner] {
     position: absolute;
     top: 56px;
     right: 0;
     left: 0;
-    /* Over the status bar (the same layer, later in the page) and under the
-       island, which is the hardware cutout: a banner slides in beneath it */
+    
     z-index: 2;
     animation: ss-banner-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
@@ -449,7 +420,7 @@
     color: #fff;
   }
 
-  /* A real app icon: the image is the whole tile, its own corners included */
+  
   .ss-notification__icon:has(> img) {
     background: none;
   }
@@ -492,7 +463,7 @@
     color: rgba(60, 60, 67, 0.6);
   }
 
-  /* Wraps to three lines, as iOS shows a banner's body */
+  
   .ss-notification__body {
     display: -webkit-box;
     overflow: hidden;
@@ -500,34 +471,29 @@
     -webkit-box-orient: vertical;
   }
 
-  /* Satellite: a phone beside a window. No controls, and notifications stack
-     under the clock so a cropped phone still shows them. Everything stays at
-     true iOS proportion: a notification is never scaled up to read. */
+  
   .ss-lock[data-size='satellite'] .ss-lock__stack {
     top: 232px;
     bottom: auto;
   }
 
-  /* No clock: the stack takes its place, just under the status bar, as
-     Notification Center sits, rather than floating where the clock was */
+  
   .ss-lock[data-size='satellite'][data-clock='off'] .ss-lock__stack {
     top: 74px;
   }
 
-  /* Small boxes with text keep a layer of their own. Pushed by a row opening
-     above them, or carried along by anything that moves by layout, their text
-     would step whole pixels while the fill glides, and hop about inside it */
+  
   .ss-notification {
     will-change: transform;
   }
 
-  /* A banner on a light screen needs its own edge: frosted white on white vanishes */
+  
   .ss-phone:not([data-dark]) .ss-notification {
     background: rgba(255, 255, 255, 0.92);
     box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 
-  /* Minimal fidelity: the status bar time is a placeholder like any other word */
+  
   .ss-phone__time-bar {
     display: inline-block;
     width: 30px;

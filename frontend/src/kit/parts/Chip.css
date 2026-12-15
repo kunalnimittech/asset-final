@@ -1,9 +1,7 @@
-/* Chip */
+
 
 @layer stageshow {
-  /* Small boxes with text keep a layer of their own. Pushed by a row opening
-     above them, or carried along by anything that moves by layout, their text
-     would step whole pixels while the fill glides, and hop about inside it */
+  
   .ss-chip {
     will-change: transform;
   }
@@ -14,13 +12,11 @@
     overflow: hidden;
     border-radius: var(--ss-radius-pill);
     opacity: 0;
-    /* Closing, it fades first and the gap closes behind it, so the narrowing
-       edge never slices a visible chip */
+    
     transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s, margin 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s, opacity 0.14s ease;
   }
 
-  /* Opening, it shows once the slot is nearly its width, so the edge never
-     slices a visible chip */
+  
   .ss-chip-slot[data-show] {
     opacity: 1;
     transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), margin 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.22s ease 0.16s;
@@ -44,7 +40,7 @@
     white-space: nowrap;
   }
 
-  /* The x's round hover sits as far from the end as the label from the start, optically */
+  
   .ss-chip[data-removable] {
     padding-right: 4px;
   }

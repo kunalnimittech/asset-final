@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./paging.css";
 
-// The footer under a paged list. The paging itself: lib/use-page.js.
 
-/** 1 … 4 5 6 … 12: the ends, and the pages either side of the current one. */
+
+
 function pageList(page, pages) {
   const want = new Set([1, pages, page - 1, page, page + 1]);
   const out = [];
@@ -26,7 +26,7 @@ export function Pager({ page, noun = "items" }) {
 
   const go = (p) => {
     page.setPage(p);
-    // Clicked at the foot of a long list: bring its top back into view.
+    
     const panel = ref.current?.closest(".panel") ?? ref.current;
     if (panel && panel.getBoundingClientRect().top < 0) {
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

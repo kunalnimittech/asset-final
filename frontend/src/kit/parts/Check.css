@@ -1,4 +1,4 @@
-/* Check */
+
 
 @layer stageshow {
   .ss-check {
@@ -18,7 +18,7 @@
     transition: opacity 0.2s ease;
   }
 
-  /* Pending: an arc turning inside the ring */
+  
   .ss-check__arc {
     fill: none;
     stroke: var(--ss-text-strong);
@@ -35,8 +35,7 @@
     opacity: 1;
   }
 
-  /* Done: a solid disc grows from the center over the ring, then the tick
-     draws on it. No frame is a half-faded fill under a fading spinner. */
+  
   .ss-check__fill {
     fill: var(--ss-success);
     opacity: 0;
@@ -51,7 +50,7 @@
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0s;
   }
 
-  /* The arc gets out of the way as the disc starts */
+  
   .ss-check[data-on] .ss-check__arc {
     transition-duration: 0.08s;
   }
@@ -72,12 +71,12 @@
     transition: opacity 0.2s ease;
   }
 
-  /* On blueprint the disc is white, so the tick takes the ground */
+  
   .ss-stage[data-theme="blueprint"] .ss-check__tick {
     stroke: var(--ss-well);
   }
 
-  /* The tick draws in once the disc is mostly there, and fades out intact */
+  
   .ss-check[data-on] .ss-check__tick {
     stroke-dashoffset: 0;
     opacity: 1;

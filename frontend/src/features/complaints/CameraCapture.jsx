@@ -10,21 +10,21 @@ import {
 } from "lucide-react";
 import { UPLOAD_MAX_MB } from "../../queries/complaints";
 
-// Take a photo or record a short video right here, with the phone's back
-// camera or the laptop's webcam (getUserMedia + MediaRecorder).
-//
-// Why not the phone's own camera app: a 10-second phone video is 20 MB or
-// more, far over the 4 MB an upload may be. Recording here sets the bitrate,
-// so a clip of up to MAX_SECONDS stays under the limit.
+
+
+
+
+
+
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 const MAX_SECONDS = 25;
-// ~1 Mbit/s video + 64 kbit/s sound ≈ 135 KB a second: 25 s ≈ 3.3 MB.
+
 const VIDEO_BITS = 1_000_000;
 const AUDIO_BITS = 64_000;
-const MAX_SIDE = 1920; // photos: longest side in pixels
+const MAX_SIDE = 1920; 
 
-// The first recording format this browser can make that the server accepts.
+
 const RECORD_TYPES = [
   "video/mp4;codecs=avc1,mp4a",
   "video/mp4",
@@ -40,7 +40,7 @@ const recordType = () =>
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
 const clock = (s) => `0:${String(Math.floor(s)).padStart(2, "0")}`;
 
-/** A full-screen camera: `mode` "photo" | "video". `onCapture(file)` gets the result. */
+
 export function CameraCapture({
   mode: startMode = "photo",
   onCapture,
@@ -55,8 +55,8 @@ export function CameraCapture({
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState(null); // { file, url }
-  const [attempt, setAttempt] = useState(0); // "Try again" restarts the camera
+  const [result, setResult] = useState(null); 
+  const [attempt, setAttempt] = useState(0); 
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -64,7 +64,7 @@ export function CameraCapture({
     setReady(false);
   }, []);
 
-  // Start (or restart) the camera: on open, on a front/back switch, after a retake.
+  
   useEffect(() => {
     if (result) return undefined;
     let cancelled = false;
@@ -103,7 +103,7 @@ export function CameraCapture({
     };
   }, [facing, mode, result, attempt, stopStream]);
 
-  // Esc closes; the recording timer stops itself at MAX_SECONDS.
+  
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -121,7 +121,7 @@ export function CameraCapture({
     return () => clearInterval(t);
   }, [recording]);
 
-  // Free the preview when it's replaced or the camera closes.
+  
   useEffect(() => () => result && URL.revokeObjectURL(result.url), [result]);
 
   const snap = () => {
@@ -161,7 +161,7 @@ export function CameraCapture({
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     recorder.onstop = () => {
       setRecording(false);
-      const base = type.split(";")[0]; // "video/webm" — what the server checks
+      const base = type.split(";")[0]; 
       const file = new File(
         chunks,
         `video-${stamp()}.${base === "video/mp4" ? "mp4" : "webm"}`,

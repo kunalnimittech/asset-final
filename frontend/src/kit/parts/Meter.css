@@ -1,4 +1,4 @@
-/* Meter */
+
 
 @layer stageshow {
   .ss-meter {
@@ -17,8 +17,7 @@
     transition: clip-path 0.8s cubic-bezier(0.45, 0, 0.2, 1);
   }
 
-  /* Tones are a layer over the accent gradient that fades in and out: a
-     gradient can't transition to a flat color, so swapping backgrounds snaps */
+  
   .ss-meter__fill {
     position: relative;
   }

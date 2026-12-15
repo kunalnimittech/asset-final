@@ -1,14 +1,14 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
+
+
+
 
 generator client {
   provider            = "prisma-client"
   output              = "../generated/prisma"
-  // The generated files are TypeScript; scripts/compile-prisma-client.mjs turns
-  // them into plain .js next to them, so imports must point at ".js". This keeps
-  // the backend runnable by plain Node anywhere (locally and on Vercel).
+  
+  
+  
   importFileExtension = "js"
 }
 
@@ -22,14 +22,14 @@ model User {
   email         String
   emailVerified Boolean               @default(false)
   image         String?
-  // One role per user (RBAC). Holds the role's key, e.g. "employee", and
-  // points at ROLE.key. Kept as a string so better-auth can read it directly.
+  
+  
   role          String                @default("employee")
   roleRef       Role                  @relation(fields: [role], references: [key], onUpdate: Cascade)
-  // Active or Inactive. An inactive user can't sign in, and their sessions
-  // are ended the moment an admin deactivates them.
+  
+  
   status        String                @default("Active")
-  // USER.reportingTo: the manager who approves this person's requests.
+  
   reportingToId String?
   reportingTo   User?                 @relation("ReportsTo", fields: [reportingToId], references: [id], onDelete: SetNull)
   reports       User[]                @relation("ReportsTo")
@@ -73,10 +73,10 @@ model User {
   @@map("user")
 }
 
-// ---- Catalog (electronics only for now) ----
 
-// What kind of thing a category holds. Hardware becomes an ASSET (one serial
-// number, one holder); software becomes a LICENSE with seats shared by many.
+
+
+
 enum ProductKind {
   HARDWARE
   SOFTWARE
@@ -113,9 +113,9 @@ model Product {
   subcategoryId  Int
   subcategory    Subcategory   @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
   imageUrl       String?
-  unitPrice      Decimal       @db.Decimal(12, 2) // INR
+  unitPrice      Decimal       @db.Decimal(12, 2) 
   hsnCode        String?       @db.VarChar(10)
-  gstRate        Decimal?      @db.Decimal(5, 2) // per cent, e.g. 18.00
+  gstRate        Decimal?      @db.Decimal(5, 2) 
   specifications String?
   status         String        @default("Active")
   createdAt      DateTime      @default(now())
@@ -128,25 +128,25 @@ model Product {
   @@map("product")
 }
 
-// ---- Asset requests (employee flow, iteration 1) ----
+
 
 model AssetRequest {
   id            Int               @id @default(autoincrement())
-  requestNo     String?           @unique // REQ-00001, set right after insert
+  requestNo     String?           @unique 
   requestedById String
   requestedBy   User              @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
-  reportingToId String? // the manager the admin sent it to (null until then)
+  reportingToId String? 
   reportingTo   User?             @relation("RequestApprover", fields: [reportingToId], references: [id], onDelete: SetNull)
   requestedDate DateTime          @default(now())
   expectedDate  DateTime?
   remarks       String?
-  // Submitted -> In review -> (Awaiting stock) -> Fulfilled, or Rejected.
+  
   status        String            @default("Submitted")
-  // Who has it now, in words: With admin / With manager / With asset manager / Closed
+  
   stage         String            @default("With admin")
   rejectReason  String?
-  routedAt      DateTime? // when the admin sent it to a manager
-  closedAt      DateTime? // fulfilled or rejected
+  routedAt      DateTime? 
+  closedAt      DateTime? 
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   items         RequestItem[]
@@ -165,15 +165,15 @@ model RequestItem {
   productId     Int
   product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity      Int
-  price         Decimal       @db.Decimal(12, 2) // unit price when requested, INR
-  // Pending (manager to act) -> Assigned, or Awaiting stock (asked the asset manager)
+  price         Decimal       @db.Decimal(12, 2) 
+  
   itemStatus    String        @default("Pending")
-  forwardNote   String? // the manager's note to the asset manager
+  forwardNote   String? 
   forwardedAt   DateTime?
   forwardedById String?
   forwardedBy   User?         @relation("ItemForwarder", fields: [forwardedById], references: [id], onDelete: SetNull)
-  assets        Asset[] // hardware handed out for this line
-  seats         LicenseSeat[] // software seats handed out for this line
+  assets        Asset[] 
+  seats         LicenseSeat[] 
 
   @@index([requestId])
   @@map("request_item")
@@ -192,16 +192,16 @@ model RequestTimeline {
   @@map("request_timeline")
 }
 
-// ROLE (Eraser schema): the six roles of Asset Management 2.0, and any added later.
-// What each role may do by default lives in code (src/constants/permissions.js);
-// extras or removals for one person are USER_PERMISSION rows.
+
+
+
 model Role {
   id          Int      @id @default(autoincrement())
-  key         String   @unique // stable code used in checks: admin, employee, procurer, technician, asset_manager, vendor
-  name        String   @unique // shown in the app: Admin, Employee, ...
+  key         String   @unique 
+  name        String   @unique 
   description String?
-  dashboard   String? // which dashboard this role lands on
-  isSystem    Boolean  @default(false) // built-in roles can't be deleted
+  dashboard   String? 
+  isSystem    Boolean  @default(false) 
   status      String   @default("Active")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -258,30 +258,30 @@ model Verification {
   @@map("verification")
 }
 
-// ---- Hardware: one row per physical item ----
+
 
 model Asset {
   id            Int            @id @default(autoincrement())
-  assetNo       String?        @unique // AST-00001, set right after insert
+  assetNo       String?        @unique 
   productId     Int
   product       Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   serialNumber  String?        @unique
-  // Printed on the asset's QR label; scanning it opens the asset. Random, so
-  // labels can't be guessed from the asset number.
+  
+  
   barcode       String?        @unique
-  // In stock | Assigned | In repair | Retired
+  
   status        String         @default("In stock")
   assignedToId  String?
   assignedTo    User?          @relation("AssetHolder", fields: [assignedToId], references: [id], onDelete: SetNull)
   assignedOn    DateTime?
-  purchaseCost  Decimal?       @db.Decimal(12, 2) // INR
+  purchaseCost  Decimal?       @db.Decimal(12, 2) 
   purchasedOn   DateTime?
   warrantyTill  DateTime?
-  requestItemId Int? // the request line this was handed out for
+  requestItemId Int? 
   requestItem   RequestItem?   @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
-  // Set when the holder was switched off and this went back to stock on its
-  // own: switch them on again and it goes straight back to them. Cleared the
-  // moment the item is handed to anybody.
+  
+  
+  
   heldBeforeId  String?
   heldBefore    User?          @relation("AssetHeldBefore", fields: [heldBeforeId], references: [id], onDelete: SetNull)
   history       AssetHistory[]
@@ -297,11 +297,11 @@ model Asset {
   @@map("asset")
 }
 
-// ---- Software: a license with seats, each seat held by one person ----
+
 
 enum LicenseType {
-  SUBSCRIPTION // renews; has an expiry date
-  PERPETUAL // bought once; no expiry
+  SUBSCRIPTION 
+  PERPETUAL 
 }
 
 model License {
@@ -310,12 +310,12 @@ model License {
   product     Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
   type        LicenseType   @default(SUBSCRIPTION)
   totalSeats  Int
-  licenseKey  String? // shown to admins only
+  licenseKey  String? 
   vendor      String?
   purchasedOn DateTime?
-  expiresOn   DateTime? // null for PERPETUAL
-  costPerSeat Decimal?      @db.Decimal(12, 2) // INR, per seat per term
-  status      String        @default("Active") // Active | Expired | Cancelled
+  expiresOn   DateTime? 
+  costPerSeat Decimal?      @db.Decimal(12, 2) 
+  status      String        @default("Active") 
   notes       String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
@@ -330,31 +330,31 @@ model LicenseSeat {
   licenseId     Int
   license       License      @relation(fields: [licenseId], references: [id], onDelete: Cascade)
   userId        String
-  // Restrict, not Cascade: a seat is the record of who held what, so deleting
-  // the person must not delete it. users.remove() refuses such a delete and
-  // sends the admin to switch them off instead; this is the net under that.
+  
+  
+  
   user          User         @relation("SeatHolder", fields: [userId], references: [id], onDelete: Restrict)
   assignedOn    DateTime     @default(now())
   assignedById  String?
   assignedBy    User?        @relation("SeatAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
-  revokedOn     DateTime? // null = seat in use; kept after revoking for history
-  // Taken away only because the holder was switched off, so it can be given
-  // back if they return (as long as the licence still has room).
+  revokedOn     DateTime? 
+  
+  
   autoRevoked   Boolean      @default(false)
-  requestItemId Int? // the request line this seat was given for
+  requestItemId Int? 
   requestItem   RequestItem? @relation(fields: [requestItemId], references: [id], onDelete: SetNull)
   complaints    Complaint[]
   workOrders    WorkOrder[]
-  // One active seat per person per license: a partial unique index in the
-  // migration (WHERE "revokedOn" IS NULL), which Prisma can't express.
+  
+  
 
   @@index([licenseId])
   @@index([userId])
   @@map("license_seat")
 }
 
-// ASSET_HISTORY: everything that happened to one asset, oldest first.
-// "Added to stock", "Assigned to Esha (REQ-00004)", "Returned to stock"...
+
+
 model AssetHistory {
   id        Int           @id @default(autoincrement())
   assetId   Int
@@ -362,8 +362,8 @@ model AssetHistory {
   event     String
   eventById String?
   eventBy   User?         @relation("HistoryActor", fields: [eventById], references: [id], onDelete: SetNull)
-  // Handouts only ("Assigned to …", "Moved from … to …"): who received it.
-  // Lets a manager list what they gave out, even after it comes back.
+  
+  
   toUserId  String?
   toUser    User?         @relation("HistoryRecipient", fields: [toUserId], references: [id], onDelete: SetNull)
   requestId Int?
@@ -376,11 +376,11 @@ model AssetHistory {
   @@map("asset_history")
 }
 
-// ---- Complaints: someone reports a problem with their hardware or software ----
-//
-// Raised by an employee (or a manager/admin about their own things). Seen by
-// the person who raised it, their manager, and admins. Photos and videos live
-// in ImageKit (folder complaints/<person>/<asset>/); only their links are here.
+
+
+
+
+
 
 enum ComplaintKind {
   HARDWARE
@@ -389,13 +389,13 @@ enum ComplaintKind {
 
 model Complaint {
   id              Int                   @id @default(autoincrement())
-  complaintNo     String?               @unique // CMP-00001, set right after insert
+  complaintNo     String?               @unique 
   raisedById      String
   raisedBy        User                  @relation("ComplaintRaiser", fields: [raisedById], references: [id], onDelete: Restrict)
   kind            ComplaintKind
-  // What it's about: one of their laptops, one of their software seats, or
-  // neither ("Other", e.g. the office wifi). itemLabel is a copy of the name at
-  // the time, so the complaint still reads right after the asset moves on.
+  
+  
+  
   assetId         Int?
   asset           Asset?                @relation(fields: [assetId], references: [id], onDelete: SetNull)
   licenseSeatId   Int?
@@ -403,19 +403,19 @@ model Complaint {
   itemLabel       String
   title           String
   description     String
-  priority        String                @default("Medium") // Low | Medium | High
-  status          String                @default("Open") // Open | In progress | Resolved | Closed
+  priority        String                @default("Medium") 
+  status          String                @default("Open") 
   resolutionNote  String?
   resolvedAt      DateTime?
-  // Who fixes it is NOT here. It lives on the WORK ORDER, because one
-  // complaint can need more than one go at it, and because a technician must
-  // be able to see their own job without seeing anybody's complaint.
+  
+  
+  
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
   attachments     ComplaintAttachment[]
   timeline        ComplaintTimeline[]
-  // The jobs raised off this complaint. Zero (nothing to do), one, or several
-  // (the first attempt failed, so somebody else got a go).
+  
+  
   workOrders      WorkOrder[]
 
   @@index([raisedById])
@@ -424,20 +424,20 @@ model Complaint {
   @@map("complaint")
 }
 
-// A photo or video on a complaint. The file is in ImageKit; this keeps its
-// link (url) and its ImageKit id (fileId, needed to delete it there).
+
+
 model ComplaintAttachment {
   id           Int       @id @default(autoincrement())
   complaintId  Int
   complaint    Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
   url          String
   thumbnailUrl String?
-  fileId       String // ImageKit file id
-  filePath     String // e.g. /nimittech-assets/complaints/esha-sharma/ast-00012-dell-latitude-5440/CMP-00003-1.jpg
-  fileType     String // image | video
+  fileId       String 
+  filePath     String 
+  fileType     String 
   mimeType     String
-  size         Int // bytes
-  name         String // the original file name
+  size         Int 
+  name         String 
   uploadedById String?
   uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   createdAt    DateTime  @default(now())
@@ -459,18 +459,18 @@ model ComplaintTimeline {
   @@map("complaint_timeline")
 }
 
-// ---- Permissions for one person ----
 
-// An admin's change to one person's permissions, on top of their role's
-// defaults: "grant" adds a permission the role doesn't have, "revoke" takes
-// one of the role's away. Optional end date (cover while someone's away).
-// One row per person per permission; deleting the row = back to the role.
+
+
+
+
+
 model UserPermission {
   id          Int       @id @default(autoincrement())
   userId      String
   user        User      @relation("PermissionHolder", fields: [userId], references: [id], onDelete: Cascade)
-  permission  String    @db.VarChar(60) // e.g. "complaints.manage" (src/constants/permissions.js)
-  effect      String    @db.VarChar(10) // grant | revoke
+  permission  String    @db.VarChar(60) 
+  effect      String    @db.VarChar(10) 
   expiresAt   DateTime?
   grantedById String?
   grantedBy   User?     @relation("PermissionGiver", fields: [grantedById], references: [id], onDelete: SetNull)
@@ -481,13 +481,13 @@ model UserPermission {
   @@map("user_permission")
 }
 
-// Who changed whose permissions, and when. Never edited, only added to.
+
 model PermissionLog {
   id         Int       @id @default(autoincrement())
   userId     String
   user       User      @relation("PermissionLogFor", fields: [userId], references: [id], onDelete: Cascade)
   permission String    @db.VarChar(60)
-  action     String    @db.VarChar(20) // granted | revoked | reset
+  action     String    @db.VarChar(20) 
   expiresAt  DateTime?
   byId       String?
   by         User?     @relation("PermissionLogBy", fields: [byId], references: [id], onDelete: SetNull)
@@ -497,28 +497,28 @@ model PermissionLog {
   @@map("permission_log")
 }
 
-// ---- Who fixes things ----
 
-// The people the admin can hand a hardware complaint to. Kept here with their
-// phone number so nobody has to hunt for it:
-//   company    - the product brand's own service, used while it's in warranty
-//   official   - an authorised service centre, out of warranty
-//   unofficial - a local repair shop, out of warranty
-// `brand` is the make a brand service looks after (Dell, HP, ...), so the
-// right one is suggested for the asset in the complaint.
+
+
+
+
+
+
+
+
 model RepairContact {
   id          Int         @id @default(autoincrement())
   name        String
-  kind        String      @db.VarChar(12) // company | official | unofficial
-  brand       String? // the make they service (brand service only)
-  company     String? // service centre or shop name
+  kind        String      @db.VarChar(12) 
+  brand       String? 
+  company     String? 
   phone       String      @db.VarChar(20)
   email       String?
   address     String?
   state       String?
   gstin       String?     @db.VarChar(15)
   notes       String?
-  status      String      @default("Active") // Active | Inactive
+  status      String      @default("Active") 
   createdById String?
   createdBy   User?       @relation("RepairContactAddedBy", fields: [createdById], references: [id], onDelete: SetNull)
   workOrders  WorkOrder[]
@@ -527,61 +527,61 @@ model RepairContact {
   updatedAt   DateTime    @updatedAt
 
   @@index([kind, status])
-  // Code calls it a repair contact; the table keeps its first name.
+  
   @@map("technician")
 }
 
-// ---- Work orders: the job, not the complaint ----
 
-// A COMPLAINT is the employee's report ("my laptop screen flickers").
-// A WORK ORDER is the job somebody was given ("fix this laptop's screen").
-// Keeping them apart is what lets a technician see their own work without
-// seeing everybody's complaints.
-//
-//   complaintId set   -> raised off a complaint (the usual way)
-//   complaintId null  -> raised on its own: preventive servicing, or a
-//                        broken item found in stock that nobody reported
-//
-// One complaint can have several work orders: the first attempt failed, the
-// part never came, somebody else took over. The complaint only moves to
-// Resolved once every work order on it has finished and at least one is Done.
+
+
+
+
+
+
+
+
+
+
+
+
+
 model WorkOrder {
   id              Int                 @id @default(autoincrement())
-  workOrderNo     String?             @unique // WO-00001, set right after insert
+  workOrderNo     String?             @unique 
   complaintId     Int?
   complaint       Complaint?          @relation(fields: [complaintId], references: [id], onDelete: SetNull)
-  // What it's about. Copied off the complaint when there is one, otherwise
-  // chosen by whoever raised the job. itemLabel is a copy of the name at the
-  // time, so the job still reads right after the asset moves on.
+  
+  
+  
   assetId         Int?
   asset           Asset?              @relation(fields: [assetId], references: [id], onDelete: SetNull)
   licenseSeatId   Int?
   licenseSeat     LicenseSeat?        @relation(fields: [licenseSeatId], references: [id], onDelete: SetNull)
   itemLabel       String
-  // repair = something is broken. maintenance = it is due for servicing.
+  
   kind            String              @default("repair") @db.VarChar(12)
   title           String
-  // What whoever raised it wants done.
+  
   details         String?
-  priority        String              @default("Medium") @db.VarChar(8) // Low | Medium | High
-  // Open | In progress | On hold | Done | Cancelled
+  priority        String              @default("Medium") @db.VarChar(8) 
+  
   status          String              @default("Open") @db.VarChar(16)
-  // Who does it:
-  //   internal              one of our own people (assignee)
-  //   warranty              the brand's own service, while it is in warranty
-  //   official / unofficial an outside repair contact from the directory
-  // Outside contacts cannot sign in, so whoever raised the job keeps their
-  // status up to date on their behalf.
+  
+  
+  
+  
+  
+  
   route           String              @db.VarChar(12)
   assigneeId      String?
   assignee        User?               @relation("WorkOrderAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   repairContactId Int?
   repairContact   RepairContact?      @relation(fields: [repairContactId], references: [id], onDelete: SetNull)
   dueOn           DateTime?
-  // Filled in when it is marked Done: what was actually done. Copied onto the
-  // complaint as its resolution note.
+  
+  
   workNote        String?
-  // What it cost, in INR. Outside repairs mostly; warranty work is free.
+  
   cost            Decimal?            @db.Decimal(12, 2)
   openedById      String?
   openedBy        User?               @relation("WorkOrderOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
@@ -601,7 +601,7 @@ model WorkOrder {
   @@map("work_order")
 }
 
-// Every step of one work order, oldest first. Never edited, only added to.
+
 model WorkOrderTimeline {
   id          Int       @id @default(autoincrement())
   workOrderId Int
@@ -615,21 +615,21 @@ model WorkOrderTimeline {
   @@map("work_order_timeline")
 }
 
-// ---- The bell: what happened that you should know about ----
 
-// One row per person per thing worth telling them: a request sent to them to
-// review, stock they have to find, a complaint on its way to a repair contact.
-// `link` is the page it opens; `readAt` is set once they've seen it.
+
+
+
+
 model Notification {
   id        Int       @id @default(autoincrement())
   userId    String
   user      User      @relation("NotifyFor", fields: [userId], references: [id], onDelete: Cascade)
-  kind      String    @db.VarChar(16) // request | complaint | notice | work_order
+  kind      String    @db.VarChar(16) 
   title     String
   body      String?
-  link      String // where it opens, e.g. /requests/12
+  link      String 
   readAt    DateTime?
-  actorId   String? // who did the thing (never notified about their own)
+  actorId   String? 
   actor     User?     @relation("NotifyBy", fields: [actorId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())
 
@@ -638,25 +638,25 @@ model Notification {
   @@map("notification")
 }
 
-// A manager asking somebody to join their team. An admin can always set
-// USER.reportingTo directly in Setup → Users; this is the other way round —
-// the manager asks, and the person themselves says yes. Once accepted their
-// requests come to that manager to review and their complaints become theirs
-// to follow, so it is the person's own call, not something done to them.
-//
-// Only somebody with no manager yet can be invited: a manager cannot pull
-// anyone off another manager's team, which stays an admin's job.
+
+
+
+
+
+
+
+
 model TeamInvite {
   id          Int       @id @default(autoincrement())
-  // Who is asking. Always a manager when the invite is made.
+  
   managerId   String
   manager     User      @relation("TeamInviteFrom", fields: [managerId], references: [id], onDelete: Cascade)
-  // Who is being asked.
+  
   userId      String
   user        User      @relation("TeamInviteTo", fields: [userId], references: [id], onDelete: Cascade)
-  // Pending | Accepted | Declined | Withdrawn | Lapsed
+  
   status      String    @default("Pending") @db.VarChar(16)
-  // A line from the manager, shown with the invite.
+  
   note        String?
   createdAt   DateTime  @default(now())
   respondedAt DateTime?
@@ -666,30 +666,30 @@ model TeamInvite {
   @@map("team_invite")
 }
 
-/// What a repair contact charged us for one job, and what we paid.
-///
-/// Their invoice is the legal document; this is our record of it. The party's
-/// name, GSTIN, state and address are copied in at billing time: editing a
-/// repair contact next year must never rewrite a bill we already paid.
+
+
+
+
+
 model Bill {
   id                Int              @id @default(autoincrement())
-  billNo            String?          @unique // BILL-00001, set right after insert
-  workOrderId       Int? // null for a bill that isn't about one job (an AMC, say)
+  billNo            String?          @unique 
+  workOrderId       Int? 
   workOrder         WorkOrder?       @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
-  assetId           Int? // kept so an asset can show everything it has cost
+  assetId           Int? 
   asset             Asset?           @relation(fields: [assetId], references: [id], onDelete: SetNull)
   repairContactId   Int?
   repairContact     RepairContact?   @relation(fields: [repairContactId], references: [id], onDelete: SetNull)
   partyName         String
-  partyKind         String           @db.VarChar(12) // company | official | unofficial
+  partyKind         String           @db.VarChar(12) 
   partyGstin        String?          @db.VarChar(15)
   partyState        String?
   partyAddress      String?
   partyPhone        String?          @db.VarChar(20)
-  vendorInvoiceNo   String? // the number on their invoice
+  vendorInvoiceNo   String? 
   vendorInvoiceDate DateTime?
-  route             String           @db.VarChar(12) // warranty | official | unofficial
-  taxMode           String           @db.VarChar(8) // intra | inter | none
+  route             String           @db.VarChar(12) 
+  taxMode           String           @db.VarChar(8) 
   status            String           @default("Draft") @db.VarChar(20)
   subTotal          Decimal          @default(0) @db.Decimal(12, 2)
   cgst              Decimal          @default(0) @db.Decimal(12, 2)
@@ -719,13 +719,13 @@ model Bill {
   @@map("bill")
 }
 
-/// One charge on a bill. gstRate is copied in when the line is written, never
-/// read live off the product: a rate change must not move an old bill's total.
+
+
 model BillLine {
   id          Int     @id @default(autoincrement())
   billId      Int
   bill        Bill    @relation(fields: [billId], references: [id], onDelete: Cascade)
-  kind        String  @db.VarChar(12) // visit | labour | parts | transport | other
+  kind        String  @db.VarChar(12) 
   description String
   hsnSac      String? @db.VarChar(10)
   quantity    Decimal @default(1) @db.Decimal(10, 2)
@@ -738,19 +738,19 @@ model BillLine {
   @@map("bill_line")
 }
 
-/// Their invoice, scanned or as a PDF, filed against the bill and the asset.
+
 model BillAttachment {
   id           Int      @id @default(autoincrement())
   billId       Int
   bill         Bill     @relation(fields: [billId], references: [id], onDelete: Cascade)
   url          String
   thumbnailUrl String?
-  fileId       String // ImageKit file id
+  fileId       String 
   filePath     String
-  fileType     String // document | image
+  fileType     String 
   mimeType     String
-  size         Int // bytes
-  name         String // the original file name
+  size         Int 
+  name         String 
   uploadedById String?
   uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   createdAt    DateTime @default(now())

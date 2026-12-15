@@ -1,4 +1,4 @@
-/* Slot */
+
 
 @layer stageshow {
   .ss-slot {
@@ -7,10 +7,7 @@
     transition: height 0.45s cubic-bezier(0.45, 0, 0.2, 1), margin-top 0.45s cubic-bezier(0.45, 0, 0.2, 1);
   }
 
-  /* The dashed mark is drawn at the slot's full height and only fades: a
-     dashed border on a box whose height animates re-lays its dashes every
-     frame, and they flicker. It fades in as the slot finishes opening (the
-     clip only guards the last few pixels), and leaves first when it closes. */
+  
   .ss-slot {
     position: relative;
   }

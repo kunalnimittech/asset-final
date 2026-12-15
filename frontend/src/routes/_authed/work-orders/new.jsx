@@ -16,7 +16,7 @@ import "../../../features/work-orders/work-orders.css";
 export const Route = createFileRoute("/_authed/work-orders/new")({
   beforeLoad: (opts) => {
     const ctx = guard("work-orders")(opts);
-    // Reading jobs is one thing; raising one on its own is another.
+    
     if (!can(opts.context.user, "workorders.manage")) throw notFound();
     return ctx;
   },
@@ -25,11 +25,7 @@ export const Route = createFileRoute("/_authed/work-orders/new")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/**
- * A job with no complaint behind it: six-month servicing, or something found
- * broken in stock that nobody reported. A job off a complaint is raised from
- * the complaint itself, where the item and the problem are already known.
- */
+
 function NewWorkOrderPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,7 +48,7 @@ function NewWorkOrderPage() {
   const people = useQuery({ ...peopleQuery(), enabled: !outside });
 
   const picked = useMemo(() => (assets.data ?? []).find((a) => String(a.id) === assetId), [assets.data, assetId]);
-  // In warranty the brand covers it, so that route is offered on this item only.
+  
   const inWarranty = Boolean(picked?.warrantyTill && new Date(picked.warrantyTill) > new Date());
   const route = outside ? kindRoute : "internal";
   const wanted = ROUTE_KIND[route];

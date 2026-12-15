@@ -1,8 +1,7 @@
-/* Window chrome (window.tsx): browser, app and sidebar app, plus the Bar and
-   Text placeholders. */
+
 
 @layer stageshow {
-  /* Drawn: lights and fields are outlines, not fills */
+  
   .ss-stage[data-theme="blueprint"] .ss-window__dot {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--ss-line);
@@ -13,7 +12,7 @@
     box-shadow: inset 0 0 0 1px var(--ss-line-faint);
   }
 
-  /* Traffic lights go gray too */
+  
   .ss-stage[data-palette="mono"] .ss-window__dot {
     background: var(--ss-ink-5);
     box-shadow: none;
@@ -21,9 +20,7 @@
 
   :where(.ss-window) {
     position: relative;
-    /* Where the lights sit: their center's distance from the window's top
-       (and from its left edge), their size, and the floating sidebar's
-       inset. lightsSize, barSize and sidebarStyle set these */
+    
     --ss-lights-y: 19px;
     --ss-dot: 9px;
     --ss-side-inset: 0px;
@@ -39,14 +36,13 @@
   }
 
   .ss-window__bar {
-    /* A fixed height, so the traffic lights sit in the same place whether the
-       bar holds an address, a title or nothing. */
+    
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: 6px;
     height: 38px;
-    /* The lights sit as far from the left edge as from the top: (38 - 9) / 2 */
+    
     padding: 0 calc(var(--ss-lights-y) - var(--ss-dot) / 2);
     background: var(--ss-chrome);
     border-bottom: 1px solid var(--ss-line);
@@ -55,7 +51,7 @@
   .ss-window__lights {
     display: flex;
     flex-shrink: 0;
-    /* macOS proportions: 12pt lights, 8pt apart */
+    
     gap: 6px;
   }
 
@@ -80,8 +76,7 @@
     overflow: hidden;
     background: var(--ss-ink-1);
     border-radius: 6px;
-    /* Chrome type is the browser's, never the page's: small and quiet, whatever
-       size the page inside sets */
+    
     color: var(--ss-text-faint);
     font-size: 10.5px;
     line-height: 1.4;
@@ -89,7 +84,7 @@
     text-overflow: ellipsis;
   }
 
-  /* urlShape="pill": the round address field of current Safari and Chrome */
+  
   .ss-window[data-url-shape="pill"] .ss-window__url {
     padding-inline: 12px;
     border-radius: 999px;
@@ -97,7 +92,7 @@
 
   .ss-window__title {
     flex: 1;
-    /* Optically centered: offsets the three dots on the left */
+    
     margin-right: 36px;
     text-align: center;
     font-size: 13px;
@@ -115,23 +110,19 @@
     flex: 1;
   }
 
-  /* lights="grey": quiet lights for any chrome */
+  
   .ss-window[data-lights="grey"] .ss-window__dot {
     background: rgba(186, 200, 218, 0.5);
     box-shadow: none;
   }
 
-  /* lights="white": translucent white lights remain distinct over a strong
-     color field, where gray lights can lose contrast. */
+  
   .ss-window[data-lights="white"] .ss-window__dot {
     background: rgba(255, 255, 255, 0.5);
     box-shadow: none;
   }
 
-  /* chrome="glass": a frosted frame that takes
-     the color behind it, no bar fill or rule, the address centered on the
-     window, and the page a white card inset in the frame. Nested radii: the
-     frame's 12 is the card's 6 plus the 6 inset */
+  
   .ss-window[data-chrome="glass"] {
     background: rgba(248, 250, 253, 0.45);
     -webkit-backdrop-filter: blur(12px);
@@ -194,8 +185,7 @@
     gap: 6px;
   }
 
-  /* The page is white, not the canvas tone: the step from frosted frame to
-     clean white page is what draws the card */
+  
   .ss-window[data-chrome="glass"] > .ss-window__body {
     margin: 0 6px 6px;
     overflow: hidden;
@@ -204,9 +194,7 @@
     box-shadow: 0 3px 6px rgba(23, 23, 23, 0.06);
   }
 
-  /* chrome="card": one white card. Pale dots and a wide pale address bar,
-     no bar fill and no rule, so the page runs straight up into the chrome;
-     the long, soft shadow lifts it */
+  
   .ss-window[data-chrome="card"] {
     background: #fff;
     border-radius: 8px;
@@ -250,8 +238,7 @@
     background: #fff;
   }
 
-  /* chrome="hairline": a short bar over a 1px rule, tiny dots, the address
-     as bare centered text */
+  
   .ss-window[data-chrome="hairline"] {
     background: #fff;
     border-radius: 8px;
@@ -300,9 +287,7 @@
     justify-self: end;
   }
 
-  /* chrome="terminal": one dark surface. The bar is the same color as the
-     body with no rule, the title dim and centered on the window; a hairline
-     light edge keeps the frame from melting into a dark stage */
+  
   .ss-window[data-chrome="terminal"] {
     --ss-term-bg: #17171a;
     background: var(--ss-term-bg);
@@ -332,8 +317,7 @@
     white-space: nowrap;
   }
 
-  /* Mono at a size that reads, lines with room: output a step dimmer than
-     what was typed, so the command is what the eye finds */
+  
   .ss-term {
     display: flex;
     flex-direction: column;
@@ -356,9 +340,7 @@
     white-space: pre;
   }
 
-  /* Terminal colors are tokens with these defaults: set --ss-term-path,
-     --ss-term-sigil, --ss-term-ok, --ss-term-err or --ss-term-dim on the
-     window (or any parent) to match a product's accent */
+  
   .ss-term__path {
     color: var(--ss-term-path, #6f8ccf);
   }
@@ -372,7 +354,7 @@
     color: #f1f1f3;
   }
 
-  /* Status color, sparingly: a pass, a failure, a dim aside */
+  
   .ss-term .ok { color: var(--ss-term-ok, #6ee7a8); }
   .ss-term .err { color: var(--ss-term-err, #f87171); }
   .ss-term .dim { color: var(--ss-term-dim, #63636b); }
@@ -399,8 +381,7 @@
     .ss-term__caret { animation: none; }
   }
 
-  /* With toolbar controls the bar becomes a unified toolbar, as in Notes or
-     Finder: the title goes left beside the lights and the controls go right. */
+  
   .ss-window__title[data-toolbar] {
     margin: 0 0 0 14px;
     text-align: left;
@@ -418,8 +399,7 @@
     margin-left: 4px;
   }
 
-  /* Browser with tabs: the strip holds the lights at the same 38px height; the
-     active tab is the toolbar's color and joins it, the strip sits a step back. */
+  
   .ss-window__tabs {
     display: flex;
     flex-shrink: 0;
@@ -479,9 +459,7 @@
     margin-left: 0;
   }
 
-  /* Sidebar app: the sidebar runs the full height, the lights sit in its top
-     38px at the same spot as every other chrome, and the content column has
-     its own bar with a left-aligned title. */
+  
   .ss-window[data-kind="sidebar"] {
     flex-direction: row;
   }
@@ -498,8 +476,7 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    /* Centers the lights --ss-lights-y down from the window's top, as far in
-       from its left edge, inside a floating panel too */
+    
     height: calc((var(--ss-lights-y) - var(--ss-side-inset)) * 2);
     padding: 0 calc(var(--ss-lights-y) - var(--ss-side-inset) - var(--ss-dot) / 2);
   }
@@ -527,15 +504,14 @@
     flex-shrink: 0;
   }
 
-  /* A line gives way in a row too narrow for it, never past its container
-     (Bar shrink, on by default for lines). Where it fits, nothing changes */
+  
   .ss-bar[data-shrink] {
     flex-shrink: 1;
     min-width: 0;
     max-width: 100%;
   }
 
-  /* lightsSize="large": macOS 26's 12pt lights, 8pt apart */
+  
   .ss-window[data-lights-size="large"] {
     --ss-dot: 12px;
   }
@@ -544,9 +520,7 @@
     gap: 8px;
   }
 
-  /* barSize="tall": a 64px icon-and-label toolbar with no fill or rule.
-     Controls are 32px at the top, so they center 26px down, with their
-     labels under them; the lights and the title sit level with them */
+  
   .ss-window[data-bar="tall"] {
     --ss-lights-y: 26px;
   }
@@ -564,7 +538,7 @@
     margin-top: calc(16px - var(--ss-dot) / 2);
   }
 
-  /* The address field is shorter than a control: center it on their row */
+  
   .ss-window[data-bar="tall"] .ss-window__url {
     margin-top: 5px;
   }
@@ -574,9 +548,7 @@
     line-height: 32px;
   }
 
-  /* sidebarStyle="floating": macOS 26's sidebar, a rounded panel inset on
-     the top, left and bottom with a faint edge and shadow. Nested radii: the
-     window's 24 is the panel's 16 plus the 8 inset */
+  
   .ss-window[data-side="floating"] {
     --ss-side-inset: 8px;
     border-radius: 24px;

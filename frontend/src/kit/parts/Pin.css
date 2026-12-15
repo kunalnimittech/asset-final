@@ -1,9 +1,7 @@
-/* Pin */
+
 
 @layer stageshow {
-  /* The rim and the face share one shape: a rounded square whose pointed
-     corner is square. Percentage radii keep the inner shape nested inside
-     the outer one at any size, so the corner never pokes out */
+  
   .ss-pin {
     --ss-pin-r: 50% 50% 50% 0;
     position: relative;
@@ -47,7 +45,7 @@
     object-fit: cover;
   }
 
-  /* The open pin: a ring in its own color, with the surface showing between */
+  
   .ss-pin[data-selected] {
     box-shadow: 0 0 0 1.5px var(--ss-surface), 0 0 0 3px var(--ss-accent), 0 2px 6px -1px rgba(0, 0, 0, 0.25);
   }

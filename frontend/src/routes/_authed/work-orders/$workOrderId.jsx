@@ -40,14 +40,14 @@ export const Route = createFileRoute("/_authed/work-orders/$workOrderId")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/** Which route sent it out. */
+
 const RouteIcon = ({ route, ...rest }) =>
   route === "internal" ? <UserRound {...rest} /> : route === "unofficial" ? <Store {...rest} /> : <Building2 {...rest} />;
 
 function WorkOrderPage() {
   const { workOrderId } = Route.useParams();
   const { user } = Route.useRouteContext();
-  // Opening it clears its notification from the bell and the menu count.
+  
   useSeen(`/work-orders/${workOrderId}`);
   const query = useQuery(workOrderQuery(workOrderId));
   const queryClient = useQueryClient();
@@ -81,9 +81,9 @@ function WorkOrderPage() {
   const live = LIVE.includes(w.status);
   const today = new Date().setHours(0, 0, 0, 0);
   const late = w.dueOn && live && new Date(w.dueOn).setHours(0, 0, 0, 0) < today;
-  // Whoever may read the complaint itself gets a link to it; a technician doesn't.
+  
   const canOpenComplaint = Boolean(accessFor(user, "complaints")) && Boolean(w.complaint);
-  // Who may be sent this job turns on the warranty, so it is a fact on the job.
+  
   const inWarranty = Boolean(w.asset?.warrantyTill && new Date(w.asset.warrantyTill) > new Date());
 
   return (
@@ -129,8 +129,7 @@ function WorkOrderPage() {
             {w.details && <p className="panel__body cmp-description">{w.details}</p>}
           </section>
 
-          {/* The problem itself, carried over from the complaint. This is how
-              somebody works the job without being able to open the complaint. */}
+          
           {w.complaint && (
             <section className="panel">
               <div className="panel__head">
@@ -156,7 +155,7 @@ function WorkOrderPage() {
                           <video src={a.url} controls preload="metadata" />
                         ) : (
                           <a href={a.url} target="_blank" rel="noreferrer" title="Open full size">
-                            {/* ImageKit resizes on the fly: ?tr=w-480 serves a small copy */}
+                            
                             <img src={`${a.url}?tr=w-480`} alt={a.name} loading="lazy" />
                           </a>
                         )}
@@ -275,13 +274,9 @@ function WorkOrderPage() {
   );
 }
 
-// ---------------------------------------------------------------- doing the work
 
-/**
- * The buttons on the job: start it, put it on hold, finish it with a note.
- * Whoever runs work orders also sets the priority, the due date and the cost,
- * because an outside shop has nobody here to press anything.
- */
+
+
 function WorkPanel({ job: w, onDone }) {
   const queryClient = useQueryClient();
   const [note, setNote] = useState(w.workNote ?? "");
@@ -417,12 +412,8 @@ function WorkPanel({ job: w, onDone }) {
   );
 }
 
-/** Give up on the job. The complaint goes back to whoever handles complaints. */
-/**
- * Telling accounts a charge is coming. Can go across as soon as the visit is
- * arranged; it only reaches the accountant's billing queue once the work is
- * Done. An in-house job never gets here — our own people are on salary.
- */
+
+
 function AccountsPanel({ job: w, onDone }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");

@@ -1,6 +1,6 @@
-/* Setup → Users → a person's permissions (opens under their row). */
 
-/* The row's "Permissions" button: its count of changes beside the label */
+
+
 .perm-btn[data-open] {
   background: var(--hover);
 }
@@ -29,7 +29,7 @@
   transform: rotate(180deg);
 }
 
-/* The open row: one cell across the whole table, on the wash */
+
 .table tr.perm-host > td {
   padding: 0;
   background: var(--wash);
@@ -39,9 +39,7 @@
   background: var(--wash);
 }
 
-/* Table cells don't wrap (white-space: nowrap); the panel must, and it must
-   never set the table's width: width 0 + min-width 100% makes it take the
-   row's width without pushing the columns wider. */
+
 .perm {
   display: grid;
   gap: 14px;
@@ -108,7 +106,7 @@
   outline-offset: 1px;
 }
 
-/* Groups side by side: two columns where there's room */
+
 .perm__groups {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -137,7 +135,7 @@
   color: var(--ink-3);
 }
 
-/* One permission: checkbox, then label + hint (+ where it comes from) */
+
 .perm__row {
   clear: both;
   display: grid;
@@ -255,7 +253,7 @@
   }
 }
 
-/* ---- Phones ---- */
+
 
 @media (max-width: 560px) {
   .perm {

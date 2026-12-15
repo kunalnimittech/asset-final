@@ -3,8 +3,8 @@ import { createRootRouteWithContext, HeadContent, Link, Outlet } from "@tanstack
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { pageHead } from "../lib/seo";
 
-// Devtools only in development, and loaded on their own so they never sit on
-// the path to the first paint. In a production build these are plain nulls.
+
+
 const Devtools = import.meta.env.DEV
   ? lazy(async () => {
       const [{ TanStackRouterDevtools }, { ReactQueryDevtools }] = await Promise.all([
@@ -22,9 +22,9 @@ const Devtools = import.meta.env.DEV
     })
   : () => null;
 
-// The root only hosts the two layouts: _site (public pages) and _authed (the app).
+
 export const Route = createRootRouteWithContext()({
-  // The default title; each route below sets its own.
+  
   head: () => pageHead({ title: "NimitTech Assets — Track every company asset" }),
   component: RootLayout,
   notFoundComponent: NotFound,
@@ -33,7 +33,7 @@ export const Route = createRootRouteWithContext()({
 function RootLayout() {
   return (
     <>
-      {/* React 19 moves these <title>/<meta>/<link> tags into <head>. */}
+      
       <HeadContent />
       <Outlet />
       <Suspense fallback={null}>
@@ -46,7 +46,7 @@ function RootLayout() {
 function NotFound() {
   return (
     <div className="site">
-      {/* A missing page should never be listed by search engines. */}
+      
       <meta name="robots" content="noindex" />
       <SiteHeader />
       <main className="app-main">

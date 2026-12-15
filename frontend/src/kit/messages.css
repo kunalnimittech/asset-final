@@ -1,4 +1,4 @@
-/* Messages (messages.tsx): Thread, Bubble, Stamp, Receipt and the chat look. */
+
 
 @layer stageshow {
   .ss-thread {
@@ -7,31 +7,27 @@
     --ss-me-text: #fff;
     --ss-them: #e9e9eb;
     --ss-them-text: #000;
-    /* One curve for everything that scrolls, so the thread moves as one */
+    
     --ss-scroll: 0.55s cubic-bezier(0.25, 1, 0.5, 1);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     gap: 3px;
-    /* Never grows past the room it's given: a full conversation overflows its
-       top (under the header) instead of pushing the composer and keyboard down */
+    
     min-height: 0;
-    /* Clips only what scrolls off the top: a bubble forming out of the composer
-       below, or a tail or badge at the sides, stays visible */
+    
     clip-path: inset(0 -100vw -100vh -100vw);
     font-size: var(--ss-thread-size);
     line-height: 1.3;
     letter-spacing: -0.01em;
   }
 
-  /* Inside a phone, messages are at true iOS size */
+  
   .ss-phone__content .ss-thread {
     --ss-thread-size: 17px;
   }
 
-  /* Inside a phone the stamps and receipts scale with the bubbles: a phone
-     keeps them readable (iOS draws them at 11pt, which under a 300px phone
-     falls below 10px on the page) */
+  
   .ss-phone__content .ss-stamp,
   .ss-phone__content .ss-receipt {
     font-size: 14px;
@@ -47,9 +43,7 @@
     --ss-them-text: #fff;
   }
 
-  /* Rows glide on top, each on a layer it keeps, so a bubble and its words
-     move as one picture (alone, the words step whole pixels inside the
-     gliding bubble). top is set (not auto) because auto can't be animated */
+  
   .ss-bubble-row {
     position: relative;
     top: 0;
@@ -63,7 +57,7 @@
     justify-content: flex-end;
   }
 
-  /* A gap between runs, a hairline within one */
+  
   .ss-bubble-row[data-from="me"] + .ss-bubble-row[data-from="them"],
   .ss-bubble-row[data-from="them"] + .ss-bubble-row[data-from="me"] {
     margin-top: 8px;
@@ -82,8 +76,7 @@
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* The fill is its own layer, so it can grow from the tail corner while the
-     text only rises and fades: text that ends a scale hops as it lands */
+  
   .ss-bubble::before {
     content: '';
     position: absolute;
@@ -95,8 +88,7 @@
     transition: opacity 0.3s ease 0.06s;
   }
 
-  /* A received bubble in a group chat carries the speaker's avatar beside
-     it, sat on the bubble's bottom edge as Messages draws it */
+  
   .ss-bubble-row[data-avatar] {
     align-items: flex-end;
   }
@@ -108,22 +100,17 @@
     transition: margin-bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Beside a reacted bubble the avatar stays on the bubble's bottom edge,
-     not on the room the reaction opened under it */
+  
   .ss-bubble-row:has(.ss-bubble[data-tapback]) .ss-bubble__avatar {
     margin-bottom: 21px;
   }
 
-  /* A reaction: the emoji in a small white pill on the bubble's bottom
-     corner, on the tail's side, overlapping the edge the way every chat app
-     draws one. The bubble makes room below it. It pops in from nothing. */
+  
   .ss-bubble[data-tapback] {
     margin-bottom: 21px;
   }
 
-  /* The room under the bubble opens on the same clock as the reaction
-     growing out of its edge, so the thread moves with it, not after it; it
-     closes only once the reaction has gone */
+  
   .ss-bubble {
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
   }
@@ -132,8 +119,7 @@
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* A true circle, overlapping only the bubble's bottom padding (6px), never
-     its last line of words; the emoji is centered in it */
+  
   .ss-tapback {
     position: absolute;
     bottom: -17px;
@@ -184,7 +170,7 @@
     text-align: center;
   }
 
-  /* Only arrivals rise in from their tail corner */
+  
   .ss-bubble[data-arrived] {
     animation: ss-bubble-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -193,19 +179,19 @@
     animation: ss-bubble-fill 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* A bubble with an origin forms out of the composer instead (in messages.tsx) */
+  
   .ss-bubble[data-arrived][data-source],
   .ss-bubble[data-arrived][data-source]::before {
     animation: none;
   }
 
-  /* In flight from the composer: words only, the fill comes in as it travels */
+  
   .ss-bubble[data-flying]::before {
     opacity: 0;
     transition: none;
   }
 
-  /* Its tail grows in once it has landed */
+  
   .ss-bubble[data-arrived][data-source][data-tail] > .ss-bubble__tail {
     animation-delay: 0.32s;
   }
@@ -235,8 +221,7 @@
     }
   }
 
-  /* The morph clips its own text while the box grows, but only on the sides
-     that grow: the tail, just outside the tail corner, stays where it is */
+  
   [data-from="them"] > .ss-bubble[style*="width"] {
     clip-path: inset(0 0 -1em -1em);
   }
@@ -249,9 +234,7 @@
     display: block;
   }
 
-  /* An arriving bubble brings its words with it, from the first frame. Words
-     growing out of the typing dots fade in while the box grows, never after it,
-     so there is no empty pill */
+  
   .ss-bubble[data-grew] > .ss-bubble__text {
     animation: ss-fade-in 0.28s ease both;
   }
@@ -263,7 +246,7 @@
     height: 0.94em;
     fill: var(--b);
     pointer-events: none;
-    /* Retracted into the bubble's corner unless this bubble closes its run */
+    
     opacity: 0;
     transform: scale(0.2);
     transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.18s ease;
@@ -284,8 +267,7 @@
     transform-origin: 85% 85%;
   }
 
-  /* An arriving bubble's tail grows out once the bubble has nearly landed.
-     Backwards fill only, so the transition above still runs when it retracts */
+  
   .ss-bubble[data-arrived][data-tail] > .ss-bubble__tail {
     animation: ss-tail-in 0.32s cubic-bezier(0.25, 1, 0.5, 1) 0.2s backwards;
   }
@@ -303,8 +285,7 @@
     vertical-align: middle;
   }
 
-  /* Exactly one line tall (0.84em of padding + 1.3em of line), so a one-line
-     reply grows only sideways and nothing above it moves */
+  
   .ss-bubble[data-typing] {
     padding: 0.84em 0.8em;
   }
@@ -341,8 +322,7 @@
     }
   }
 
-  /* Stamps glide with the thread like the bubbles do (the receipt's own
-     transition below includes top too) */
+  
   .ss-stamp {
     position: relative;
     top: 0;
@@ -374,8 +354,7 @@
     opacity: 0;
   }
 
-  /* Delivered to Read: the old word lifts out as the new one rises in, the two
-     overlapping so there is never an empty moment, pinned to the right edge */
+  
   .ss-receipt .ss-roll[data-variant='fade'] .ss-roll__item[data-out] {
     animation: ss-receipt-out 0.3s ease both;
   }
@@ -407,8 +386,7 @@
     opacity: 1;
   }
 
-  /* Chat: the AI-app look. The person's turn is a quiet bubble on the right; the
-     reply is plain text across the column, with no bubble and no tail */
+  
   .ss-thread[data-app="chat"] {
     --ss-me: var(--ss-ink-1);
     --ss-me-text: var(--ss-text-strong);
@@ -425,12 +403,10 @@
     display: none;
   }
 
-  /* The fill is the bubble's own layer (::before), so the reply clears that,
-     not just its background */
+  
   .ss-thread[data-app="chat"] [data-from="them"] > .ss-bubble {
     --b: transparent;
-    /* Plain text has no box to ease: it takes its height as words stream in,
-       or the thread chases a lagging box and the text spills past it */
+    
     transition: none;
     max-width: 100%;
     padding: 0;

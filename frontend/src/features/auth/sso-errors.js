@@ -1,4 +1,4 @@
-/** Messages for the ?error= code better-auth adds when SSO fails. */
+
 export function ssoErrorMessage(code) {
   if (!code) return null;
   const map = {

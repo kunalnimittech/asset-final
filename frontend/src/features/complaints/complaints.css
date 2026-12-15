@@ -1,12 +1,12 @@
-/* ---- Complaints: list, form, photos and videos ---- */
 
-/* A fixed problem, said in green above the complaint */
+
+
 .banner--ok {
   background: var(--ok-soft);
   color: var(--ok);
 }
 
-/* Manager's Mine / My team chips, set apart from the status chips */
+
 .chips__rule {
   width: 1px;
   height: 20px;
@@ -14,7 +14,7 @@
   background: var(--line);
 }
 
-/* Paperclip + count after the item name in the list */
+
 .cmp-clip {
   display: inline-flex;
   align-items: center;
@@ -28,19 +28,19 @@
   translate: 0 1px;
 }
 
-/* ---- New complaint: the problem left, details right ---- */
+
 
 .cmp-new {
   margin-top: 0;
 }
 
-/* The details column stays in view while a long description is typed */
+
 .cmp-side {
   position: sticky;
   top: 16px;
 }
 
-/* A segmented control whose options share the width equally */
+
 .kind-switch--full {
   display: flex;
   width: 100%;
@@ -52,7 +52,7 @@
   height: 34px;
 }
 
-/* Low / Medium / High: a small dot in the priority's colour */
+
 .cmp-dot {
   width: 7px;
   height: 7px;
@@ -68,7 +68,7 @@
   background: var(--danger);
 }
 
-/* Cancel | Send, two equal buttons across the column */
+
 .cmp-buttons {
   display: grid;
   grid-template-columns: 1fr 1.6fr;
@@ -101,7 +101,7 @@
   color: var(--ink-3);
 }
 
-/* Keep the person's line breaks */
+
 .cmp-description {
   margin: 0;
   font-size: 14.5px;
@@ -126,7 +126,7 @@
   gap: 8px;
 }
 
-/* ---- Media tiles: a preview, its size, progress while uploading ---- */
+
 
 .media {
   display: grid;
@@ -213,7 +213,7 @@
   outline-offset: 1px;
 }
 
-/* Upload progress: a thin bar along the preview's foot */
+
 .media__progress {
   position: absolute;
   left: 8px;
@@ -245,7 +245,7 @@
   white-space: normal;
 }
 
-/* Three equal ways to add: Take photo · Record video · Upload */
+
 .media__add-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -292,7 +292,7 @@
   clip-path: inset(50%);
 }
 
-/* ---- In-page camera: full screen, dark in both themes ---- */
+
 
 .cam {
   position: fixed;
@@ -440,7 +440,7 @@
   }
 }
 
-/* Shutter in the middle, switch-camera on the right; Retake / Use side by side */
+
 .cam__controls {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -514,14 +514,14 @@
   }
 }
 
-/* ---- "Who fixes this?": the admin's repair panel ---- */
+
 
 .rep {
   display: grid;
   gap: 14px;
 }
 
-/* Who has it now */
+
 .rep__card {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
@@ -559,7 +559,7 @@
   text-decoration: underline;
 }
 
-/* Warranty: the one line that decides where it goes */
+
 .rep__warranty {
   display: flex;
   align-items: flex-start;

@@ -1,16 +1,16 @@
-// Vercel Function: forwards every /api/* request to the Express backend.
-//
-// vercel.json rewrites /api/:path* to /api/proxy?__path=:path*, and this
-// function sends it on to `${BACKEND_URL}/api/<path>`. The browser only ever
-// talks to the frontend domain, so better-auth's session cookie stays
-// first-party (no cross-site cookie settings needed).
-//
-// Set BACKEND_URL in the frontend Vercel project's Environment Variables,
-// e.g. https://asset-backend-xi.vercel.app (no trailing slash).
 
-// Hop-by-hop headers must not be forwarded; host/length are recomputed by fetch.
+
+
+
+
+
+
+
+
+
+
 const DROP_REQUEST = new Set(["host", "connection", "content-length", "transfer-encoding", "keep-alive", "upgrade"]);
-// fetch() already decoded the body, so the original encoding/length no longer apply.
+
 const DROP_RESPONSE = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive"]);
 
 async function forward(request) {
@@ -39,8 +39,8 @@ async function forward(request) {
       method: request.method,
       headers,
       body: hasBody ? await request.arrayBuffer() : undefined,
-      // OAuth hands back redirects (to Google/Zoho and back to the app):
-      // pass them to the browser instead of following them here.
+      
+      
       redirect: "manual",
     });
   } catch {
@@ -53,7 +53,7 @@ async function forward(request) {
     if (DROP_RESPONSE.has(k) || k === "set-cookie") continue;
     out.append(key, value);
   }
-  // Every Set-Cookie separately (sign-in can set more than one).
+  
   for (const cookie of upstream.headers.getSetCookie()) out.append("set-cookie", cookie);
 
   return new Response(request.method === "HEAD" ? null : upstream.body, {

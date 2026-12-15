@@ -141,16 +141,7 @@ function BillPage() {
   );
 }
 
-/**
- * The paper copy. Off-screen until the browser prints, when the app around it
- * is hidden and this is left on the page.
- *
- * It is headed "Payment voucher", not "Tax invoice", and that is deliberate.
- * The tax invoice for this repair is the shop's own document — we are the
- * ones paying it. Printing our letterhead over somebody else's GST would be
- * inventing a document. This is our record: what we paid, to whom, against
- * which of their invoices, and who signed it off.
- */
+
 function BillSheet({ bill: b }) {
   const us = b.billedTo ?? {};
   const fact = (label, value) =>

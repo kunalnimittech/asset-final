@@ -1,4 +1,4 @@
-/* ---- Requests: list, new request (product picker + cart), detail ---- */
+
 
 :root {
   --ok: #15803d;
@@ -10,7 +10,7 @@
   --ok-soft: rgba(74, 222, 128, 0.14);
 }
 
-/* Page head with an action on the right (New request) */
+
 .page-head--action {
   display: flex;
   align-items: flex-end;
@@ -40,7 +40,7 @@
   color: var(--ink);
 }
 
-/* Status pill: one tone per meaning, same shape everywhere */
+
 .status-chip {
   display: inline-flex;
   align-items: center;
@@ -74,14 +74,13 @@
   color: var(--danger);
 }
 
-/* Tables: numbers right-aligned in tabular figures */
+
 .table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* Two classes so it beats app-shell.css's .table-wrap { margin: 0 -24px },
-   whichever stylesheet loads last: a flush table stays inside its panel. */
+
 .table-wrap.table-wrap--flush {
   margin: 0;
 }
@@ -136,7 +135,7 @@
   color: var(--ink-3);
 }
 
-/* ---- New request ---- */
+
 
 .split--cart {
   grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
@@ -222,7 +221,7 @@
   color: var(--ink-3);
 }
 
-/* Product rows: hover fills are inset and rounded, the list carries the inset */
+
 .product-list {
   margin: 0;
   padding: 8px;
@@ -297,7 +296,7 @@
   }
 }
 
-/* Quantity stepper: same height as the Add button it replaces */
+
 .stepper {
   justify-self: end;
   display: inline-flex;
@@ -344,7 +343,7 @@
   color: var(--ink);
 }
 
-/* Cart */
+
 .cart {
   position: sticky;
   top: 76px;
@@ -441,7 +440,7 @@
   margin-top: -4px;
 }
 
-/* ---- Request detail ---- */
+
 
 .req-title {
   display: flex;
@@ -453,7 +452,7 @@
   margin-top: 4px;
 }
 
-/* Three stages in a row; done and current are filled, next is hollow */
+
 .stages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -534,7 +533,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Timeline: a rail with a dot per event; the pending step is hollow */
+
 .timeline {
   margin: 0;
   list-style: none;
@@ -589,7 +588,7 @@
   color: var(--ink-2);
 }
 
-/* ---- Dashboard: recent requests ---- */
+
 
 .recent {
   margin: 0;
@@ -619,8 +618,7 @@
   color: var(--ink-2);
 }
 
-/* "Your recent activity": the same list with an icon lane in front, and a
-   row that may not be a link (an item with no label code to open). */
+
 .recent--activity a,
 .recent--activity .recent__flat {
   display: grid;
@@ -660,7 +658,7 @@
   font-size: 13.5px;
 }
 
-/* ---- Requests list: tab counts, warning banner ---- */
+
 
 .chip {
   display: inline-flex;
@@ -727,7 +725,7 @@
   color: var(--warn-text);
 }
 
-/* Table rows breathe a little more than the default list */
+
 .table--rows td {
   padding-top: 12px;
   padding-bottom: 12px;
@@ -749,8 +747,7 @@
   color: var(--ink-3);
 }
 
-/* Requests list columns: small ones hug their content, the person column
-   takes the spare room, the approver gets a fixed share. */
+
 .table .fit {
   width: 1%;
 }
@@ -764,7 +761,7 @@
   padding-left: 28px;
 }
 
-/* ---- New request: Hardware / Software switch above the type chips ---- */
+
 
 .kind-bar {
   display: flex;
@@ -818,7 +815,7 @@
   color: var(--ink-3);
 }
 
-/* ---- Without prices (employees): the grids drop their price column ---- */
+
 
 .product-row[data-no-price] {
   grid-template-columns: minmax(0, 1fr) 112px;
@@ -836,7 +833,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* ---- Request page: workflow ---- */
+
 
 .stages--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -853,7 +850,7 @@
   color: var(--danger);
 }
 
-/* Admin: who reviews it */
+
 .route-panel {
   display: flex;
   flex-wrap: wrap;
@@ -898,7 +895,7 @@
   flex-basis: 100%;
 }
 
-/* Lines: one per requested product, with its own actions */
+
 .lines {
   margin: 0;
   padding: 8px 12px 12px;
@@ -1047,7 +1044,7 @@
   }
 }
 
-/* ---- Request tables, admin "send to", asset manager queue ---- */
+
 
 .cell-items {
   max-width: 340px;
@@ -1061,8 +1058,7 @@
   text-overflow: ellipsis;
 }
 
-/* Select and Send on one line: the cell is a `fit` column (width: 1%), so
-   a wrapping flex row would fold to its narrowest and stack them. */
+
 .send-to {
   display: grid;
   grid-template-columns: minmax(150px, auto) auto;
@@ -1135,13 +1131,12 @@
   margin-top: 20px;
 }
 
-/* Side by side in a split, the second panel starts level with the first
-   (the grid's gap spaces them, also when they stack on a narrow screen). */
+
 .split > .panel + .panel {
   margin-top: 0;
 }
 
-/* In-stock units on a review line: pick which to hand over, open each one's history. */
+
 .units {
   display: grid;
   gap: 8px;

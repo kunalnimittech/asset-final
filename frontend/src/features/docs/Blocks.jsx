@@ -5,7 +5,7 @@ import "./diagram.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
-/** Draws one topic's blocks. The shapes are listed in content.js. */
+
 export function Blocks({ blocks }) {
   return blocks.map((b, i) => {
     if (b.h) return <h2 key={i}>{b.h}</h2>;

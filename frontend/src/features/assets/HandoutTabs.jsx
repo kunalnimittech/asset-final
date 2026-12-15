@@ -10,11 +10,11 @@ import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { SkeletonTable } from "../../components/Skeleton";
 
-// Two Assets tabs for managers (and asset staff):
-//   Given out  - every asset / seat you handed out, returned ones included,
-//                each opening its full history (the same page as a QR scan)
-//   My team    - what the people who report to you hold right now
-// Prices never come down to these lists.
+
+
+
+
+
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
@@ -26,7 +26,7 @@ const STATES = [
 
 const text = (s) => String(s ?? "").toLowerCase();
 
-/** Search across ID, serial, product, person and request number. */
+
 function matches(row, q, person) {
   if (!q) return true;
   return [row.assetNo, row.serialNumber, row.product.brand, row.product.productName, person?.name, row.request?.requestNo]
@@ -40,7 +40,7 @@ export function GivenOutTab({ staff, canScan }) {
   const [by, setBy] = useState("");
 
   const rows = useMemo(() => query.data ?? [], [query.data]);
-  // Asset staff see everyone's handouts: let them narrow to one giver.
+  
   const givers = useMemo(() => {
     const m = new Map();
     for (const r of rows) if (r.by) m.set(r.by.id, r.by.name);
@@ -243,9 +243,9 @@ export function TeamTab({ canScan }) {
   );
 }
 
-// ---------------------------------------------------------------- Small parts
 
-/** Hardware: its ID, opening the asset's page with full history. Software: a seat. */
+
+
 function AssetId({ row, canScan }) {
   if (row.kind === "SOFTWARE") {
     return (
@@ -305,7 +305,7 @@ function Holder({ user }) {
   );
 }
 
-/** While loading: the list's blueprint. On failure: the error. */
+
 function Loading({ query, loading }) {
   if (query.isPending) return loading;
   if (query.isError)

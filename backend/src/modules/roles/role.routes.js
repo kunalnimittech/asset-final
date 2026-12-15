@@ -3,8 +3,8 @@ import { prisma } from "../../lib/prisma-client.js";
 import { TAG, cached } from "../../lib/cache.js";
 import { requireAuth } from "../../middleware/auth.js";
 
-// GET /api/roles — the role list (for the admin's role picker and labels).
-// Roles almost never change, so Redis keeps them for an hour.
+
+
 const router = Router();
 
 router.get("/", requireAuth, async (_req, res) => {

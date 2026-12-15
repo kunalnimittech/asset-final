@@ -7,19 +7,19 @@ import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { VIDEO_TYPES } from "../../middleware/upload.js";
 
-// Complaints: someone reports a problem with their hardware or software.
-//
-//   Employee raises (Hardware / Software, which item, title, detail, priority)
-//      -> CMP-00001, status Open, photos/videos uploaded one by one to ImageKit
-//   Who sees it: the person who raised it, their manager (read only), admins
-//   Admin moves it: Open -> In progress -> Resolved (with a note) -> Closed
-//   The person who raised it: confirms a fix (Closed) or reopens it
-//
-// Who fixes it is NOT here: that is a WORK ORDER (modules/work-orders). The
-// admin raises one off the complaint, and when the work order is marked Done
-// the complaint moves to Resolved on its own, carrying the note. Doing it this
-// way is what lets a technician see their own job without seeing anybody's
-// complaint.
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export const STATUS = Object.freeze({ OPEN: "Open", IN_PROGRESS: "In progress", RESOLVED: "Resolved", CLOSED: "Closed" });
 const STATUSES = Object.values(STATUS);
@@ -28,14 +28,14 @@ const KINDS = ["HARDWARE", "SOFTWARE"];
 const MAX_ATTACHMENTS = 6;
 const TTL = 300;
 const TAGS = [TAG.COMPLAINTS, TAG.USERS, TAG.REPAIR, TAG.WORK_ORDERS];
-// Jobs that are still somebody's problem (mirrors work-order.service.js LIVE).
+
 const LIVE_WORK = ["Open", "In progress", "On hold"];
 
-// Handles complaints (status, priority, note): admin, or someone given "complaints.manage".
+
 const handles = (user) => can(user, "complaints.manage");
-// Raises the work order that gets it fixed ("complaints.assign").
+
 const assigns = (user) => handles(user) || can(user, "complaints.assign");
-// Sending a complaint for repair means reading it first, so an assigner sees them all.
+
 const seesAll = (user) => assigns(user) || can(user, "complaints.view_all");
 const person = { select: { id: true, name: true, email: true, image: true } };
 const productBrief = { select: { brand: true, productName: true, subcategory: { select: { name: true } } } };
@@ -46,10 +46,10 @@ function toId(value, what) {
   return id;
 }
 
-/** Everything (see-all / handlers). The person who raised it. Their manager. */
+
 const canSee = (c, user) => seesAll(user) || c.raisedBy.id === user.id || (user.role === ROLES.MANAGER && c.raisedBy.reportingToId === user.id);
 
-// ---------------------------------------------------------------- reads
+
 
 const listSelect = {
   id: true,
@@ -71,7 +71,7 @@ const findRows = (where) =>
     .findMany({ where, select: listSelect, orderBy: { id: "desc" } })
     .then((rows) => rows.map(({ _count, ...r }) => ({ ...r, attachmentCount: _count.attachments })));
 
-/** See-all / handlers: every complaint. Manager: their own + their team's. Anyone else: their own. */
+
 export async function list(user) {
   if (seesAll(user)) return cached("complaints:list:all", TTL, () => findRows({}), { tags: TAGS });
   if (user.role === ROLES.MANAGER) {
@@ -82,7 +82,7 @@ export async function list(user) {
   return cached(`complaints:list:user:${user.id}`, TTL, () => findRows({ raisedById: user.id }), { tags: TAGS });
 }
 
-/** The things you hold right now, to pick from on the complaint form. */
+
 export const myItems = (user) =>
   cached(
     `complaints:items:${user.id}`,
@@ -119,7 +119,7 @@ const loadDetail = (id) =>
       resolvedAt: true,
       raisedBy: { select: { id: true, name: true, email: true, image: true, reportingToId: true, reportingTo: { select: { id: true, name: true } } } },
       asset: { select: { id: true, assetNo: true, barcode: true, serialNumber: true, warrantyTill: true, product: productBrief } },
-      // The jobs raised off it, newest first: what is running, what was tried.
+      
       workOrders: {
         orderBy: { id: "desc" },
         select: {
@@ -145,20 +145,20 @@ const loadDetail = (id) =>
     },
   });
 
-/** One complaint with its photos and timeline, plus what the viewer may do with it. */
+
 export async function getById(idParam, user) {
   const id = toId(idParam, "Complaint");
   const c = await cached(`complaints:detail:${id}`, TTL, () => loadDetail(id), { tags: TAGS });
-  // Someone else's complaint reads as "not found", not "forbidden".
+  
   if (!c || !canSee(c, user)) throw ApiError.notFound("Complaint not found");
   const mine = c.raisedBy.id === user.id;
-  // Hardware in warranty goes to the brand's own service, so say it plainly.
+  
   const till = c.asset?.warrantyTill ?? null;
   const warranty = c.asset ? { till, under: Boolean(till && new Date(till) > new Date()), brand: c.asset.product?.brand ?? null } : null;
   return {
     ...c,
     warranty,
-    // "assign" now means: may raise a work order off this complaint.
+    
     can: {
       manage: handles(user),
       assign: assigns(user) && c.status !== STATUS.CLOSED,
@@ -171,7 +171,7 @@ export async function getById(idParam, user) {
   };
 }
 
-// ---------------------------------------------------------------- raise
+
 
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 
@@ -187,7 +187,7 @@ export async function create(user, data = {}) {
   if (description.length < 10 || description.length > 2000) errors.push("Describe the problem (10 to 2000 characters)");
   if (!PRIORITIES.includes(priority)) errors.push(`Priority must be one of: ${PRIORITIES.join(", ")}`);
 
-  // What it's about: one of your laptops, one of your software seats, or "Other".
+  
   let assetId = null;
   let licenseSeatId = null;
   let itemLabel = null;
@@ -230,7 +230,7 @@ export async function create(user, data = {}) {
       },
       select: { id: true },
     });
-    // The number comes from the id, so it's unique and in order: CMP-00001.
+    
     return tx.complaint.update({
       where: { id: c.id },
       data: { complaintNo: `CMP-${String(c.id).padStart(5, "0")}` },
@@ -240,22 +240,18 @@ export async function create(user, data = {}) {
   await bump(TAG.COMPLAINTS);
   const where = { kind: "complaint", title: `${created.complaintNo}: ${title}`, body: `${user.name} · ${itemLabel}`, link: `/complaints/${created.id}`, actorId: user.id };
   await notifyPermission("complaints.manage", where);
-  // Their manager sees their team's complaints, so tell them too. (The signed-in
-  // user carries only role and status, so the manager is looked up here.)
+  
+  
   const me = await prisma.user.findUnique({ where: { id: user.id }, select: { reportingToId: true } });
   if (me?.reportingToId) await notify([me.reportingToId], where);
   return created;
 }
 
-// ---------------------------------------------------------------- photos and videos
+
 
 const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
 
-/**
- * One photo or video (from multer) -> ImageKit, link saved here.
- * Folder: <app>/complaints/<person>/<asset>/, e.g.
- *   /nimittech-assets/complaints/esha-sharma/ast-00012-dell-latitude-5440/CMP-00003-1.jpg
- */
+
 export async function addAttachment(idParam, user, file) {
   if (!file) throw ApiError.badRequest("Choose a photo or video to attach");
   const id = toId(idParam, "Complaint");
@@ -315,7 +311,7 @@ export async function addAttachment(idParam, user, file) {
       prisma.complaintTimeline.create({ data: { complaintId: c.id, event: video ? "Video added" : "Photo added", eventById: user.id } }),
     ]);
   } catch (err) {
-    // Saved nowhere: don't leave an orphan file in ImageKit.
+    
     await deleteFile(uploaded.fileId).catch(() => {});
     throw err;
   }
@@ -343,13 +339,9 @@ export async function removeAttachment(idParam, attachmentParam, user) {
   await bump(TAG.COMPLAINTS);
 }
 
-// ---------------------------------------------------------------- status
 
-/**
- * Admin: { status?, priority?, resolutionNote? } — Resolved needs a note.
- * The person who raised it: { status: "Closed" } once Resolved (it's fixed),
- * or { status: "Open" } from Resolved / Closed (it isn't).
- */
+
+
 export async function update(idParam, user, body = {}) {
   const id = toId(idParam, "Complaint");
   const c = await prisma.complaint.findUnique({
@@ -361,8 +353,8 @@ export async function update(idParam, user, body = {}) {
       priority: true,
       resolutionNote: true,
       raisedBy: { select: { id: true, reportingToId: true } },
-      // Whoever is on it right now, so a reopen reaches them too, and so
-      // closing can refuse while somebody is still working on it.
+      
+      
       workOrders: { where: { status: { in: LIVE_WORK } }, select: { assigneeId: true, workOrderNo: true } },
     },
   });
@@ -374,9 +366,9 @@ export async function update(idParam, user, body = {}) {
   if (!STATUSES.includes(status)) throw ApiError.badRequest(`Status must be one of: ${STATUSES.join(", ")}`);
   if (!PRIORITIES.includes(priority)) throw ApiError.badRequest(`Priority must be one of: ${PRIORITIES.join(", ")}`);
 
-  // Closing it would end the story: settle() never touches a closed complaint
-  // again, so a job finished afterwards would never write its note back here
-  // and nobody would be told it was fixed. The live job has to go first.
+  
+  
+  
   if (status === STATUS.CLOSED && c.status !== STATUS.CLOSED && c.workOrders.length) {
     const nos = c.workOrders.map((w) => w.workOrderNo).filter(Boolean);
     throw ApiError.conflict(
@@ -420,7 +412,7 @@ export async function update(idParam, user, body = {}) {
   await bump(TAG.COMPLAINTS);
   const link = `/complaints/${id}`;
   if (handles(user)) {
-    // Tell the person who raised it what changed.
+    
     await notify([c.raisedBy.id], {
       kind: "complaint",
       title: status === STATUS.RESOLVED ? "Your complaint is fixed" : `Your complaint is now ${status.toLowerCase()}`,
@@ -429,18 +421,18 @@ export async function update(idParam, user, body = {}) {
       actorId: user.id,
     });
   } else if (reopened) {
-    // They say it isn't fixed: back to whoever handles it, and whoever was on it.
+    
     const payload = { kind: "complaint", title: "A complaint was reopened", body: `${user.name} says it still isn't fixed.`, link, actorId: user.id };
     await notifyPermission("complaints.manage", payload);
-    // Anyone still working on it hears it as well.
+    
     const onIt = c.workOrders.map((w) => w.assigneeId).filter(Boolean);
     if (onIt.length) await notify(onIt, payload);
   }
   return getById(id, user);
 }
 
-// ---------------------------------------------------------------- who fixes it
-//
-// Nothing here. Raising a work order is POST /api/work-orders with this
-// complaint's id (modules/work-orders), which is also what sets the complaint
-// to In progress and, once the job is done, to Resolved.
+
+
+
+
+
