@@ -118,13 +118,31 @@ const trace = (what, key) => isDev && console.log(`[cache] ${what} ${key}`);
 const tagKey = (tag) => `${PREFIX}tag:${tag}`;
 
 
+const token = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+
+
+
+async function versionsFor(tags) {
+  const keys = tags.map(tagKey);
+  const found = await driver.mget(keys);
+  const lost = [];
+  for (let i = 0; i < tags.length; i++) if (found[i] === null || found[i] === undefined) lost.push(i);
+  if (!lost.length) return found;
+  const fresh = token();
+  await Promise.all(lost.map((i) => driver.set(keys[i], fresh)));
+  trace("SEED", lost.map((i) => tags[i]).join(", "));
+  return null;
+}
+
+
 export async function cached(key, ttl, load, { tags = [] } = {}) {
   if (!driver) return load();
   let fullKey = PREFIX + key;
   try {
     if (tags.length) {
-      const versions = await driver.mget(tags.map(tagKey));
-      fullKey += `@${tags.map((t, i) => `${t}.${versions[i] ?? 0}`).join(",")}`;
+      const versions = await versionsFor(tags);
+      if (!versions) return load();
+      fullKey += `@${tags.map((t, i) => `${t}.${versions[i]}`).join(",")}`;
     }
     const hit = await driver.get(fullKey);
     if (hit !== null && hit !== undefined) {
@@ -149,7 +167,8 @@ export async function cached(key, ttl, load, { tags = [] } = {}) {
 export async function bump(...tags) {
   if (!driver || tags.length === 0) return;
   try {
-    await Promise.all(tags.map((t) => driver.incr(tagKey(t))));
+    const fresh = token();
+    await Promise.all(tags.map((t) => driver.set(tagKey(t), fresh)));
     trace("BUMP", tags.join(", "));
   } catch {
     

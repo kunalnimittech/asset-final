@@ -41,9 +41,21 @@ export const usersWithPermission = (key) =>
   );
 
 
+const activeUserIds = () =>
+  cached(
+    "users:active",
+    WHO_TTL,
+    async () => (await prisma.user.findMany({ where: { status: USER_STATUS.ACTIVE }, select: { id: true } })).map((u) => u.id),
+    { tags: [TAG.USERS] },
+  );
+
+
 export async function notify(userIds, { kind, title, body = null, link, actorId = null }) {
   try {
-    const ids = [...new Set((userIds ?? []).filter(Boolean))].filter((id) => id !== actorId);
+    const wanted = [...new Set((userIds ?? []).filter(Boolean))].filter((id) => id !== actorId);
+    if (!wanted.length) return 0;
+    const active = new Set(await activeUserIds());
+    const ids = wanted.filter((id) => active.has(id));
     if (!ids.length) return 0;
     await prisma.notification.createMany({ data: ids.map((userId) => ({ userId, kind, title, body, link, actorId })) });
     await bump(TAG.NOTIFICATIONS);
