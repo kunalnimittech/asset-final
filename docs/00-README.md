@@ -71,7 +71,7 @@ Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali 
 | 14 | [14-hardware-software.md](14-hardware-software.md) | Assets, licences, seats, barcode/QR |
 | 15 | [15-flows-stick-diagrams.md](15-flows-stick-diagrams.md) | **Saare flows ke diagrams** |
 | 16 | [16-bottlenecks-aur-spof.md](16-bottlenecks-aur-spof.md) | **Bottlenecks, SPOF, priority list** |
-| 17 | [17-checklist.md](17-checklist.md) | **Ab tak kya kiya — dates ke saath** |
+| 17 | [17-checklist.md](17-checklist.md) | Ab tak kya kiya — list ab [PROGRESS.md](../PROGRESS.md) mein hai |
 | — | [DEPLOY.md](DEPLOY.md) | Vercel deploy steps (English) |
 
 **PDFs (approval ke liye bane the — ab purane hain):**
