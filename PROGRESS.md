@@ -2,7 +2,7 @@
 
 Dates come from the project's save history (git). ✅ = done.
 
-**100 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
+**112 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
 
 ## 27 Nov 2026
 
@@ -127,6 +127,18 @@ Dates come from the project's save history (git). ✅ = done.
 98. ✅ 15 Dec 2026 — Bill form: the dropdowns now match the inputs beside them, and every dropdown in the app draws its own arrow so it lines up with the other icons in its column.
 99. ✅ 15 Dec 2026 — The Save button rides under the top bar with the running total, instead of sitting below the fold.
 100. ✅ 15 Dec 2026 — "Waiting to be billed" rows hang from the top, so a company name that wraps no longer knocks the row out of line.
+101. ✅ 15 Dec 2026 — The login page was offering the accountant twice; now once. The file that lists the app's pages had also been blanked by Windows locking it mid-save, so that was rebuilt too.
+102. ✅ 15 Dec 2026 — Read the whole project end to end — server, website and database — and wrote down what is wrong: six places where a record could quietly lose who it belonged to, and seven edge cases. Six of those were fixed the same day; the rest are written down and waiting on a decision.
+103. ✅ 15 Dec 2026 — Deleting a person used to check ten kinds of work before refusing, and miss the rest. Bills they raised, bills they approved, invoice copies they filed, complaint photos, repair shops they added, licence seats they handed out and every line of history with their name on it were all invisible to that check — so the delete went through and left all of it pointing at nobody. It now counts everything and tells the admin exactly what it found.
+104. ✅ 15 Dec 2026 — Handing bills over when somebody leaves no longer rubs out who raised them. Nothing in the app ever asked "did you raise this?", so clearing the name bought nothing and cost the record.
+105. ✅ 15 Dec 2026 — Cancelling a job now looks at its bills: it refuses once one has been paid, and otherwise writes the cancellation on every open bill and tells accounts, who decide whether we are still paying.
+106. ✅ 15 Dec 2026 — A job sent to accounts by mistake can be taken back off their list, with a note saying why. Once a bill has been raised against it, it can't — accounts cancel the bill first.
+107. ✅ 15 Dec 2026 — Switching somebody off used to drop their unfinished jobs on the admin without telling anyone. Work orders and accounts both get a notice now.
+108. ✅ 15 Dec 2026 — Database clashes used to come out as "Internal server error". Two people saving the same serial number, or the same email, is ordinary use — it now says which one is already taken.
+109. ✅ 15 Dec 2026 — A switched-off account no longer collects notifications nobody will ever read, and the check costs a read from Redis rather than a database query per notification.
+110. ✅ 15 Dec 2026 — Found a trap waiting in the Redis cache. The markers that say "this saved answer is out of date" were the only things in there with no expiry, so if Redis ever ran out of room and dropped one, the app would have gone back to serving answers from before the change. The markers are one-time tickets now, never reused, and a missing one makes the app read from the database instead of trusting what it has.
+111. ✅ 15 Dec 2026 — With that safe, the laptop's Redis has a memory limit and drops its coldest entries instead of refusing to save — the same shape the live one should have. Signing in survives it, because sessions are kept in the database as well.
+112. ✅ 15 Dec 2026 — Pushed all of it and checked the live database: all 20 changes applied, nothing pending, and no difference between the live database and the project's own description of it.
 
 ---
 
