@@ -16,6 +16,9 @@ const TTL = 60;
 const OPEN_REQUESTS = ["In review", "Awaiting stock"];
 // Work orders that are still somebody's problem (see work-order.service.js).
 const LIVE_WORK = ["Open", "In progress", "On hold"];
+// A bill nobody has finished with yet. Whoever only approves them sees the
+// ones waiting on them, not the accountant's drafts.
+const LIVE_BILLS = ["Draft", "Awaiting approval", "Approved", "Rejected"];
 
 const router = Router();
 
@@ -28,12 +31,15 @@ router.get("/", requireAuth, async (req, res) => {
   // own; a manager counts their team's. Everybody else has none to count.
   const allWork = can(user, "workorders.manage") || can(user, "workorders.view_all");
   const ownWork = can(user, "workorders.work");
+  const keepsBills = can(user, "bills.manage");
+  const approvesBills = can(user, "bills.approve");
+  const seesBills = keepsBills || approvesBills || can(user, "bills.view");
 
   const counts = await cached(
-    `counts:v3:${user.id}:${[routes, restocks, manager, allWork, ownWork].map(Number).join("")}`,
+    `counts:v4:${user.id}:${[routes, restocks, manager, allWork, ownWork, seesBills, keepsBills, approvesBills].map(Number).join("")}`,
     TTL,
     async () => {
-      const [approvals, review, inventory, workOrders, unread] = await Promise.all([
+      const [approvals, review, inventory, workOrders, bills, unread] = await Promise.all([
         // With the admin: not sent to a manager yet, or raised by a manager.
         routes
           ? prisma.assetRequest.count({ where: { OR: [{ status: "Submitted" }, { status: "In review", reportingToId: null }] } })
@@ -57,12 +63,15 @@ router.get("/", requireAuth, async (req, res) => {
         // News they haven't opened yet, split by what it's about. Opening the
         // request or complaint clears its own, so these behave like a "new"
         // badge rather than a queue.
+        seesBills
+          ? prisma.bill.count({ where: approvesBills && !keepsBills ? { status: "Awaiting approval" } : { status: { in: LIVE_BILLS } } })
+          : 0,
         prisma.notification.groupBy({ by: ["kind"], where: { userId: user.id, readAt: null }, _count: { _all: true } }),
       ]);
       const unreadOf = (kind) => unread.find((u) => u.kind === kind)?._count._all ?? 0;
-      return { approvals, review, inventory, "work-orders": workOrders, complaints: unreadOf("complaint"), requests: unreadOf("request") };
+      return { approvals, review, inventory, "work-orders": workOrders, bills, complaints: unreadOf("complaint"), requests: unreadOf("request") };
     },
-    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS] },
+    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS, TAG.BILLS] },
   );
 
   res.json(counts);

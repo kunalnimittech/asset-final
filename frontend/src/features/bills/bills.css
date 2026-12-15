@@ -1,0 +1,281 @@
+/* Bills: what the people who fixed things charged us, and what we paid.
+   Builds on requests.css (.panel, .table, .cell-2, .facts) and assets.css
+   (.item-cell) — only what those don't already cover lives here. */
+
+/* ---- The billing queue: finished jobs an admin sent to accounts ---- */
+
+.panel--queue {
+  border-color: var(--accent-soft);
+}
+
+.panel--queue .panel__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) max-content max-content;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.queue-row__who,
+.queue-row__when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.queue-row__who strong {
+  font-weight: 500;
+}
+
+.queue-row__who span,
+.queue-row__when {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ---- The list ---- */
+
+.table--bills th + th,
+.table--bills td + td {
+  border-left: 1px solid var(--line);
+}
+
+/* A number and its tax mode, read right to left with the column */
+.cell-2--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* How many invoice copies are filed, beside the date */
+.bill-clip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  color: var(--ink-3);
+}
+
+/* ---- One bill: its lines ---- */
+
+.table--bill-lines th + th,
+.table--bill-lines td + td {
+  border-left: 1px solid var(--line);
+}
+
+.bill-hsn {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ---- Totals, on the bill and in the form ---- */
+
+.bill-totals {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.bill-totals > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 3px 0;
+}
+
+.bill-totals dt {
+  color: var(--ink-2);
+}
+
+.bill-totals dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.bill-totals__none {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.bill-totals__grand {
+  margin-top: 6px;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.bill-totals__grand dt {
+  color: var(--ink);
+}
+
+.bill-billed-to,
+.bill-asset {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.bill-billed-to strong {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ---- The invoice copy they gave us ---- */
+
+.invoice-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+}
+
+.invoice-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.invoice-row + .invoice-row {
+  border-top: 1px solid var(--line);
+}
+
+.invoice-row__icon {
+  display: inline-flex;
+  color: var(--ink-3);
+}
+
+.invoice-row__name {
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-row__name:hover {
+  color: var(--accent-text);
+}
+
+/* ---- Writing the lines ---- */
+
+.bill-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Every line shares one grid, so the columns line up down the form. The
+   narrow fields keep a fixed track: a 6-digit code and a rate read as a
+   column, not as whatever their content happened to need. */
+.bill-line {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr) repeat(4, 5.5rem) max-content;
+  align-items: end;
+  gap: 10px;
+}
+
+.bill-line + .bill-line {
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.bill-line .form-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.bill-line__sm input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lines up with the inputs, not with their labels */
+.bill-line__drop {
+  margin-bottom: 1px;
+}
+
+/* Only the first line needs its column names; the rest repeat the shape */
+.bill-line + .bill-line .form-field > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .bill-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .bill-line__desc {
+    grid-column: 1 / -1;
+  }
+
+  /* Wrapped onto their own rows, every field needs its name back */
+  .bill-line + .bill-line .form-field > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .queue-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+}
+
+/* ---- Deciding what happens to it ---- */
+
+.bill-act {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.bill-act .form-field {
+  margin: 0;
+}
+
+.bill-act .form-hint {
+  margin: 0;
+}
+
+.bill-cancel {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.bill-cancel summary {
+  font-size: 13px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.bill-cancel summary:hover {
+  color: var(--ink-2);
+}
+
+.bill-cancel .form-field {
+  margin: 12px 0;
+}

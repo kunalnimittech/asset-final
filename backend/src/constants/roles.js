@@ -9,6 +9,7 @@ export const ROLES = Object.freeze({
   PROCURER: "procurer",
   TECHNICIAN: "technician",
   ASSET_MANAGER: "asset_manager",
+  ACCOUNTANT: "accountant",
   VENDOR: "vendor",
 });
 

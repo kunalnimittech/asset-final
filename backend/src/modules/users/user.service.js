@@ -6,6 +6,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/roles.js";
 import { restoreToUser, returnAllFromUser } from "../assets/stock.js";
 import { handOffWorkOrders } from "../work-orders/work-order.service.js";
+import { handOffBills } from "../bills/bill.service.js";
 import { can } from "../../lib/permissions.js";
 import { notifyPermission } from "../../lib/notify.js";
 import { EFFECT, roleDefaults } from "../../constants/permissions.js";
@@ -152,7 +153,10 @@ export async function update(id, data = {}, actor) {
   // their history and the complaints they belong to. A role change that keeps
   // the job (or a permission granted to them by hand) leaves their work alone.
   const movingRole = data.role !== undefined && data.role !== current.role;
-  const dropsWork = deactivating || (movingRole && !(await stillFixesThings(id, data.role)));
+  const dropsWork = deactivating || (movingRole && !(await stillHas(id, data.role, "workorders.work")));
+  // The same for an accountant: their unfinished bills lose their owner but
+  // keep their place, so nothing waiting to be paid goes missing.
+  const dropsBills = deactivating || (movingRole && !(await stillHas(id, data.role, "bills.manage")));
   // Sessions live in Redis too. Ending them must reach Redis, or a cached
   // session would keep a deactivated person signed in: refuse while it's down.
   if (deactivating && cacheEnabled && !(await cacheStatus()).ok) {
@@ -161,6 +165,7 @@ export async function update(id, data = {}, actor) {
 
   let returned = { assets: 0, seats: 0 };
   let handedBackJobs = 0;
+  let handedBackBills = 0;
   let orphaned = { team: 0, successorName: null, invites: 0 };
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
@@ -176,6 +181,7 @@ export async function update(id, data = {}, actor) {
     });
     if (handedOff) orphaned = await handOffManagerWork(tx, id, currentUserId);
     if (dropsWork) handedBackJobs = await handOffWorkOrders(tx, id, currentUserId);
+    if (dropsBills) handedBackBills = await handOffBills(tx, id, currentUserId);
     // Switched off: everything they hold goes back to stock; history stays.
     if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
     // Switched on again: whatever came off them, and is still in stock, goes back.
@@ -196,6 +202,7 @@ export async function update(id, data = {}, actor) {
   await bump(TAG.USERS);
   if (handedOff) await bump(TAG.REQUESTS, TAG.TEAM_INVITES);
   if (handedBackJobs) await bump(TAG.WORK_ORDERS);
+  if (handedBackBills) await bump(TAG.BILLS);
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   // Nobody above them to take the team: say so, or those people keep working
   // with no manager and no manager can see what they report.
@@ -218,11 +225,11 @@ export async function update(id, data = {}, actor) {
  * Would this person still be allowed to work on work orders in that role?
  * Their role's defaults, or a permission an admin gave them by hand.
  */
-async function stillFixesThings(id, role) {
-  if (role === ROLES.ADMIN || roleDefaults(role).includes("workorders.work")) return true;
+async function stillHas(id, role, permission) {
+  if (role === ROLES.ADMIN || roleDefaults(role).includes(permission)) return true;
   const now = new Date();
   const own = await prisma.userPermission.findFirst({
-    where: { userId: id, permission: "workorders.work", effect: EFFECT.GRANT, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    where: { userId: id, permission, effect: EFFECT.GRANT, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
     select: { id: true },
   });
   return Boolean(own);

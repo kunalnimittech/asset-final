@@ -11,6 +11,7 @@ import {
   PauseCircle,
   Phone,
   PlayCircle,
+  ReceiptIndianRupee,
   ShieldCheck,
   ShieldOff,
   Store,
@@ -29,6 +30,7 @@ import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
 import "../../../features/complaints/complaints.css";
 import "../../../features/work-orders/work-orders.css";
+import "../../../features/bills/bills.css";
 
 export const Route = createFileRoute("/_authed/work-orders/$workOrderId")({
   beforeLoad: guard("work-orders"),
@@ -176,6 +178,7 @@ function WorkOrderPage() {
           {w.can.work && <WorkPanel job={w} onDone={refresh} />}
           {w.can.manage && live && <HandOver job={w} onDone={refresh} />}
           {w.can.cancel && <CancelPanel job={w} onDone={refresh} />}
+          {w.route !== "internal" && w.status !== "Cancelled" && <AccountsPanel job={w} onDone={refresh} />}
 
           <section className="panel">
             <div className="panel__head">
@@ -415,6 +418,65 @@ function WorkPanel({ job: w, onDone }) {
 }
 
 /** Give up on the job. The complaint goes back to whoever handles complaints. */
+/**
+ * Telling accounts a charge is coming. Can go across as soon as the visit is
+ * arranged; it only reaches the accountant's billing queue once the work is
+ * Done. An in-house job never gets here — our own people are on salary.
+ */
+function AccountsPanel({ job: w, onDone }) {
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const send = useMutation({
+    mutationFn: () => api(`/work-orders/${w.id}/send-to-accounts`, { method: "POST", body: { note } }),
+    onSuccess: () => {
+      setError("");
+      setNote("");
+      onDone();
+    },
+    onError: (err) => setError(err.message),
+  });
+
+  if (w.sentToAccountsAt) {
+    return (
+      <section className="panel">
+        <div className="panel__head">
+          <h2>Accounts</h2>
+        </div>
+        <div className="panel__body">
+          <p className="form-hint">
+            Sent to accounts on {formatDate(w.sentToAccountsAt)}.{" "}
+            {w.status === "Done" ? "It is in the billing queue." : "It reaches the billing queue once this job is done."}
+          </p>
+          <Link to="/bills" className="btn btn--ghost btn--sm">
+            Open bills
+          </Link>
+        </div>
+      </section>
+    );
+  }
+  if (!w.can.sendToAccounts) return null;
+
+  return (
+    <section className="panel">
+      <div className="panel__head">
+        <h2>Accounts</h2>
+        <p>Tell the accountant a charge is coming for this job.</p>
+      </div>
+      <div className="panel__body bill-act">
+        <label className="form-field">
+          <span>Anything they should know (optional)</span>
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Invoice expected this week" maxLength={500} />
+        </label>
+        <button type="button" className="btn" onClick={() => send.mutate()} disabled={send.isPending}>
+          <ReceiptIndianRupee {...ICON} />
+          {send.isPending ? "Sending…" : "Send to accounts"}
+        </button>
+        {error && <p className="form-error">{error}</p>}
+      </div>
+    </section>
+  );
+}
+
 function CancelPanel({ job: w, onDone }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);

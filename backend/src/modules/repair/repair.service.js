@@ -14,6 +14,7 @@ import { ApiError } from "../../utils/ApiError.js";
 export const KINDS = Object.freeze(["company", "official", "unofficial"]);
 export const KIND_LABEL = Object.freeze({ company: "Brand service", official: "Authorised centre", unofficial: "Local shop" });
 const STATUSES = ["Active", "Inactive"];
+const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const TTL = 3600; // changes rarely; every write bumps the tag
 
 const fields = {
@@ -25,6 +26,8 @@ const fields = {
   phone: true,
   email: true,
   address: true,
+  state: true,
+  gstin: true,
   notes: true,
   status: true,
   createdAt: true,
@@ -64,13 +67,19 @@ function validate(data, { partial = false } = {}) {
     errors.push("That email doesn't look right");
   }
   if (data.status !== undefined && !STATUSES.includes(data.status)) errors.push(`Status must be one of: ${STATUSES.join(", ")}`);
-  for (const key of ["brand", "company", "address", "notes"]) {
+  // Without a GSTIN a bill from them can't carry GST at all, and without a
+  // state it can't tell CGST+SGST from IGST — so both are checked, not assumed.
+  if (data.gstin !== undefined && data.gstin !== null && data.gstin !== "" && !GSTIN.test(String(data.gstin).trim().toUpperCase())) {
+    errors.push("That GSTIN doesn't look right (15 characters, like 23AAAAA0000A1Z5)");
+  }
+  for (const key of ["brand", "company", "address", "state", "notes"]) {
     if (data[key] !== undefined && data[key] !== null && typeof data[key] !== "string") errors.push(`${key} must be text`);
   }
   if (errors.length) throw ApiError.badRequest("Validation failed", errors);
 }
 
 const clean = (v) => (typeof v === "string" ? v.trim() || null : null);
+const gstin = (v) => (typeof v === "string" ? v.trim().toUpperCase() || null : null);
 
 export async function create(data = {}, actor) {
   validate(data);
@@ -84,6 +93,8 @@ export async function create(data = {}, actor) {
       phone: data.phone.trim(),
       email: clean(data.email),
       address: clean(data.address),
+      state: clean(data.state),
+      gstin: gstin(data.gstin),
       notes: clean(data.notes),
       createdById: actor?.id ?? null,
     },
@@ -109,6 +120,8 @@ export async function update(idParam, data = {}, _actor) {
       ...(data.phone !== undefined && { phone: data.phone.trim() }),
       ...(data.email !== undefined && { email: clean(data.email) }),
       ...(data.address !== undefined && { address: clean(data.address) }),
+      ...(data.state !== undefined && { state: clean(data.state) }),
+      ...(data.gstin !== undefined && { gstin: gstin(data.gstin) }),
       ...(data.notes !== undefined && { notes: clean(data.notes) }),
       ...(data.status !== undefined && { status: data.status }),
     },

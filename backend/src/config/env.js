@@ -56,6 +56,14 @@ export const env = {
     // Top folder in the ImageKit media library, so this app's files sit together.
     folder: (process.env.IMAGEKIT_FOLDER || "nimittech-assets").replace(/^\/+|\/+$/g, ""),
   },
+  // Us, as the bills name us. The state decides whether a repair bill is taxed
+  // CGST+SGST (same state) or IGST (another state), so it has to be right.
+  company: {
+    name: process.env.COMPANY_NAME || "NimitTech Technologies Pvt Ltd",
+    gstin: (process.env.COMPANY_GSTIN || "").trim().toUpperCase(),
+    state: process.env.COMPANY_STATE || "",
+    address: process.env.COMPANY_ADDRESS || "",
+  },
   // Largest photo or video one upload may carry, in MB. Vercel functions refuse
   // request bodies over 4.5 MB, so keep it at 4 there.
   uploadMaxMb: Number(process.env.UPLOAD_MAX_MB) || 4,

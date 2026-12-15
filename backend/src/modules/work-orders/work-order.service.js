@@ -131,6 +131,7 @@ const loadDetail = (id) =>
       workNote: true,
       cost: true,
       startedAt: true,
+      sentToAccountsAt: true,
       openedBy: person,
       repairContact: contact,
       // The problem itself travels with the job: this is how a technician reads
@@ -171,7 +172,14 @@ export async function getById(idParam, user) {
   return {
     ...w,
     cost: w.cost === null ? null : Number(w.cost),
-    can: { manage: manages(user), work: Boolean(drives), cancel: manages(user) && live, mine },
+    can: {
+      manage: manages(user),
+      work: Boolean(drives),
+      cancel: manages(user) && live,
+      mine,
+      // Only an outside job costs money, and only once, hence sentToAccountsAt.
+      sendToAccounts: manages(user) && w.route !== ROUTES.INTERNAL && w.status !== STATUS.CANCELLED && !w.sentToAccountsAt,
+    },
   };
 }
 
@@ -650,6 +658,63 @@ export async function cancel(idParam, user, body = {}) {
 }
 
 // ---------------------------------------------------------------- somebody leaves
+
+/**
+ * Hand a job to accounts, so the accountant knows a charge is coming.
+ *
+ * Can go across as soon as the visit is arranged — the accountant is told "a
+ * technician is coming for AST-00012" — but it only shows up in their billing
+ * queue once the work is actually Done. An in-house job never goes: our own
+ * people are on salary, so there is nothing to pay.
+ */
+export async function sendToAccounts(idParam, user, body = {}) {
+  const id = toId(idParam);
+  if (!manages(user)) throw ApiError.forbidden("You can't send a work order to accounts");
+
+  const w = await prisma.workOrder.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      workOrderNo: true,
+      status: true,
+      route: true,
+      title: true,
+      itemLabel: true,
+      sentToAccountsAt: true,
+      repairContact: { select: { name: true, company: true } },
+    },
+  });
+  if (!w) throw ApiError.notFound("Work order not found");
+  if (w.route === ROUTES.INTERNAL) {
+    throw ApiError.badRequest(`${w.workOrderNo} is being done in-house, so there is nothing to bill — our own people are on salary.`);
+  }
+  if (w.status === STATUS.CANCELLED) throw ApiError.conflict(`${w.workOrderNo} was cancelled`);
+  if (w.sentToAccountsAt) throw ApiError.conflict(`${w.workOrderNo} is already with accounts`);
+
+  const note = text(body.note);
+  if (note.length > 500) throw ApiError.badRequest("Keep the note under 500 characters");
+
+  const who = w.repairContact ? (w.repairContact.company ? `${w.repairContact.name} (${w.repairContact.company})` : w.repairContact.name) : ROUTE_LABEL[w.route];
+
+  await prisma.workOrder.update({
+    where: { id },
+    data: {
+      sentToAccountsAt: new Date(),
+      timeline: { create: { event: note ? `Sent to accounts: ${note}` : "Sent to accounts", eventById: user.id } },
+    },
+  });
+  await bump(TAG.WORK_ORDERS, TAG.BILLS);
+
+  await notifyPermission("bills.manage", {
+    kind: "bill",
+    title: `${w.workOrderNo} is coming to you: ${w.title}`,
+    body: `${w.itemLabel} · ${ROUTE_LABEL[w.route]} — ${who}${note ? ` · ${note}` : ""}`,
+    link: `/work-orders/${id}`,
+    actorId: user.id,
+  });
+
+  return getById(id, user);
+}
 
 /**
  * Their live jobs come back to the admin when a technician is switched off or

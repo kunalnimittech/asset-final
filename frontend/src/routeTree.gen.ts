@@ -30,6 +30,9 @@ import { Route as SiteHomeRouteImport } from './routes/_site/home'
 import { Route as SiteLoginRouteImport } from './routes/_site/login'
 import { Route as SiteSignupRouteImport } from './routes/_site/signup'
 import { Route as AuthedAssetCodeRouteImport } from './routes/_authed/asset/$code'
+import { Route as AuthedBillsIndexRouteImport } from './routes/_authed/bills/index'
+import { Route as AuthedBillsBillIdRouteImport } from './routes/_authed/bills/$billId'
+import { Route as AuthedBillsNewRouteImport } from './routes/_authed/bills/new'
 import { Route as AuthedComplaintsIndexRouteImport } from './routes/_authed/complaints/index'
 import { Route as AuthedComplaintsComplaintIdRouteImport } from './routes/_authed/complaints/$complaintId'
 import { Route as AuthedComplaintsNewRouteImport } from './routes/_authed/complaints/new'
@@ -147,6 +150,21 @@ const AuthedAssetCodeRoute = AuthedAssetCodeRouteImport.update({
   path: '/asset/$code',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedBillsIndexRoute = AuthedBillsIndexRouteImport.update({
+  id: '/bills/',
+  path: '/bills/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedBillsBillIdRoute = AuthedBillsBillIdRouteImport.update({
+  id: '/bills/$billId',
+  path: '/bills/$billId',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedBillsNewRoute = AuthedBillsNewRouteImport.update({
+  id: '/bills/new',
+  path: '/bills/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedComplaintsIndexRoute = AuthedComplaintsIndexRouteImport.update({
   id: '/complaints/',
   path: '/complaints/',
@@ -235,6 +253,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
   '/asset/$code': typeof AuthedAssetCodeRoute
+  '/bills/$billId': typeof AuthedBillsBillIdRoute
+  '/bills/new': typeof AuthedBillsNewRoute
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
   '/docs/$topic': typeof AuthedDocsTopicRoute
@@ -243,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/team/$memberId': typeof AuthedTeamMemberIdRoute
   '/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
   '/work-orders/new': typeof AuthedWorkOrdersNewRoute
+  '/bills/': typeof AuthedBillsIndexRoute
   '/complaints/': typeof AuthedComplaintsIndexRoute
   '/docs/': typeof AuthedDocsIndexRoute
   '/requests/': typeof AuthedRequestsIndexRoute
@@ -269,6 +290,8 @@ export interface FileRoutesByTo {
   '/login': typeof SiteLoginRoute
   '/signup': typeof SiteSignupRoute
   '/asset/$code': typeof AuthedAssetCodeRoute
+  '/bills/$billId': typeof AuthedBillsBillIdRoute
+  '/bills/new': typeof AuthedBillsNewRoute
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
   '/docs/$topic': typeof AuthedDocsTopicRoute
@@ -277,6 +300,7 @@ export interface FileRoutesByTo {
   '/team/$memberId': typeof AuthedTeamMemberIdRoute
   '/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
   '/work-orders/new': typeof AuthedWorkOrdersNewRoute
+  '/bills': typeof AuthedBillsIndexRoute
   '/complaints': typeof AuthedComplaintsIndexRoute
   '/docs': typeof AuthedDocsIndexRoute
   '/requests': typeof AuthedRequestsIndexRoute
@@ -306,6 +330,8 @@ export interface FileRoutesById {
   '/_site/signup': typeof SiteSignupRoute
   '/_site/': typeof SiteIndexRoute
   '/_authed/asset/$code': typeof AuthedAssetCodeRoute
+  '/_authed/bills/$billId': typeof AuthedBillsBillIdRoute
+  '/_authed/bills/new': typeof AuthedBillsNewRoute
   '/_authed/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/_authed/complaints/new': typeof AuthedComplaintsNewRoute
   '/_authed/docs/$topic': typeof AuthedDocsTopicRoute
@@ -314,6 +340,7 @@ export interface FileRoutesById {
   '/_authed/team/$memberId': typeof AuthedTeamMemberIdRoute
   '/_authed/work-orders/$workOrderId': typeof AuthedWorkOrdersWorkOrderIdRoute
   '/_authed/work-orders/new': typeof AuthedWorkOrdersNewRoute
+  '/_authed/bills/': typeof AuthedBillsIndexRoute
   '/_authed/complaints/': typeof AuthedComplaintsIndexRoute
   '/_authed/docs/': typeof AuthedDocsIndexRoute
   '/_authed/requests/': typeof AuthedRequestsIndexRoute
@@ -342,6 +369,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/asset/$code'
+    | '/bills/$billId'
+    | '/bills/new'
     | '/complaints/$complaintId'
     | '/complaints/new'
     | '/docs/$topic'
@@ -350,6 +379,7 @@ export interface FileRouteTypes {
     | '/team/$memberId'
     | '/work-orders/$workOrderId'
     | '/work-orders/new'
+    | '/bills/'
     | '/complaints/'
     | '/docs/'
     | '/requests/'
@@ -376,6 +406,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/asset/$code'
+    | '/bills/$billId'
+    | '/bills/new'
     | '/complaints/$complaintId'
     | '/complaints/new'
     | '/docs/$topic'
@@ -384,6 +416,7 @@ export interface FileRouteTypes {
     | '/team/$memberId'
     | '/work-orders/$workOrderId'
     | '/work-orders/new'
+    | '/bills'
     | '/complaints'
     | '/docs'
     | '/requests'
@@ -412,6 +445,8 @@ export interface FileRouteTypes {
     | '/_site/signup'
     | '/_site/'
     | '/_authed/asset/$code'
+    | '/_authed/bills/$billId'
+    | '/_authed/bills/new'
     | '/_authed/complaints/$complaintId'
     | '/_authed/complaints/new'
     | '/_authed/docs/$topic'
@@ -420,6 +455,7 @@ export interface FileRouteTypes {
     | '/_authed/team/$memberId'
     | '/_authed/work-orders/$workOrderId'
     | '/_authed/work-orders/new'
+    | '/_authed/bills/'
     | '/_authed/complaints/'
     | '/_authed/docs/'
     | '/_authed/requests/'
@@ -581,6 +617,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAssetCodeRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/bills/': {
+      id: '/_authed/bills/'
+      path: '/bills'
+      fullPath: '/bills/'
+      preLoaderRoute: typeof AuthedBillsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/bills/$billId': {
+      id: '/_authed/bills/$billId'
+      path: '/bills/$billId'
+      fullPath: '/bills/$billId'
+      preLoaderRoute: typeof AuthedBillsBillIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/bills/new': {
+      id: '/_authed/bills/new'
+      path: '/bills/new'
+      fullPath: '/bills/new'
+      preLoaderRoute: typeof AuthedBillsNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/complaints/': {
       id: '/_authed/complaints/'
       path: '/complaints'
@@ -691,6 +748,8 @@ interface AuthedRouteChildren {
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSetupRoute: typeof AuthedSetupRoute
   AuthedAssetCodeRoute: typeof AuthedAssetCodeRoute
+  AuthedBillsBillIdRoute: typeof AuthedBillsBillIdRoute
+  AuthedBillsNewRoute: typeof AuthedBillsNewRoute
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
   AuthedComplaintsNewRoute: typeof AuthedComplaintsNewRoute
   AuthedDocsTopicRoute: typeof AuthedDocsTopicRoute
@@ -699,6 +758,7 @@ interface AuthedRouteChildren {
   AuthedTeamMemberIdRoute: typeof AuthedTeamMemberIdRoute
   AuthedWorkOrdersWorkOrderIdRoute: typeof AuthedWorkOrdersWorkOrderIdRoute
   AuthedWorkOrdersNewRoute: typeof AuthedWorkOrdersNewRoute
+  AuthedBillsIndexRoute: typeof AuthedBillsIndexRoute
   AuthedComplaintsIndexRoute: typeof AuthedComplaintsIndexRoute
   AuthedDocsIndexRoute: typeof AuthedDocsIndexRoute
   AuthedRequestsIndexRoute: typeof AuthedRequestsIndexRoute
@@ -722,6 +782,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSetupRoute: AuthedSetupRoute,
   AuthedAssetCodeRoute: AuthedAssetCodeRoute,
+  AuthedBillsBillIdRoute: AuthedBillsBillIdRoute,
+  AuthedBillsNewRoute: AuthedBillsNewRoute,
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,
   AuthedComplaintsNewRoute: AuthedComplaintsNewRoute,
   AuthedDocsTopicRoute: AuthedDocsTopicRoute,
@@ -730,6 +792,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedTeamMemberIdRoute: AuthedTeamMemberIdRoute,
   AuthedWorkOrdersWorkOrderIdRoute: AuthedWorkOrdersWorkOrderIdRoute,
   AuthedWorkOrdersNewRoute: AuthedWorkOrdersNewRoute,
+  AuthedBillsIndexRoute: AuthedBillsIndexRoute,
   AuthedComplaintsIndexRoute: AuthedComplaintsIndexRoute,
   AuthedDocsIndexRoute: AuthedDocsIndexRoute,
   AuthedRequestsIndexRoute: AuthedRequestsIndexRoute,

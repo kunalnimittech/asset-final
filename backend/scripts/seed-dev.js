@@ -38,6 +38,7 @@ const ACCOUNTS = [
   ["Priya Procurer", "procurer@dev.local", "procurer", null],
   ["Tara Technician", "technician@dev.local", "technician", null],
   ["Arjun Asset Manager", "assets@dev.local", "asset_manager", null],
+  ["Nita Accountant", "accounts@dev.local", "accountant", null],
   ["Vikram Vendor", "vendor@dev.local", "vendor", null],
 ];
 

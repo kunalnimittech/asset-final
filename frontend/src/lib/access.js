@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   MessageSquareWarning,
   Package,
+  ReceiptIndianRupee,
   ShoppingCart,
   Users,
   UsersRound,
@@ -29,6 +30,7 @@ export const ROLE_LABELS = {
   procurer: "Procurer",
   technician: "Technician",
   asset_manager: "Asset manager",
+  accountant: "Accountant",
   vendor: "Vendor",
 };
 
@@ -174,6 +176,14 @@ export const MODULES = [
     summary: "The jobs: who is fixing what, how far along it is, and what it cost.",
     level: (u) =>
       can(u, "workorders.manage") ? "full" : can(u, "workorders.view_all") ? "view" : can(u, "workorders.work") ? "own" : u?.role === "manager" ? "view" : null,
+  },
+  {
+    key: "bills",
+    path: "/bills",
+    label: "Bills",
+    Icon: ReceiptIndianRupee,
+    summary: "What the people who fixed things charged us: their invoice, the GST on it, who approved it and when it was paid.",
+    level: (u) => (can(u, "bills.manage") || can(u, "bills.approve") ? "full" : can(u, "bills.view") ? "view" : null),
   },
   {
     key: "maintenance",

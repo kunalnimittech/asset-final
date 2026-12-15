@@ -1,14 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AppWindow, ArrowLeft, Laptop, Printer, ScanQrCode, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AppWindow, ArrowLeft, Laptop, Paperclip, Printer, ReceiptIndianRupee, ScanQrCode, ShieldAlert, ShieldCheck } from "lucide-react";
 import { guard } from "../../../lib/guard";
+import { accessFor } from "../../../lib/access";
 import { assetQuery } from "../../../queries/assets";
+import { assetBillsQuery, STATUS_TONE as BILL_TONE } from "../../../queries/bills";
 import { formatDate, formatDateTime, formatINR } from "../../../lib/format";
 import { StatusChip } from "../../../features/requests/StatusChip";
 import { UserAvatar } from "../../../components/UserAvatar";
 import { AssetLabel } from "../../../features/assets/AssetLabel";
 import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
+import "../../../features/bills/bills.css";
 
 // What an asset's QR label opens: /asset/NT-XXXXXXXXXX (or /asset/AST-00012).
 // Signed-out visitors go to the login page first and come straight back here.
@@ -23,6 +26,7 @@ const ICON = { size: 16, strokeWidth: 1.75 };
 
 function AssetPage() {
   const { code } = Route.useParams();
+  const { user } = Route.useRouteContext();
   const asset = useQuery(assetQuery(code));
 
   const back = (
@@ -180,6 +184,8 @@ function AssetPage() {
             </dl>
           </section>
 
+          {accessFor(user, "bills") && <RepairSpend assetId={a.id} />}
+
           {a.barcode && (
             <section className="panel">
               <div className="panel__head panel__head--row">
@@ -205,5 +211,53 @@ function AssetPage() {
         Tip: point any phone camera at the label to open this page.
       </p>
     </>
+  );
+}
+
+/**
+ * What this one machine has cost in repairs, and the invoices behind it.
+ * Purchase cost plus repairs is the number that says when a laptop has cost
+ * more to keep than to replace.
+ */
+function RepairSpend({ assetId }) {
+  const bills = useQuery(assetBillsQuery(assetId));
+  const data = bills.data;
+  if (!data || data.bills.length === 0) return null;
+
+  return (
+    <section className="panel">
+      <div className="panel__head">
+        <h2>Repairs and bills</h2>
+        <p>
+          {formatINR(data.paid)} paid
+          {data.pending > 0 ? ` · ${formatINR(data.pending)} still to pay` : ""}
+        </p>
+      </div>
+      <ul className="invoice-list panel__body">
+        {data.bills.map((b) => (
+          <li key={b.id} className="invoice-row">
+            <span className="invoice-row__icon">
+              <ReceiptIndianRupee {...ICON} />
+            </span>
+            <span className="cell-2">
+              <Link to="/bills/$billId" params={{ billId: String(b.id) }} className="invoice-row__name">
+                {b.billNo} · {formatINR(b.grandTotal)}
+              </Link>
+              <span>
+                {b.partyName}
+                {b.paidOn ? ` · paid ${formatDate(b.paidOn)}` : ""}
+                {b.attachments > 0 && (
+                  <span className="bill-clip" title={`${b.attachments} invoice ${b.attachments === 1 ? "copy" : "copies"}`}>
+                    <Paperclip size={12} strokeWidth={2} />
+                    {b.attachments}
+                  </span>
+                )}
+              </span>
+            </span>
+            <StatusChip status={b.status} tone={BILL_TONE[b.status]} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
