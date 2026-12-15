@@ -2,7 +2,7 @@
 
 Dates come from the project's save history (git). ✅ = done.
 
-**94 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
+**97 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
 
 ## 27 Nov 2026
 
@@ -121,6 +121,9 @@ Dates come from the project's save history (git). ✅ = done.
 92. ✅ 15 Dec 2026 — Added the bill endpoints to the Developer page and a plain-Hinglish Bills chapter to the in-app guide.
 93. ✅ 15 Dec 2026 — Brought docs/OVERVIEW.md up to date: the accountant role, a "Who pays for it" section with the bill flow and the GST rules, and the new gaps it opened.
 94. ✅ 15 Dec 2026 — Added a local-only sample-bills seed: three repair shops (same state, another state, unregistered), six jobs and one bill in every state, plus the accountant on the dev login page.
+95. ✅ 15 Dec 2026 — Fixed the bill form's spacing: panels that stack fields had no gap, so the GST hint sat on top of the control above it.
+96. ✅ 15 Dec 2026 — A bill can be printed: a one-page payment voucher with the company header, the GST split, the total in words and who signed it off.
+97. ✅ 15 Dec 2026 — Ran the bills migration on the live database. Eight roles there now, the four bill tables, and an HSN code and GST rate on all 23 products.
 
 ---
 

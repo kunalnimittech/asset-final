@@ -174,6 +174,28 @@
   color: var(--accent-text);
 }
 
+/* A panel body that stacks things: a party, a field, a hint, a button. There
+   is no .form wrapper here to space them, so without this they sit flush —
+   and .form-hint, whose -8px exists to cancel a .form's 16px gap, climbs over
+   whatever control is above it. */
+.bill-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.bill-panel > .form-hint,
+.bill-panel .form-field {
+  margin: 0;
+}
+
+/* A button sizes to its label; stretching it across the panel would read as
+   the page's primary action, which it isn't. */
+.bill-panel > .btn {
+  align-self: flex-start;
+}
+
 /* ---- Writing the lines ---- */
 
 .bill-lines {
@@ -278,4 +300,253 @@
 
 .bill-cancel .form-field {
   margin: 12px 0;
+}
+
+/* ---- The paper copy ---- */
+
+.bill-print {
+  margin-left: auto;
+}
+
+/* Off-screen until the browser prints. Everything here is in points and
+   black-on-white: it is going to paper, not to a theme. */
+.bill-sheet {
+  display: none;
+}
+
+@media print {
+  /* Only the sheet survives. The screen's version is taken out of the layout
+     rather than hidden, or its height would print as blank pages after it.
+     Scoped to a page that actually has a sheet, so printing anything else is
+     left alone. No @page rule here: the label sheet sets its own margin, and
+     two of them in one bundle would fight. */
+  body:has(.bill-sheet) .app-side,
+  body:has(.bill-sheet) .app-top,
+  body:has(.bill-sheet) .page-head,
+  body:has(.bill-sheet) .banner,
+  body:has(.bill-sheet) .split {
+    display: none;
+  }
+
+  /* The shell is a two-column grid; hiding the sidebar leaves its 252px track
+     behind, which would indent the whole voucher. */
+  body:has(.bill-sheet) .app {
+    display: block;
+    min-height: 0;
+  }
+
+  body:has(.bill-sheet) .app-content {
+    padding: 0;
+  }
+
+  /* The label sheet's rules are global: if its stylesheet is loaded too, this
+     keeps the voucher where the paper starts instead of hiding it. */
+  .bill-sheet,
+  .bill-sheet * {
+    visibility: visible;
+  }
+
+  .bill-sheet.print-area {
+    position: static;
+  }
+
+  .bill-sheet {
+    display: block;
+    width: 100%;
+    color: #000;
+    font: 10pt/1.45 var(--sans);
+  }
+
+  .bill-sheet strong {
+    font-weight: 600;
+  }
+
+  .bill-sheet__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16mm;
+    padding-bottom: 4mm;
+    border-bottom: 0.5pt solid #000;
+  }
+
+  .bill-sheet__us,
+  .bill-sheet__id {
+    display: flex;
+    flex-direction: column;
+    gap: 1pt;
+  }
+
+  .bill-sheet__id {
+    text-align: right;
+  }
+
+  .bill-sheet__us strong {
+    font-size: 15pt;
+    letter-spacing: -0.01em;
+  }
+
+  .bill-sheet__id strong {
+    font-size: 11pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .bill-sheet__us span,
+  .bill-sheet__id span {
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .bill-sheet__parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+    margin-top: 5mm;
+  }
+
+  .bill-sheet h3 {
+    margin: 0 0 1.5mm;
+    font-size: 8pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #555;
+  }
+
+  .bill-sheet__name {
+    margin: 0 0 1mm;
+    font-size: 11pt;
+    font-weight: 600;
+  }
+
+  .bill-sheet__parties p {
+    margin: 0;
+    font-size: 9.5pt;
+  }
+
+  /* The label sits in its own column, so the values line up down the block */
+  .bill-sheet__parties p span {
+    display: inline-block;
+    width: 22mm;
+    color: #555;
+  }
+
+  .bill-sheet__lines {
+    width: 100%;
+    margin-top: 6mm;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+  }
+
+  .bill-sheet__lines th {
+    padding: 1.5mm 2mm;
+    border-bottom: 0.5pt solid #000;
+    font-size: 8pt;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .bill-sheet__lines td {
+    padding: 2mm;
+    border-bottom: 0.25pt solid #bbb;
+    vertical-align: top;
+  }
+
+  .bill-sheet__lines .num {
+    text-align: right;
+  }
+
+  .bill-sheet__lines em {
+    font-style: normal;
+    color: #555;
+  }
+
+  .bill-sheet__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10mm;
+    margin-top: 5mm;
+  }
+
+  .bill-sheet__words p {
+    margin: 0;
+    font-size: 9.5pt;
+  }
+
+  .bill-sheet__note {
+    margin-top: 2mm !important;
+    color: #555;
+  }
+
+  .bill-sheet__totals {
+    flex: none;
+    min-width: 62mm;
+    margin: 0;
+  }
+
+  .bill-sheet__totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+    padding: 1mm 0;
+    font-size: 10pt;
+  }
+
+  .bill-sheet__totals dt {
+    color: #333;
+  }
+
+  .bill-sheet__totals dd {
+    margin: 0;
+  }
+
+  .bill-sheet__grand {
+    margin-top: 1mm;
+    padding-top: 2mm !important;
+    border-top: 0.5pt solid #000;
+    font-weight: 600;
+  }
+
+  .bill-sheet__sign {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10mm;
+    margin-top: 12mm;
+  }
+
+  .bill-sheet__sign div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5pt;
+    padding-top: 2mm;
+    border-top: 0.5pt solid #777;
+  }
+
+  .bill-sheet__sign span {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #555;
+  }
+
+  .bill-sheet__sign em {
+    font-size: 9pt;
+    font-style: normal;
+    color: #555;
+  }
+
+  .bill-sheet__legal {
+    margin-top: 8mm;
+    padding-top: 2mm;
+    border-top: 0.25pt solid #bbb;
+    font-size: 8.5pt;
+    color: #555;
+  }
+
+  .bill-sheet .mono-num {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
 }

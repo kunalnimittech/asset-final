@@ -190,7 +190,7 @@ function BillForm({ editing, fromJob, bill, job }) {
               <div className="panel__head">
                 <h2>The job</h2>
               </div>
-              <div className="panel__body">
+              <div className="panel__body bill-panel">
                 <p className="item-cell">
                   <Wrench {...ICON} className="item-cell__icon" />
                   <span className="cell-2">
@@ -216,7 +216,7 @@ function BillForm({ editing, fromJob, bill, job }) {
                 <h2>Who the bill is from</h2>
                 <p>For something with no work order behind it, like a service contract.</p>
               </div>
-              <div className="panel__body">
+              <div className="panel__body bill-panel">
                 <label className="form-field">
                   <span>Repair contact</span>
                   <select className="select" value={contactId} onChange={(e) => setContactId(e.target.value)} required>
@@ -314,7 +314,7 @@ function BillForm({ editing, fromJob, bill, job }) {
             <div className="panel__head">
               <h2>Their invoice</h2>
             </div>
-            <div className="panel__body">
+            <div className="panel__body bill-panel">
               {party && (
                 <p className="item-cell">
                   <PartyIcon kind={party.kind} {...ICON} className="item-cell__icon" />
@@ -341,14 +341,14 @@ function BillForm({ editing, fromJob, bill, job }) {
                     </option>
                   ))}
                 </select>
+                <span className="form-hint">
+                  {registered
+                    ? party?.state
+                      ? `They're in ${party.state}. The same state as us means CGST + SGST; another state means IGST.`
+                      : "No state on their contact card, so check this before sending it on."
+                    : "No GSTIN on their contact card, so this bill can't carry GST. Add their GSTIN in Repair contacts if they are registered."}
+                </span>
               </label>
-              <p className="form-hint">
-                {registered
-                  ? party?.state
-                    ? `They're in ${party.state}. The same state as us means CGST + SGST; another state means IGST.`
-                    : "No state on their contact card, so check this before sending it on."
-                  : "No GSTIN on their contact card, so this bill can't carry GST. Add their GSTIN in Repair contacts if they are registered."}
-              </p>
               <label className="form-field">
                 <span>Notes (optional)</span>
                 <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
@@ -388,7 +388,7 @@ function BillForm({ editing, fromJob, bill, job }) {
                 <dd className="mono-num">{formatINR(totals.grandTotal)}</dd>
               </div>
             </dl>
-            <div className="panel__body">
+            <div className="panel__body bill-panel">
               <button type="submit" className="btn" disabled={!ready || save.isPending}>
                 <ReceiptIndianRupee {...ICON} />
                 {save.isPending ? "Saving…" : editing ? "Save the changes" : "Save as draft"}

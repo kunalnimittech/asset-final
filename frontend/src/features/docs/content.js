@@ -648,6 +648,16 @@ export const TOPICS = [
       {
         note: "Copy us asset ke page pe bhi dikhti hai. Wahan ek hi jagah par ye bhi dikh jaata hai ki us ek machine pe ab tak kitna kharcha ho chuka hai — kab nayi lena sasta pad jaayega, wo yahin se samajh aata hai.",
       },
+      { h: "Bill ka print" },
+      {
+        p: "Bill ke upar \"Print\" ka button hai. Usse ek saaf kagaz nikalta hai: upar hamari company ka naam, GSTIN aur pata; neeche kisko kitna diya, kis line pe kitna GST, total shabdon me, aur kisne banaya, kisne approve kiya, paisa kab gaya.",
+      },
+      {
+        note: "Ye kagaz hamara apna record hai — \"Payment voucher\". Tax invoice ye nahi hai: tax invoice unka kagaz hai, jo humne upload kiya. ITC bhi unke invoice pe milta hai, iss print pe nahi.",
+      },
+      {
+        note: "Print ke upar jo naam, GSTIN, state aur pata chhapta hai wo COMPANY_NAME, COMPANY_GSTIN, COMPANY_STATE aur COMPANY_ADDRESS se aata hai. Jab tak GSTIN nahi bhara, print pe \"GSTIN not set\" likha aayega — wo GST certificate dekh kar hi bharna hai.",
+      },
       { h: "Product pe GST" },
       {
         p: "Har product ke saath uska HSN code aur GST rate rakha hua hai. Rate code me nahi, data me hai — isliye kal ko government rate badle to sirf edit karna hai, developer ki zaroorat nahi.",

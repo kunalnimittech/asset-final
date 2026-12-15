@@ -10,6 +10,7 @@ import {
   FileText,
   ImageIcon,
   Paperclip,
+  Printer,
   Store,
   Trash2,
   Upload,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { guard } from "../../../lib/guard";
 import { api, uploadFile } from "../../../lib/api";
-import { formatDate, formatDateTime, formatINR, fileSize } from "../../../lib/format";
+import { amountInWords, formatDate, formatDateTime, formatINR, formatINRExact, fileSize } from "../../../lib/format";
 import { billQuery, INVOICE_ACCEPT, MAX_ATTACHMENTS, PAYMENT_MODES, STATUS_TONE, TAX_MODE_LABEL, UPLOAD_MAX_MB } from "../../../queries/bills";
 import { ROUTE_LABEL } from "../../../queries/work-orders";
 import { StatusChip } from "../../../features/requests/StatusChip";
@@ -75,6 +76,10 @@ function BillPage() {
           <h1>{b.billNo}</h1>
           <StatusChip status={b.status} tone={STATUS_TONE[b.status]} />
           <StatusChip status={TAX_MODE_LABEL[b.taxMode]} tone="muted" />
+          <button type="button" className="btn btn--compact bill-print" onClick={() => window.print()}>
+            <Printer {...ICON} />
+            Print
+          </button>
         </div>
         <p>
           {b.partyName} · raised {formatDate(b.createdAt)}
@@ -130,7 +135,159 @@ function BillPage() {
           <Actions bill={b} />
         </div>
       </div>
+
+      <BillSheet bill={b} />
     </>
+  );
+}
+
+/**
+ * The paper copy. Off-screen until the browser prints, when the app around it
+ * is hidden and this is left on the page.
+ *
+ * It is headed "Payment voucher", not "Tax invoice", and that is deliberate.
+ * The tax invoice for this repair is the shop's own document — we are the
+ * ones paying it. Printing our letterhead over somebody else's GST would be
+ * inventing a document. This is our record: what we paid, to whom, against
+ * which of their invoices, and who signed it off.
+ */
+function BillSheet({ bill: b }) {
+  const us = b.billedTo ?? {};
+  const fact = (label, value) =>
+    value ? (
+      <p>
+        <span>{label}</span>
+        {value}
+      </p>
+    ) : null;
+
+  return (
+    <div className="bill-sheet print-area">
+      <header className="bill-sheet__head">
+        <div className="bill-sheet__us">
+          <strong>{us.name}</strong>
+          {us.address && <span>{us.address}</span>}
+          {us.state && <span>{us.state}</span>}
+          <span className={us.gstin ? "mono-num" : undefined}>{us.gstin ? `GSTIN ${us.gstin}` : "GSTIN not set"}</span>
+        </div>
+        <div className="bill-sheet__id">
+          <strong>Payment voucher</strong>
+          <span className="mono-num">{b.billNo}</span>
+          <span>Raised {formatDate(b.createdAt)}</span>
+          <span>{b.status}</span>
+        </div>
+      </header>
+
+      <div className="bill-sheet__parties">
+        <section>
+          <h3>Paid to</h3>
+          <p className="bill-sheet__name">{b.partyName}</p>
+          {fact("GSTIN", b.partyGstin ? <span className="mono-num">{b.partyGstin}</span> : "Not registered")}
+          {fact("State", b.partyState)}
+          {fact("Address", b.partyAddress)}
+          {fact("Phone", b.partyPhone)}
+        </section>
+        <section>
+          <h3>Against their invoice</h3>
+          <p className="bill-sheet__name">{b.vendorInvoiceNo ?? "No invoice number recorded"}</p>
+          {fact("Dated", b.vendorInvoiceDate ? formatDate(b.vendorInvoiceDate) : null)}
+          {fact("Work order", b.workOrder?.workOrderNo)}
+          {fact("Repair", ROUTE_LABEL[b.route])}
+          {fact("Asset", b.asset ? `${b.asset.assetNo} · ${b.asset.product.brand} ${b.asset.product.productName}` : null)}
+        </section>
+      </div>
+
+      <table className="bill-sheet__lines">
+        <thead>
+          <tr>
+            <th className="num">#</th>
+            <th>Particulars</th>
+            <th>HSN / SAC</th>
+            <th className="num">Qty</th>
+            <th className="num">Rate</th>
+            <th className="num">Amount</th>
+            <th className="num">GST</th>
+            <th className="num">Tax</th>
+          </tr>
+        </thead>
+        <tbody>
+          {b.lines.map((l, i) => (
+            <tr key={l.id}>
+              <td className="num">{i + 1}</td>
+              <td>
+                {l.description}
+                <em> · {l.kindLabel}</em>
+              </td>
+              <td className="mono-num">{l.hsnSac ?? "—"}</td>
+              <td className="num mono-num">{l.quantity}</td>
+              <td className="num mono-num">{formatINRExact(l.rate)}</td>
+              <td className="num mono-num">{formatINRExact(l.amount)}</td>
+              <td className="num mono-num">{l.gstRate}%</td>
+              <td className="num mono-num">{formatINRExact(l.taxAmount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="bill-sheet__foot">
+        <div className="bill-sheet__words">
+          <h3>Total in words</h3>
+          <p>{amountInWords(b.grandTotal)}</p>
+          {b.taxMode === "none" && <p className="bill-sheet__note">No GST on this one — they are not registered.</p>}
+          {b.notes && <p className="bill-sheet__note">{b.notes}</p>}
+        </div>
+        <dl className="bill-sheet__totals">
+          <div>
+            <dt>Sub-total</dt>
+            <dd className="mono-num">{formatINRExact(b.subTotal)}</dd>
+          </div>
+          {b.taxMode === "intra" && (
+            <>
+              <div>
+                <dt>CGST</dt>
+                <dd className="mono-num">{formatINRExact(b.cgst)}</dd>
+              </div>
+              <div>
+                <dt>SGST</dt>
+                <dd className="mono-num">{formatINRExact(b.sgst)}</dd>
+              </div>
+            </>
+          )}
+          {b.taxMode === "inter" && (
+            <div>
+              <dt>IGST</dt>
+              <dd className="mono-num">{formatINRExact(b.igst)}</dd>
+            </div>
+          )}
+          <div className="bill-sheet__grand">
+            <dt>Total paid</dt>
+            <dd className="mono-num">{formatINRExact(b.grandTotal)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="bill-sheet__sign">
+        <div>
+          <span>Raised by</span>
+          <strong>{b.raisedBy?.name ?? "—"}</strong>
+        </div>
+        <div>
+          <span>Approved by</span>
+          <strong>{b.approvedBy?.name ?? "Not approved"}</strong>
+          {b.approvedAt && <em>{formatDate(b.approvedAt)}</em>}
+        </div>
+        <div>
+          <span>Paid</span>
+          <strong>{b.paidOn ? `${formatDate(b.paidOn)} · ${b.paymentMode}` : "Not paid"}</strong>
+          {b.paymentRef && <em className="mono-num">{b.paymentRef}</em>}
+        </div>
+      </div>
+
+      <p className="bill-sheet__legal">
+        Internal payment record, not a tax invoice. The tax invoice for this repair is the supplier&apos;s own document
+        {b.vendorInvoiceNo ? `, number ${b.vendorInvoiceNo}` : ""}. Input tax credit is claimed against that invoice, not against this sheet.
+      </p>
+    </div>
   );
 }
 
@@ -221,7 +378,7 @@ function Party({ bill: b }) {
       <div className="panel__head">
         <h2>Who it&apos;s from</h2>
       </div>
-      <div className="panel__body">
+      <div className="panel__body bill-panel">
         <p className="item-cell">
           <PartyIcon kind={b.partyKind} {...ICON} className="item-cell__icon" />
           <span className="cell-2">
@@ -270,7 +427,7 @@ function TheJob({ bill: b }) {
       <div className="panel__head">
         <h2>The job</h2>
       </div>
-      <div className="panel__body">
+      <div className="panel__body bill-panel">
         <p className="item-cell">
           <Wrench {...ICON} className="item-cell__icon" />
           <span className="cell-2">
@@ -340,7 +497,7 @@ function Invoices({ bill: b }) {
         <h2>Their invoice</h2>
         <p>The copy they gave us, filed against this bill and its asset. A PDF, or a photo of the paper one.</p>
       </div>
-      <div className="panel__body">
+      <div className="panel__body bill-panel">
         {b.attachments.length > 0 && (
           <ul className="invoice-list">
             {b.attachments.map((f) => (

@@ -15,6 +15,7 @@ const ACCOUNTS = [
   { name: "Tara Technician", email: "technician@dev.local", role: "technician" },
   { name: "Arjun Asset Manager", email: "assets@dev.local", role: "asset_manager" },
   { name: "Nita Accountant", email: "accounts@dev.local", role: "accountant", note: "bills, but can't approve them" },
+  { name: "Nita Accountant", email: "accounts@dev.local", role: "accountant", note: "bills, but can't approve them" },
   { name: "Vikram Vendor", email: "vendor@dev.local", role: "vendor" },
 ].map((a) => ({ ...a, password: PASSWORD }));
 

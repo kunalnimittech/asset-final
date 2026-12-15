@@ -59,7 +59,7 @@ export const env = {
   // Us, as the bills name us. The state decides whether a repair bill is taxed
   // CGST+SGST (same state) or IGST (another state), so it has to be right.
   company: {
-    name: process.env.COMPANY_NAME || "NimitTech Technologies Pvt Ltd",
+    name: process.env.COMPANY_NAME || "Nimit Technologies Pvt Ltd",
     gstin: (process.env.COMPANY_GSTIN || "").trim().toUpperCase(),
     state: process.env.COMPANY_STATE || "",
     address: process.env.COMPANY_ADDRESS || "",
