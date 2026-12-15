@@ -155,6 +155,8 @@ const schemas = {
       brand: { type: "string", nullable: true, description: "Which make a brand service looks after." },
       company: { type: "string", nullable: true },
       phone: { type: "string" },
+      state: { type: "string", nullable: true, description: "Which state they bill from. This is what decides CGST + SGST from IGST." },
+      gstin: { type: "string", nullable: true, description: "Their GST number. Without one, a bill from them carries no GST at all." },
       status: { type: "string", enum: ["Active", "Inactive"] },
       jobs: { type: "integer", description: "How many work orders have been sent their way." },
     },
@@ -190,6 +192,82 @@ const schemas = {
       label: { type: "string" },
       hint: { type: "string" },
       risk: { type: "string", enum: ["low", "medium", "high"], description: "How carefully to hand it out." },
+    },
+  },
+  BillLine: {
+    type: "object",
+    description: "One charge on a bill. Its GST rate is copied in when the line is written, never read live off the product, so a rate change can never move a bill that is already paid.",
+    properties: {
+      id: { type: "integer" },
+      kind: { type: "string", enum: ["visit", "labour", "parts", "transport", "other"] },
+      kindLabel: { type: "string", example: "Visit / conveyance" },
+      description: { type: "string" },
+      hsnSac: { type: "string", nullable: true, description: "Goods take an HSN code, services a SAC. Repair of computers is 998713." },
+      quantity: { type: "number" },
+      rate: { type: "number", description: "Per unit, in rupees." },
+      amount: { type: "number", description: "quantity x rate, before tax." },
+      gstRate: { type: "number", example: 18, description: "Per cent, as it stood when the line was written." },
+      taxAmount: { type: "number" },
+    },
+  },
+  BillAttachment: {
+    type: "object",
+    description: "Their invoice, as they gave it to us: a PDF, or a photo of the paper one. Who uploaded it travels with the file.",
+    properties: {
+      id: { type: "integer" },
+      url: { type: "string" },
+      fileType: { type: "string", enum: ["document", "image"] },
+      mimeType: { type: "string" },
+      name: { type: "string", description: "The file name they sent it under." },
+      size: { type: "integer", description: "Bytes." },
+      uploadedBy: ref("Person"),
+      createdAt: { type: "string", format: "date-time" },
+    },
+  },
+  Bill: {
+    type: "object",
+    description:
+      "What a repair contact charged us for one job, and what we paid.\n\n" +
+      "Their invoice is the legal document; this is our record of it. The party's name, GSTIN, state and address are copied in when the bill is raised, so editing a repair contact next year never rewrites a bill we already paid.\n\n" +
+      "An **internal** work order never has one: our own people are on salary.",
+    properties: {
+      id: { type: "integer" },
+      billNo: { type: "string", example: "BILL-00001" },
+      status: { type: "string", enum: ["Draft", "Awaiting approval", "Approved", "Rejected", "Paid", "Cancelled"] },
+      route: { type: "string", enum: ["warranty", "official", "unofficial"] },
+      taxMode: {
+        type: "string",
+        enum: ["intra", "inter", "none"],
+        description: "intra = same state as us, so CGST + SGST; inter = another state, so IGST; none = they have no GSTIN, so no tax at all.",
+      },
+      taxModeLabel: { type: "string", example: "CGST + SGST (same state)" },
+      partyName: { type: "string" },
+      partyKind: { type: "string", enum: ["company", "official", "unofficial"] },
+      partyGstin: { type: "string", nullable: true },
+      partyState: { type: "string", nullable: true },
+      vendorInvoiceNo: { type: "string", nullable: true, description: "The number on THEIR invoice." },
+      vendorInvoiceDate: { type: "string", format: "date", nullable: true },
+      subTotal: { type: "number" },
+      cgst: { type: "number" },
+      sgst: { type: "number" },
+      igst: { type: "number" },
+      grandTotal: { type: "number" },
+      notes: { type: "string", nullable: true },
+      rejectReason: { type: "string", nullable: true, description: "Why whoever approves sent it back." },
+      raisedBy: ref("Person"),
+      approvedBy: ref("Person"),
+      approvedAt: { type: "string", format: "date-time", nullable: true },
+      paidOn: { type: "string", format: "date", nullable: true },
+      paymentMode: { type: "string", nullable: true, enum: ["Bank transfer", "UPI", "Cheque", "Cash", "Card"] },
+      paymentRef: { type: "string", nullable: true, description: "NEFT or UTR number, cheque number." },
+      lines: arrayOf("BillLine"),
+      attachments: arrayOf("BillAttachment"),
+      billedTo: {
+        type: "object",
+        description: "Us, as the bill names us. Comes from COMPANY_NAME, COMPANY_GSTIN and COMPANY_STATE on the server.",
+        properties: { name: { type: "string" }, gstin: { type: "string", nullable: true }, state: { type: "string", nullable: true } },
+      },
+      can: { type: "object", description: "What the person asking may do with it, so the app doesn't have to work it out twice." },
     },
   },
 };
@@ -824,6 +902,21 @@ const paths = {
     }),
   },
 
+  "/work-orders/{id}/send-to-accounts": {
+    post: op({
+      tag: "Work orders",
+      summary: "Tell accounts a charge is coming",
+      who: "`workorders.manage`.",
+      description:
+        "Hands the job to whoever keeps the bills. It can go across as soon as the visit is arranged — they are told straight away — but it only appears in their billing queue once the job is **Done**.\n\n" +
+        "An **internal** job is refused: our own people are on salary, so there is nothing to bill.",
+      params: [id],
+      body: { type: "object", properties: { note: { type: "string", maxLength: 500, description: "Anything the accountant should know." } } },
+      returns: ref("WorkOrder"),
+      codes: { 400: { description: "An in-house job, so nothing to bill" }, 409: { description: "Already with accounts, or cancelled" } },
+    }),
+  },
+
   // ---- Technicians
   "/repair-contacts": {
     get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage`, `complaints.assign` or `workorders.manage`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),
@@ -889,13 +982,206 @@ const paths = {
       codes: { 201: { description: "Sent" }, 409: { description: "There is nobody else to tell" } },
     }),
   },
+  // ---- Bills
+  "/bills": {
+    get: op({
+      tag: "Bills",
+      summary: "Every bill",
+      who: "`bills.view`, `bills.manage` or `bills.approve`.",
+      description: "One row per bill, newest first: who it is from, what it comes to, and where it has got to.",
+      returns: arrayOf("Bill"),
+    }),
+    post: op({
+      tag: "Bills",
+      summary: "Raise a bill",
+      who: "`bills.manage` — the accountant.",
+      description:
+        "Two shapes:\n" +
+        "- **Off a work order** — send `workOrderId`. It has to be **Done**, on an outside route, and not already billed. The party, the asset and the route come off the job, so nothing is retyped.\n" +
+        "- **On its own** — send `repairContactId`, for something with no job behind it like a service contract.\n\n" +
+        "Leave `lines` out on a **warranty** job and it opens with the one charge such a visit usually carries: the technician's conveyance. The brand covers parts and labour.\n\n" +
+        "`taxMode` is worked out from their state and ours unless you say otherwise. A party with no GSTIN is forced to `none`, and asking for tax on them is refused.\n\n" +
+        "It is saved as a **Draft**.",
+      body: {
+        type: "object",
+        required: ["lines"],
+        properties: {
+          workOrderId: { type: "integer", nullable: true },
+          repairContactId: { type: "integer", nullable: true, description: "Needed when there is no work order." },
+          assetId: { type: "integer", nullable: true, description: "Only for a bill with no work order; otherwise the job's asset is used." },
+          route: { type: "string", enum: ["warranty", "official", "unofficial"] },
+          taxMode: { type: "string", enum: ["intra", "inter", "none"] },
+          vendorInvoiceNo: { type: "string", maxLength: 40 },
+          vendorInvoiceDate: { type: "string", format: "date" },
+          notes: { type: "string", maxLength: 1000 },
+          lines: {
+            type: "array",
+            maxItems: 30,
+            items: {
+              type: "object",
+              required: ["rate"],
+              properties: {
+                kind: { type: "string", enum: ["visit", "labour", "parts", "transport", "other"] },
+                description: { type: "string", maxLength: 200 },
+                hsnSac: { type: "string", description: "4 to 8 digits. Service lines default to 998713." },
+                quantity: { type: "number", default: 1 },
+                rate: { type: "number" },
+                gstRate: { type: "number", default: 18 },
+              },
+            },
+          },
+        },
+      },
+      codes: { 201: { description: "Raised as a draft" }, 409: { description: "The job isn't finished, or is already billed" } },
+    }),
+  },
+  "/bills/queue": {
+    get: op({
+      tag: "Bills",
+      summary: "Jobs waiting to be billed",
+      who: "`bills.view`, `bills.manage` or `bills.approve`.",
+      description: "Finished outside jobs an admin sent to accounts, with no bill on them yet. The accountant's inbox. A cancelled bill puts its job back here.",
+      returns: arrayOf("WorkOrder"),
+    }),
+  },
+  "/bills/asset/{assetId}": {
+    get: op({
+      tag: "Bills",
+      summary: "What one asset has cost",
+      who: "`bills.view`, `bills.manage` or `bills.approve`.",
+      description: "Every bill ever raised against this asset, with what has been paid and what is still owed. Purchase cost plus this is what the machine has really cost.",
+      params: [pathParam("assetId", "The asset's id", "integer")],
+      returns: {
+        type: "object",
+        properties: { bills: arrayOf("Bill"), paid: { type: "number" }, pending: { type: "number" } },
+      },
+    }),
+  },
+  "/bills/{id}": {
+    get: op({
+      tag: "Bills",
+      summary: "One bill",
+      who: "`bills.view`, `bills.manage` or `bills.approve`.",
+      description: "The bill in full: its lines, the invoice copies, who approved it, and its whole history.",
+      params: [id],
+      returns: ref("Bill"),
+    }),
+    patch: op({
+      tag: "Bills",
+      summary: "Change it",
+      who: "`bills.manage`.",
+      description:
+        "Only while it is a **Draft** or has been sent back. Sending `lines` replaces all of them and the totals are worked out again; changing `taxMode` alone re-prices the lines it already has.\n\n" +
+        "Any change puts a sent-back bill into **Draft** and clears the reason.",
+      params: [id],
+      body: {
+        type: "object",
+        properties: {
+          taxMode: { type: "string", enum: ["intra", "inter", "none"] },
+          vendorInvoiceNo: { type: "string", maxLength: 40, nullable: true },
+          vendorInvoiceDate: { type: "string", format: "date", nullable: true },
+          notes: { type: "string", maxLength: 1000, nullable: true },
+          lines: { type: "array", maxItems: 30, items: { type: "object" } },
+        },
+      },
+      returns: ref("Bill"),
+      codes: { 409: { description: "Already approved, paid or cancelled" } },
+    }),
+  },
+  "/bills/{id}/submit": {
+    post: op({
+      tag: "Bills",
+      summary: "Send it for approval",
+      who: "`bills.manage`.",
+      description: "Needs at least one line. Everyone who may approve bills is told. Nothing can be paid before this.",
+      params: [id],
+      returns: ref("Bill"),
+      codes: { 400: { description: "No lines on it yet" }, 409: { description: "Not a draft" } },
+    }),
+  },
+  "/bills/{id}/decide": {
+    post: op({
+      tag: "Bills",
+      summary: "Approve it, or send it back",
+      who: "`bills.approve` — admins by default. Deliberately not the accountant, so nobody signs off their own bill.",
+      description: "`approve: true` lets the accountant pay it. `approve: false` needs a reason, puts it back with them, and tells them why.",
+      params: [id],
+      body: {
+        type: "object",
+        properties: { approve: { type: "boolean", default: true }, reason: { type: "string", maxLength: 500, description: "Required when sending it back." } },
+      },
+      returns: ref("Bill"),
+      codes: { 400: { description: "Sent back with no reason" }, 409: { description: "Not waiting for approval" } },
+    }),
+  },
+  "/bills/{id}/pay": {
+    post: op({
+      tag: "Bills",
+      summary: "Record the payment",
+      who: "`bills.manage`.",
+      description: "Only after somebody has approved it. Whoever approved it is told once it is paid.",
+      params: [id],
+      body: {
+        type: "object",
+        required: ["paymentMode"],
+        properties: {
+          paymentMode: { type: "string", enum: ["Bank transfer", "UPI", "Cheque", "Cash", "Card"] },
+          paymentRef: { type: "string", maxLength: 60 },
+          paidOn: { type: "string", format: "date", description: "Defaults to today. Cannot be in the future." },
+        },
+      },
+      returns: ref("Bill"),
+      codes: { 409: { description: "Not approved yet, or already paid" } },
+    }),
+  },
+  "/bills/{id}/cancel": {
+    post: op({
+      tag: "Bills",
+      summary: "Drop it",
+      who: "`bills.manage`.",
+      description: "The bill stays on record. Its work order goes back into the billing queue, so it can be billed again.",
+      params: [id],
+      body: { type: "object", properties: { reason: { type: "string", maxLength: 500 } } },
+      returns: ref("Bill"),
+      codes: { 409: { description: "Already paid or cancelled" } },
+    }),
+  },
+  "/bills/{id}/attachments": {
+    post: op({
+      tag: "Bills",
+      summary: "Attach their invoice",
+      who: "`bills.manage`.",
+      description:
+        "**multipart/form-data**, field `file`, one at a time, up to 5 per bill. A PDF, or a photo of the paper one (JPG, PNG, WebP, HEIC).\n\n" +
+        "The file goes to ImageKit under `bills/<asset>/`; only the link is kept here. Who uploaded it is saved with it, so a year from now it is clear who filed it.",
+      params: [id],
+      returns: ref("BillAttachment"),
+      codes: {
+        201: { description: "Attached" },
+        400: { description: "Not a PDF or a photo, or over the size limit" },
+        409: { description: "The bill is cancelled, or already has 5 files" },
+        503: { description: "ImageKit keys are not set on the server" },
+      },
+    }),
+  },
+  "/bills/{id}/attachments/{fileId}": {
+    delete: op({
+      tag: "Bills",
+      summary: "Take a copy off",
+      who: "`bills.manage`.",
+      description: "Removes it from ImageKit as well. A **paid** bill keeps its invoice copy: that is the record.",
+      params: [id, pathParam("fileId", "The attachment's id", "integer")],
+      codes: { 204: { description: "Gone" }, 409: { description: "The bill is paid" } },
+    }),
+  },
+
   "/counts": {
     get: op({
       tag: "Notifications",
       summary: "The numbers beside the menu",
       who: "anyone signed in.",
       description:
-        "Five numbers, keyed the way the menu is.\n\n" +
+        "Six numbers, keyed the way the menu is.\n\n" +
         "`complaints` and `requests` are **news you have not opened**, so they clear when you open the thing. `approvals`, `review` and `inventory` are **work still waiting on you**, so they only drop when you actually do it.",
       returns: ref("Counts"),
     }),
@@ -930,6 +1216,7 @@ export const openapi = () => ({
     { name: "Work orders", description: "The jobs: who is fixing what, how far along, and what it cost." },
     { name: "Repair contacts", description: "The phone book of people we call when something breaks." },
     { name: "My team", description: "A manager's own people, what each of them holds, and the invitations to join." },
+    { name: "Bills", description: "What the people who fixed things charged us, their invoice, and what we paid." },
     { name: "Notifications", description: "The bell, and the numbers beside the menu." },
   ],
   components: {

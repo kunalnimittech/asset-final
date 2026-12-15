@@ -2,7 +2,7 @@
 
 Dates come from the project's save history (git). ✅ = done.
 
-**74 things done** between 27 Nov 2026 and 11 Dec 2026. Nothing was committed on 10 Dec.
+**93 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
 
 ## 27 Nov 2026
 
@@ -98,6 +98,28 @@ Dates come from the project's save history (git). ✅ = done.
 72. ✅ 11 Dec 2026 — A manager can now invite somebody to join their team, and the person accepts it themselves; only people who have no manager yet can be asked.
 73. ✅ 11 Dec 2026 — Fixed three more edge cases found by a second check: a role change could leave an admin reporting to a manager, a switched-off manager left invitations hanging, and one column was named in a way that read as the wrong number.
 74. ✅ 11 Dec 2026 — Put the two new database changes live on the online database.
+
+## 15 Dec 2026
+
+75. ✅ 15 Dec 2026 — Trimmed the old checklist so the list of what's done lives in one place only, not two.
+76. ✅ 15 Dec 2026 — Added an Accountant: a new role that records what a repair cost, attaches the invoice and pays it once an admin has approved it.
+77. ✅ 15 Dec 2026 — Built Bills: an outside repair contact sends their invoice, the accountant enters it line by line, and the whole thing is kept against the job and the asset.
+78. ✅ 15 Dec 2026 — An admin can now hand a finished job to accounts from the work order itself, with a note about what charge to expect.
+79. ✅ 15 Dec 2026 — An in-house job is refused a bill on purpose — our own people are on salary, so there is nothing to pay.
+80. ✅ 15 Dec 2026 — A warranty job now opens with just the technician's travel charge already filled in, because the brand covers the parts and the labour.
+81. ✅ 15 Dec 2026 — Every product now carries its HSN code and GST rate — 18% across laptops, monitors, phones, parts, headsets, software and repair work.
+82. ✅ 15 Dec 2026 — The GST rate is stored as data, not written into the code, so a future government change is an edit rather than a new release.
+83. ✅ 15 Dec 2026 — A bill line copies its rate in when it is written, so changing a rate next year can never move the total of a bill already paid.
+84. ✅ 15 Dec 2026 — A repair contact now has a state and a GST number, which is what decides whether a bill carries CGST and SGST or IGST.
+85. ✅ 15 Dec 2026 — A repair shop with no GST number can't be charged GST at all, and the system refuses to let anyone force it.
+86. ✅ 15 Dec 2026 — Three new permissions an admin can hand to any one person: see bills, raise and pay bills, and approve bills.
+87. ✅ 15 Dec 2026 — Approving a bill is kept away from the accountant on purpose, so nobody signs off their own paperwork.
+88. ✅ 15 Dec 2026 — The invoice copy can be a PDF or a photo of the paper one, and the name of whoever filed it travels with the file.
+89. ✅ 15 Dec 2026 — An asset's own page now shows every repair bill raised against it and what it has cost in total.
+90. ✅ 15 Dec 2026 — An accountant being switched off now hands their unfinished bills back to accounts, instead of them going quiet.
+91. ✅ 15 Dec 2026 — Wrote a 59-check test for the whole billing flow, run against a real signed-in server; it caught a bug where every bill was silently coming out with no GST.
+92. ✅ 15 Dec 2026 — Added the bill endpoints to the Developer page and a plain-Hinglish Bills chapter to the in-app guide.
+93. ✅ 15 Dec 2026 — Brought docs/OVERVIEW.md up to date: the accountant role, a "Who pays for it" section with the bill flow and the GST rules, and the new gaps it opened.
 
 ---
 

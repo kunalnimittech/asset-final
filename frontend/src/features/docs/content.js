@@ -1,4 +1,17 @@
-import { Bell, Boxes, ClipboardCheck, ClipboardList, MessageSquareWarning, Network, Package, ScanQrCode, Users, UsersRound, Wrench } from "lucide-react";
+import {
+  Bell,
+  Boxes,
+  ClipboardCheck,
+  ClipboardList,
+  MessageSquareWarning,
+  Network,
+  Package,
+  ReceiptIndianRupee,
+  ScanQrCode,
+  Users,
+  UsersRound,
+  Wrench,
+} from "lucide-react";
 import { can } from "../../lib/access";
 
 // The product guide, in plain Hinglish — for the people who use the app, not
@@ -532,6 +545,133 @@ export const TOPICS = [
       {
         links: [
           { to: "/work-orders", label: "Work orders" },
+          { to: "/repair-contacts", label: "Repair contacts" },
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ bills
+  {
+    id: "bills",
+    title: "Bills — bahar wale ka kharcha",
+    blurb: "Jo banda theek karne aaya, usne kitna liya, aur humne kab diya.",
+    Icon: ReceiptIndianRupee,
+    who: "Accountant, Admin",
+    audience: ["accountant"],
+    permissions: ["bills.view", "bills.manage", "bills.approve"],
+    blocks: [
+      {
+        p: "Bahar ka koi banda saamaan theek karta hai, aur apna invoice bhejta hai. Wo invoice unka kagaz hai. Hum uska hisaab yahan rakhte hain, unki copy lagate hain, admin se approve karwate hain, aur phir paisa dete hain.",
+      },
+      {
+        note: "Apne ghar ka technician (in-house) ka koi bill nahi banta. Wo company ki salary pe hai — isliye system khud mana kar deta hai.",
+      },
+      { h: "Bill aur invoice me farak" },
+      {
+        compare: {
+          sides: [
+            {
+              h: "Unka invoice",
+              sub: "Service centre ka kagaz",
+              items: ["Wo banate hain", "Unka number, unki date", "Uski copy hum upload karte hain", "Kanooni kagaz yahi hai"],
+            },
+            {
+              h: "Hamara bill",
+              sub: "Hamari entry",
+              items: ["Accountant banata hai", "BILL-00001 jaisa number", "Admin approve karta hai", "Humne kab aur kaise diya, wo likha rehta hai"],
+            },
+          ],
+        },
+      },
+      { h: "Poora chakkar" },
+      {
+        flow: [
+          { t: "Kaam khatam", s: "work order Done", tone: "start" },
+          { t: "Admin bhejta hai", s: "Send to accounts", via: "work order ke page se", tone: "wait" },
+          { t: "Accountant ki queue", s: "Waiting to be billed", tone: "wait" },
+          { t: "Draft bill", s: "line by line, unke invoice se", via: "Raise bill", tone: "wait" },
+          { t: "Approval ka wait", s: "admin ke paas", via: "Send for approval", tone: "wait" },
+          { t: "Approved", s: "ab paisa de sakte ho", via: "admin approve karta hai", tone: "ok" },
+          { t: "Paid", s: "copy asset pe lag gayi", via: "Record payment", tone: "ok" },
+        ],
+      },
+      {
+        note: "Admin visit arrange hote hi accounts ko bata sakta hai — \"iss laptop pe banda aa raha hai\". Par billing queue me wo tab hi aata hai jab kaam sach me Done ho jaaye.",
+      },
+      { h: "Kaun kya kar sakta hai" },
+      {
+        table: {
+          head: ["Kaam", "Accountant", "Admin"],
+          rows: [
+            ["Accounts ko bhejna", "Nahi", "Haan"],
+            ["Bill banana aur badalna", "Haan", "Haan"],
+            ["Invoice ki copy lagana", "Haan", "Haan"],
+            ["Approve karna", "Nahi", "Haan"],
+            ["Paisa dena (record karna)", "Haan", "Haan"],
+          ],
+        },
+      },
+      {
+        note: "Accountant apna hi bill approve nahi kar sakta — ye jaan boojh kar aisa rakha hai. Admin chahe to approve karne ki permission kisi aur ko bhi de sakta hai, Setup → Permissions se.",
+      },
+      { h: "GST — kaunsa lagega" },
+      {
+        p: "Ye khud lag jaata hai, unke state aur hamare state ko dekh kar. Accountant chahe to badal sakta hai, aur jo badla wo history me likha jaata hai.",
+      },
+      {
+        table: {
+          head: ["Haalat", "Kya lagta hai"],
+          rows: [
+            ["Unka state wahi jo hamara", "CGST + SGST — aadha aadha"],
+            ["Dusra state", "IGST — pura rate ek saath"],
+            ["Unka GSTIN hai hi nahi", "Kuch nahi. Local dukaan aksar registered nahi hoti"],
+          ],
+        },
+      },
+      {
+        note: "Jiska GSTIN nahi hai, uske bill pe GST zabardasti nahi lag sakta — system mana kar dega. Unka GSTIN aur state Repair contacts me bharo, tabhi sahi GST lagega.",
+      },
+      { h: "Warranty wala bill chhota hota hai" },
+      {
+        p: "Warranty me brand khud parts aur labour ka kharcha uthata hai. Isliye aksar sirf ek hi line banti hai — technician ke aane-jaane ka kharcha. Form khulte hi wo line pehle se bhari hui milti hai.",
+      },
+      { h: "Unke invoice ki copy" },
+      {
+        steps: [
+          "Bill khol kar \"Attach their invoice\" dabao.",
+          "PDF daal do, ya kagaz ka photo (JPG, PNG, HEIC). Ek baar me ek file, 4 MB tak, ek bill pe 5 tak.",
+          "File ke saath aapka naam aur date apne aap lag jaate hain.",
+          "Paisa dene ke baad copy hat nahi sakti — wahi to record hai.",
+        ],
+      },
+      {
+        note: "Copy us asset ke page pe bhi dikhti hai. Wahan ek hi jagah par ye bhi dikh jaata hai ki us ek machine pe ab tak kitna kharcha ho chuka hai — kab nayi lena sasta pad jaayega, wo yahin se samajh aata hai.",
+      },
+      { h: "Product pe GST" },
+      {
+        p: "Har product ke saath uska HSN code aur GST rate rakha hua hai. Rate code me nahi, data me hai — isliye kal ko government rate badle to sirf edit karna hai, developer ki zaroorat nahi.",
+      },
+      {
+        table: {
+          head: ["Cheez", "HSN / SAC", "GST"],
+          rows: [
+            ["Laptop, desktop", "8471", "18%"],
+            ["Monitor", "8528", "18%"],
+            ["Mobile", "8517", "18%"],
+            ["Keyboard, mouse, parts", "8473", "18%"],
+            ["Headset", "8518", "18%"],
+            ["Software", "997331", "18%"],
+            ["Repair ka kaam", "998713", "18%"],
+          ],
+        },
+      },
+      {
+        note: "Bill ki line pe rate uss waqt ka copy ho jaata hai. Isliye agle saal rate badla, to purana paid bill waise ka waisa hi rehta hai — total apne aap nahi badalta.",
+      },
+      {
+        links: [
+          { to: "/bills", label: "Bills" },
           { to: "/repair-contacts", label: "Repair contacts" },
         ],
       },

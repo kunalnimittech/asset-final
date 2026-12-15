@@ -1,6 +1,6 @@
 # NimitTech Assets — how the whole thing works
 
-9 Dec 2026 · Written for anyone picking this project up, including future you.
+15 Dec 2026 · Written for anyone picking this project up, including future you.
 Plain English. Diagrams are plain text so they never break.
 
 Other docs: [USER-ROLE-LIFECYCLE.md](USER-ROLE-LIFECYCLE.md) (who can do what, step by step),
@@ -15,7 +15,8 @@ A company buys laptops, monitors and software. This app keeps track of:
 - **who asked for what** (requests),
 - **who has what right now** (assets),
 - **what is broken and who is fixing it** (complaints),
-- **who is allowed to do what** (roles and permissions).
+- **who is allowed to do what** (roles and permissions),
+- **what a repair cost and whether it has been paid** (bills).
 
 ---
 
@@ -33,7 +34,8 @@ A company buys laptops, monitors and software. This app keeps track of:
                           Backend project ────────────────┘
                           (Express, Prisma)  ──────▶  Redis (Upstash)
                                              ──────▶  ImageKit
-                                                      (complaint photos)
+                                                      (complaint photos,
+                                                       invoice copies)
 ```
 
 **Why the proxy:** the browser only ever talks to the frontend's own address. The
@@ -47,7 +49,7 @@ the backend on port 3000, the frontend on 5173.
 
 ## 3. The people
 
-Seven roles. A role is a **starting set of permissions**, not a hard wall —
+Eight roles. A role is a **starting set of permissions**, not a hard wall —
 an admin can add or remove permissions for one person (see §7).
 
 | Role | What they normally do |
@@ -58,6 +60,7 @@ an admin can add or remove permissions for one person (see §7).
 | Asset manager | Keeps stock, adds new equipment, hands it out |
 | Procurer | Buying side; sees everything and prices |
 | Technician | Does the jobs handed to them as work orders. Cannot see complaints |
+| Accountant | Bills what a repair cost, attaches the invoice, pays it once an admin approves |
 | Vendor | Nothing yet — the role exists, the work for it doesn't |
 
 ---
@@ -98,8 +101,8 @@ This is the map worth remembering. Arrows mean "points at".
 **The one sentence version:** a **request** asks for a **product**; filling it
 hands over an **asset** (hardware) or a **licence seat** (software) to a
 **user**; when that breaks, the user raises a **complaint**, off which an admin
-raises a **work order** for whoever fixes it; every step writes a
-**notification**.
+raises a **work order** for whoever fixes it; if an outsider did the fixing, a
+**bill** records what they charged; every step writes a **notification**.
 
 ---
 
@@ -242,7 +245,76 @@ database.
 
 ---
 
-## 9. Speed: how reading works
+## 9. Who pays for it
+
+An in-house job costs nothing extra — that person is on salary. The other three
+routes send an invoice, and that is where the accountant comes in.
+
+```
+  Work order finished, and it went outside
+        │
+   admin presses "Send to accounts" on the job
+        │   (can be pressed as soon as the visit is arranged; the bill
+        │    itself can only be written once the job is Done)
+        ▼
+  [To bill]  ← the accountant's queue
+        │
+   they key in the repair contact's invoice, line by line
+        │   warranty job  → usually just the visit / conveyance charge,
+        │                   because the brand covers parts and labour
+        ▼
+    [Draft] ──send for approval──▶ [Awaiting approval]
+        ▲                                   │
+        │                        ┌──────────┴──────────┐
+        └─── sent back, with ────┤                     │
+             a reason            ▼                     ▼
+                           [Approved]             [Rejected]
+                                 │
+                        payment recorded
+                                 ▼
+                              [Paid]
+```
+
+**The rule that makes approval mean anything:** `bills.approve` is held by
+admins, and the accountant does not have it — so nobody can sign off their own
+bill. An admin can hand that one permission to another person without making
+them an accountant.
+
+**Their invoice vs our bill.** Two different documents, and the words matter
+here. *Their invoice* is the legal paper the repair shop issued, with their own
+number on it (`vendorInvoiceNo`) and a scan attached. *Our bill* is our record
+of it — `BILL-00001` — with its own status and its own approval trail.
+
+**GST, three cases, decided by the two states:**
+
+| Their state | What the bill carries |
+| --- | --- |
+| Same as ours | CGST + SGST, half the rate each |
+| Another state | IGST, the whole rate |
+| No GSTIN at all | Nothing. Plenty of local shops are unregistered |
+
+Three things worth knowing about how this is stored:
+
+- The **rate lives on the product** (`hsnCode`, `gstRate`), not in code. Rates
+  move by notification — monitors and software both moved on 22 Sep 2025 — so a
+  change should be an edit, not a release.
+- The rate is **copied onto each bill line** as the line is written. A rate
+  change next year must not move the total of a bill already paid. The party's
+  name, GSTIN, state and address are snapshotted onto the bill for the same
+  reason.
+- Money is counted in **paise, as whole integers**. Where the tax splits in two,
+  CGST takes the floor and SGST the remainder, so the halves always add back to
+  the tax exactly.
+
+The invoice copy — a PDF, or a photo of the paper one — goes to ImageKit under
+`nimittech-assets/bills/<asset>/`, with the uploader's name kept beside it.
+Because every bill carries its `assetId`, an asset's own page can show what that
+one machine has cost in repairs, which is how you notice a laptop costing more
+to keep than to replace.
+
+---
+
+## 10. Speed: how reading works
 
 Every list is read through Redis first:
 
@@ -267,7 +339,7 @@ delete.
 
 ---
 
-## 10. Where it still breaks — read this before changing things
+## 11. Where it still breaks — read this before changing things
 
 Honest list. Nothing here is a surprise; it is what to watch out for.
 
@@ -296,7 +368,10 @@ Honest list. Nothing here is a surprise; it is what to watch out for.
 - **Preventive maintenance and Procurements** are in the menu but the pages are
   empty. Maintenance is partly covered already: a work order with
   `kind: "maintenance"` is servicing that is due, raised by hand; what is
-  missing is the schedule that raises it for you.
+  missing is the schedule that raises it for you. Procurements is untouched —
+  bills cover money going out for *repairs*, not for buying.
+- **`WorkOrder.cost`** is still a free-typed number on the job, and it now
+  overlaps the bill's own total. Nothing reconciles the two.
 - **Vendor** can sign in and see a dashboard with nothing on it.
 
 ### Scale
@@ -308,15 +383,21 @@ Honest list. Nothing here is a surprise; it is what to watch out for.
 
 ### Live site
 
-- **ImageKit keys are not set on Vercel**, so complaint photo and video uploads
-  fail there with a 503. Everything else works.
+- **ImageKit keys are not set on Vercel**, so complaint photos and videos — and
+  now invoice copies on bills — fail there with a 503. Everything else works.
+  This matters more for bills than for photos: a repair invoice has GSTINs on
+  it, and ImageKit serves from public URLs, so whether those links should be
+  signed is worth settling before real invoices go up.
+- **`COMPANY_GSTIN` and `COMPANY_STATE` are not set anywhere real.** Until they
+  are, every bill falls back to CGST + SGST, which is right only for suppliers
+  in our own state.
 - **The production database password should be changed** — it was pasted into a
   chat during setup.
 - Sign out signs out **all** accounts on that device, not just the active one.
 
 ---
 
-## 11. Where the code lives
+## 12. Where the code lives
 
 ```
 backend/src/
@@ -325,7 +406,7 @@ backend/src/
   middleware/    auth (who are you), upload (one file at a time)
   modules/       one folder per thing, each with routes + service
                  users · roles · products · requests · assets
-                 complaints · work-orders · repair · permissions
+                 complaints · work-orders · repair · bills · permissions
                  notifications · counts · docs
   routes/index.js  mounts every module under /api
 
