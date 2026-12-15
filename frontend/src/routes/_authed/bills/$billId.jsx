@@ -665,7 +665,7 @@ function Actions({ bill: b }) {
           <>
             <label className="form-field">
               <span>How it was paid</span>
-              <select className="select" value={mode} onChange={(e) => setMode(e.target.value)}>
+              <select className="select select--field" value={mode} onChange={(e) => setMode(e.target.value)}>
                 {PAYMENT_MODES.map((m) => (
                   <option key={m} value={m}>
                     {m}

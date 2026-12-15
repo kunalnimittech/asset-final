@@ -35,6 +35,9 @@
   --shadow-lg: 0 18px 40px -16px rgba(20, 30, 70, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04);
   --track: #dfe3ea;
   --node: #c3c9d4;
+  /* The arrow a <select> draws for itself sits flush to the edge; this one
+     can be placed like any other icon. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6170' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   /* Placeholder ink for kit Bars/Avatars drawn outside a Stage */
   --ss-ink-1: rgba(0, 0, 0, 0.04);
   --ss-ink-2: rgba(0, 0, 0, 0.06);
@@ -76,6 +79,9 @@
   --shadow-lg: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
   --track: #2a2e36;
   --node: #3a3f49;
+  /* The arrow a <select> draws for itself sits flush to the edge; this one
+     can be placed like any other icon. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a7b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ss-ink-1: rgba(255, 255, 255, 0.05);
   --ss-ink-2: rgba(255, 255, 255, 0.07);
   --ss-ink-3: rgba(255, 255, 255, 0.1);

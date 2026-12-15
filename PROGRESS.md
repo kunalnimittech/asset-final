@@ -2,7 +2,7 @@
 
 Dates come from the project's save history (git). ✅ = done.
 
-**97 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
+**100 things done** between 27 Nov 2026 and 15 Dec 2026. Nothing was committed on 10 Dec, or between 12 and 14 Dec.
 
 ## 27 Nov 2026
 
@@ -124,6 +124,9 @@ Dates come from the project's save history (git). ✅ = done.
 95. ✅ 15 Dec 2026 — Fixed the bill form's spacing: panels that stack fields had no gap, so the GST hint sat on top of the control above it.
 96. ✅ 15 Dec 2026 — A bill can be printed: a one-page payment voucher with the company header, the GST split, the total in words and who signed it off.
 97. ✅ 15 Dec 2026 — Ran the bills migration on the live database. Eight roles there now, the four bill tables, and an HSN code and GST rate on all 23 products.
+98. ✅ 15 Dec 2026 — Bill form: the dropdowns now match the inputs beside them, and every dropdown in the app draws its own arrow so it lines up with the other icons in its column.
+99. ✅ 15 Dec 2026 — The Save button rides under the top bar with the running total, instead of sitting below the fold.
+100. ✅ 15 Dec 2026 — "Waiting to be billed" rows hang from the top, so a company name that wraps no longer knocks the row out of line.
 
 ---
 

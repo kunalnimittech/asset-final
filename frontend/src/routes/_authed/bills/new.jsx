@@ -184,6 +184,18 @@ function BillForm({ editing, fromJob, bill, job }) {
           save.mutate();
         }}
       >
+        {/* Pinned under the top bar: a long bill shouldn't need scrolling to
+            find the one button that keeps it. */}
+        <div className="bill-save">
+          <p className="bill-save__why">
+            <strong>{formatINR(totals.grandTotal)}</strong>
+            <span className={error ? "bill-save__error" : undefined}>{error || "Saved as a draft. Attach their invoice copy, then send it for approval."}</span>
+          </p>
+          <button type="submit" className="btn" disabled={!ready || save.isPending}>
+            <ReceiptIndianRupee {...ICON} />
+            {save.isPending ? "Saving…" : editing ? "Save the changes" : "Save as draft"}
+          </button>
+        </div>
         <div className="stack">
           {job && (
             <section className="panel">
@@ -219,7 +231,7 @@ function BillForm({ editing, fromJob, bill, job }) {
               <div className="panel__body bill-panel">
                 <label className="form-field">
                   <span>Repair contact</span>
-                  <select className="select" value={contactId} onChange={(e) => setContactId(e.target.value)} required>
+                  <select className="select select--field" value={contactId} onChange={(e) => setContactId(e.target.value)} required>
                     <option value="">Choose…</option>
                     {(contacts.data ?? [])
                       .filter((c) => c.status === "Active")
@@ -246,7 +258,7 @@ function BillForm({ editing, fromJob, bill, job }) {
                   <label className="form-field">
                     <span>Charge</span>
                     <select
-                      className="select"
+                      className="select select--field"
                       value={l.kind}
                       onChange={(e) => setLine(l.key, { kind: e.target.value, hsnSac: e.target.value === "parts" ? "" : REPAIR_SAC })}
                     >
@@ -334,7 +346,7 @@ function BillForm({ editing, fromJob, bill, job }) {
               </label>
               <label className="form-field">
                 <span>GST</span>
-                <select className="select" value={mode} onChange={(e) => setTaxMode(e.target.value)} disabled={!registered}>
+                <select className="select select--field" value={mode} onChange={(e) => setTaxMode(e.target.value)} disabled={!registered}>
                   {TAX_MODES.map((m) => (
                     <option key={m} value={m}>
                       {TAX_MODE_LABEL[m]}
@@ -388,16 +400,9 @@ function BillForm({ editing, fromJob, bill, job }) {
                 <dd className="mono-num">{formatINR(totals.grandTotal)}</dd>
               </div>
             </dl>
-            <div className="panel__body bill-panel">
-              <button type="submit" className="btn" disabled={!ready || save.isPending}>
-                <ReceiptIndianRupee {...ICON} />
-                {save.isPending ? "Saving…" : editing ? "Save the changes" : "Save as draft"}
-              </button>
-              <p className="form-hint">It is saved as a draft. Attach their invoice copy, then send it for approval.</p>
-              {error && <p className="form-error">{error}</p>}
-            </div>
           </section>
         </div>
+
       </form>
     </>
   );
