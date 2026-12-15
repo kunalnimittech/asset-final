@@ -917,6 +917,21 @@ const paths = {
     }),
   },
 
+  "/work-orders/{id}/unsend-from-accounts": {
+    post: op({
+      tag: "Work orders",
+      summary: "Take it back off the billing queue",
+      who: "`workorders.manage`.",
+      description:
+        "Undoes **send to accounts** when it went across by mistake or the charge fell away. The job stays as it is; it simply leaves the billing queue, and whoever keeps the bills is told.\n\n" +
+        "Once a bill has been raised against the job it can no longer be taken back — accounts cancel the bill first.",
+      params: [id],
+      body: { type: "object", properties: { note: { type: "string", maxLength: 500, description: "Why it is coming back." } } },
+      returns: ref("WorkOrder"),
+      codes: { 409: { description: "Never sent to accounts, or a bill already exists" } },
+    }),
+  },
+
   
   "/repair-contacts": {
     get: op({ tag: "Repair contacts", summary: "The repair phone book", who: "`repair.view`, `repair.manage`, `complaints.assign` or `workorders.manage`.", description: "Brand service, authorised centres and local shops, with phone numbers.", returns: arrayOf("RepairContact") }),

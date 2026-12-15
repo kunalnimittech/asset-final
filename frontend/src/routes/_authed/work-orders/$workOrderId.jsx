@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   ShieldOff,
   Store,
+  Undo2,
   UserRound,
 } from "lucide-react";
 import { guard } from "../../../lib/guard";
@@ -426,6 +427,15 @@ function AccountsPanel({ job: w, onDone }) {
     },
     onError: (err) => setError(err.message),
   });
+  const unsend = useMutation({
+    mutationFn: () => api(`/work-orders/${w.id}/unsend-from-accounts`, { method: "POST", body: { note } }),
+    onSuccess: () => {
+      setError("");
+      setNote("");
+      onDone();
+    },
+    onError: (err) => setError(err.message),
+  });
 
   if (w.sentToAccountsAt) {
     return (
@@ -433,14 +443,23 @@ function AccountsPanel({ job: w, onDone }) {
         <div className="panel__head">
           <h2>Accounts</h2>
         </div>
-        <div className="panel__body">
+        <div className="panel__body bill-act">
           <p className="form-hint">
             Sent to accounts on {formatDate(w.sentToAccountsAt)}.{" "}
             {w.status === "Done" ? "It is in the billing queue." : "It reaches the billing queue once this job is done."}
           </p>
-          <Link to="/bills" className="btn btn--ghost btn--sm">
-            Open bills
-          </Link>
+          <div className="bill-act__row">
+            <Link to="/bills" className="btn btn--ghost btn--sm">
+              Open bills
+            </Link>
+            {w.can.unsendFromAccounts && (
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => unsend.mutate()} disabled={unsend.isPending}>
+                <Undo2 {...ICON} />
+                {unsend.isPending ? "Taking it back…" : "Take it back"}
+              </button>
+            )}
+          </div>
+          {error && <p className="form-error">{error}</p>}
         </div>
       </section>
     );

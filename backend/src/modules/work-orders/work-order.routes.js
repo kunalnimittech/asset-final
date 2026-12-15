@@ -34,5 +34,8 @@ router.post("/:id/cancel", requirePermission("workorders.manage"), async (req, r
 router.post("/:id/send-to-accounts", requirePermission("workorders.manage"), async (req, res) =>
   res.json(await workOrders.sendToAccounts(req.params.id, req.user, req.body)),
 );
+router.post("/:id/unsend-from-accounts", requirePermission("workorders.manage"), async (req, res) =>
+  res.json(await workOrders.unsendFromAccounts(req.params.id, req.user, req.body)),
+);
 
 export default router;

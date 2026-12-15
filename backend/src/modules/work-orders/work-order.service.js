@@ -4,6 +4,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
+import { STATUS as BILL_STATUS, LIVE as BILL_LIVE } from "../bills/bill.service.js";
 
 
 
@@ -176,6 +177,7 @@ export async function getById(idParam, user) {
       mine,
       
       sendToAccounts: manages(user) && w.route !== ROUTES.INTERNAL && w.status !== STATUS.CANCELLED && !w.sentToAccountsAt,
+      unsendFromAccounts: manages(user) && Boolean(w.sentToAccountsAt),
     },
   };
 }
@@ -587,6 +589,19 @@ export async function cancel(idParam, user, body = {}) {
   const why = text(body.reason);
   if (why.length > 500) throw ApiError.badRequest("Keep the reason under 500 characters");
 
+  const bills = await prisma.bill.findMany({
+    where: { workOrderId: id, status: { in: [...BILL_LIVE, BILL_STATUS.PAID] } },
+    select: { id: true, billNo: true, status: true },
+  });
+  const paid = bills.filter((b) => b.status === BILL_STATUS.PAID);
+  if (paid.length) {
+    const names = paid.map((b) => b.billNo).filter(Boolean).join(", ");
+    throw ApiError.conflict(
+      `${w.workOrderNo} has already been paid for${names ? ` on ${names}` : ""}, so it can't be cancelled. Close it as done instead.`,
+    );
+  }
+  const openBills = bills.filter((b) => b.status !== BILL_STATUS.PAID);
+
   await prisma.$transaction(async (tx) => {
     await tx.workOrder.update({
       where: { id },
@@ -596,9 +611,30 @@ export async function cancel(idParam, user, body = {}) {
         timeline: { create: { event: why ? `Cancelled: ${why}` : "Cancelled", eventById: user.id } },
       },
     });
+    if (openBills.length) {
+      await tx.billTimeline.createMany({
+        data: openBills.map((b) => ({
+          billId: b.id,
+          event: why ? `${w.workOrderNo} was cancelled: ${why}` : `${w.workOrderNo} was cancelled`,
+          eventById: user.id,
+        })),
+      });
+    }
     await settle(tx, w.complaintId, user);
   });
   await bump(TAG.WORK_ORDERS, TAG.COMPLAINTS);
+  if (openBills.length) {
+    await bump(TAG.BILLS);
+    const names = openBills.map((b) => b.billNo).filter(Boolean).join(", ");
+    const count = openBills.length === 1 ? "A bill" : `${openBills.length} bills`;
+    await notifyPermission("bills.manage", {
+      kind: "bill",
+      title: `${w.workOrderNo} was cancelled with a bill still on it`,
+      body: `${count} for ${w.title}${names ? ` (${names})` : ""} is still open. Cancel it if we are not paying for this one.`,
+      link: `/work-orders/${id}`,
+      actorId: user.id,
+    });
+  }
   if (w.assigneeId) {
     await notify([w.assigneeId], {
       kind: "work_order",
@@ -670,6 +706,52 @@ export async function sendToAccounts(idParam, user, body = {}) {
     kind: "bill",
     title: `${w.workOrderNo} is coming to you: ${w.title}`,
     body: `${w.itemLabel} · ${ROUTE_LABEL[w.route]} — ${who}${note ? ` · ${note}` : ""}`,
+    link: `/work-orders/${id}`,
+    actorId: user.id,
+  });
+
+  return getById(id, user);
+}
+
+
+export async function unsendFromAccounts(idParam, user, body = {}) {
+  const id = toId(idParam);
+  if (!manages(user)) throw ApiError.forbidden("You can't take a work order back from accounts");
+
+  const w = await prisma.workOrder.findUnique({
+    where: { id },
+    select: { id: true, workOrderNo: true, title: true, sentToAccountsAt: true },
+  });
+  if (!w) throw ApiError.notFound("Work order not found");
+  if (!w.sentToAccountsAt) throw ApiError.conflict(`${w.workOrderNo} was never sent to accounts`);
+
+  const bills = await prisma.bill.findMany({
+    where: { workOrderId: id, status: { in: [...BILL_LIVE, BILL_STATUS.PAID] } },
+    select: { billNo: true },
+  });
+  if (bills.length) {
+    const names = bills.map((b) => b.billNo).filter(Boolean).join(", ");
+    throw ApiError.conflict(
+      `Accounts have already started on ${w.workOrderNo}${names ? ` (${names})` : ""}, so it can't be taken back. Ask them to cancel the bill first.`,
+    );
+  }
+
+  const note = text(body.note);
+  if (note.length > 500) throw ApiError.badRequest("Keep the note under 500 characters");
+
+  await prisma.workOrder.update({
+    where: { id },
+    data: {
+      sentToAccountsAt: null,
+      timeline: { create: { event: note ? `Taken back from accounts: ${note}` : "Taken back from accounts", eventById: user.id } },
+    },
+  });
+  await bump(TAG.WORK_ORDERS, TAG.BILLS);
+
+  await notifyPermission("bills.manage", {
+    kind: "bill",
+    title: `${w.workOrderNo} is off your list again`,
+    body: `${user.name} took it back${note ? ` · ${note}` : ""}. Nothing to bill for ${w.title} for now.`,
     link: `/work-orders/${id}`,
     actorId: user.id,
   });

@@ -762,7 +762,6 @@ export async function handOffBills(tx, userId, actorId) {
   const rows = await tx.bill.findMany({ where: { raisedById: userId, status: { in: LIVE } }, select: { id: true } });
   if (!rows.length) return 0;
   const ids = rows.map((r) => r.id);
-  await tx.bill.updateMany({ where: { id: { in: ids } }, data: { raisedById: null } });
   await tx.billTimeline.createMany({
     data: ids.map((billId) => ({ billId, event: "Back with accounts: whoever raised it is no longer available", eventById: actorId ?? null })),
   });

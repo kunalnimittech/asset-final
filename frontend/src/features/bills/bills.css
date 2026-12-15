@@ -286,6 +286,12 @@
   margin: 0;
 }
 
+.bill-act__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .bill-cancel {
   padding-top: 12px;
   border-top: 1px solid var(--line);

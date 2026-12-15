@@ -206,6 +206,26 @@ export async function update(id, data = {}, actor) {
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   
   
+  if (handedBackJobs) {
+    const what = handedBackJobs === 1 ? "A work order is" : `${handedBackJobs} work orders are`;
+    await notifyPermission("workorders.manage", {
+      kind: "work_order",
+      title: `${what} nobody's job now`,
+      body: `${current.name} ${deactivating ? "was deactivated" : "changed role"}, so ${handedBackJobs === 1 ? "it" : "they"} went back to the admin. Hand ${handedBackJobs === 1 ? "it" : "them"} to somebody in Work orders.`,
+      link: "/work-orders",
+      actorId: currentUserId,
+    });
+  }
+  if (handedBackBills) {
+    const what = handedBackBills === 1 ? "A bill is" : `${handedBackBills} bills are`;
+    await notifyPermission("bills.manage", {
+      kind: "bill",
+      title: `${what} back with accounts`,
+      body: `${current.name} ${deactivating ? "was deactivated" : "changed role"}, so ${handedBackBills === 1 ? "the bill they raised needs" : "the bills they raised need"} somebody to carry on.`,
+      link: "/bills",
+      actorId: currentUserId,
+    });
+  }
   if (handedOff && orphaned.team > 0 && !orphaned.successorName) {
     const who = orphaned.team === 1 ? "1 person has" : `${orphaned.team} people have`;
     await notifyPermission("users.manage", {
@@ -295,6 +315,21 @@ export async function remove(id, currentUserId) {
     prisma.assetHistory.count({ where: { toUserId: id } }),
   ]);
 
+  const [raised, approved, invoices, photos, contacts, gaveSeats, ...trail] = await Promise.all([
+    prisma.bill.count({ where: { raisedById: id } }),
+    prisma.bill.count({ where: { approvedById: id } }),
+    prisma.billAttachment.count({ where: { uploadedById: id } }),
+    prisma.complaintAttachment.count({ where: { uploadedById: id } }),
+    prisma.repairContact.count({ where: { createdById: id } }),
+    prisma.licenseSeat.count({ where: { assignedById: id } }),
+    prisma.requestTimeline.count({ where: { eventById: id } }),
+    prisma.complaintTimeline.count({ where: { eventById: id } }),
+    prisma.workOrderTimeline.count({ where: { eventById: id } }),
+    prisma.billTimeline.count({ where: { eventById: id } }),
+    prisma.assetHistory.count({ where: { eventById: id } }),
+  ]);
+  const entries = trail.reduce((n, c) => n + c, 0);
+
   const one = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
   const found = [
     [requests, one(requests, "request they raised", "requests they raised")],
@@ -302,11 +337,18 @@ export async function remove(id, currentUserId) {
     [holding, one(holding, "asset in their hands", "assets in their hands")],
     [owed, one(owed, "asset waiting to go back to them", "assets waiting to go back to them")],
     [seats, one(seats, "licence seat", "licence seats")],
+    [gaveSeats, one(gaveSeats, "licence seat they handed out", "licence seats they handed out")],
     [jobs, one(jobs, "work order handed to them", "work orders handed to them")],
     [opened, one(opened, "work order they raised", "work orders they raised")],
     [reviews, one(reviews, "request sent to them to review", "requests sent to them to review")],
     [team, one(team, "person reporting to them", "people reporting to them")],
     [received, one(received, "handover on record", "handovers on record")],
+    [raised, one(raised, "bill they raised", "bills they raised")],
+    [approved, one(approved, "bill they approved", "bills they approved")],
+    [invoices, one(invoices, "invoice copy they filed", "invoice copies they filed")],
+    [photos, one(photos, "photo they uploaded", "photos they uploaded")],
+    [contacts, one(contacts, "repair contact they added", "repair contacts they added")],
+    [entries, one(entries, "entry in the history with their name on it", "entries in the history with their name on them")],
   ]
     .filter(([n]) => n > 0)
     .map(([, what]) => what);
