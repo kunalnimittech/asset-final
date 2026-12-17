@@ -412,168 +412,28 @@
       </tr>
     </table>
 
-<h2 class="break">3. The two flows, as diagrams</h2>
+<h2 class="break">3. The whole thing, on one page</h2>
     <p>
-      Everything the app does hangs off one of these two. Each box is a step
-      somebody actually takes; each arrow is the thing moving on to the next
-      person.
+      Both halves of the job on one map: a complaint going out for repair and
+      coming back as a bill along the top, and somebody asking for an asset
+      along the bottom, with the buying loop on the right when there is nothing
+      on the shelf.
     </p>
 
-    <h3>3.1 Somebody asks for a laptop or a licence</h3>
-    <div class="flow">
-      <div class="box blue">
-        <b>Employee</b><small>raises the request</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box"><b>Admin</b><small>routes it to a manager</small></div>
-      <div class="arrow">&#8594;</div>
-      <div class="box">
-        <b>Manager</b><small>sees the asset request</small>
-      </div>
-    </div>
-    <p class="scoreline">
-      The admin either assigns a manager to the employee, or the manager invites
-      the employee into his own team. Either way the request reaches the right
-      person.
-    </p>
+    <figure>
+      <img src="sop-shots/flow.jpg" alt="The full flow of the app, as one diagram">
+      <figcaption>
+        <b>Everything, in one picture.</b> Section 4 walks the same journey in
+        words and says what each step writes down.
+      </figcaption>
+    </figure>
 
-    <div class="flow" style="align-items: center">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; yes, we have it</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Assigned to the employee</b>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div style="display: grid; gap: 5px">
-        <div class="box green">
-          <b>Hardware</b><small>check the stock, then assign</small>
-        </div>
-        <div class="box green">
-          <b>Software</b><small>a seat is allocated off the plan</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; no, the shelf is empty</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber">
-        <b>Reported to the asset manager</b><small>it goes on the buy list</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber"><b>Raise the PO</b></div>
-      <div class="arrow">&#8594;</div>
-      <div class="box red">
-        <b>Admin approves</b><small>against a budget</small>
-      </div>
-    </div>
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; then</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box purple">
-        <b>Vendor fulfils the order</b><small>with the delivery details</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Stock is filled again</b><small>counted in by the asset manager</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Goes to whoever asked</b>
-      </div>
-    </div>
     <div class="ok">
-      <b>The vendor does not have to be on the app.</b> Plenty of vendors are
-      phone-and-WhatsApp only. For those, the asset manager fills in the
-      acceptance and the delivery details on their behalf and the order moves on
-      exactly the same way. The record simply notes that it was filled in for
-      them.
-    </div>
-
-    <h3>3.2 Something breaks</h3>
-    <div class="flow">
-      <div class="box blue">
-        <b>Employee</b><small>raises a complaint</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box"><b>Admin</b></div>
-      <div class="arrow">&#8594;</div>
-      <div class="box">
-        <b>Work order</b><small>created against the complaint</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box purple">
-        <b>Internal technician</b><small>gets assigned</small>
-      </div>
-    </div>
-
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; repaired in-house</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Done</b><small>the complaint closes</small>
-      </div>
-    </div>
-
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; not repaired</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber">
-        <b>Is it under warranty?</b>
-      </div>
-    </div>
-    <div class="flow">
-      <div class="box grey" style="min-width: 206px">
-        <small>&#8627; yes</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box">
-        <b>The brand's own technician comes</b>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber"><b>They give us the invoice</b></div>
-    </div>
-    <div class="flow">
-      <div class="box grey" style="min-width: 206px">
-        <small>&#8627; no</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box">
-        <b>Brand service, an authorised shop, or a local shop</b>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber"><b>They give us the invoice</b></div>
-    </div>
-
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; either way</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box">
-        <b>A copy goes to the accountant</b>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber"><b>The accountant raises the bill</b></div>
-    </div>
-    <div class="flow">
-      <div class="box grey" style="min-width: 150px">
-        <small>&#8627; last step</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box red">
-        <b>Approved by the admin</b><small>and then paid</small>
-      </div>
+      <b>One thing the map does not show.</b> The vendor does not have to be on
+      the app. Plenty of them are phone-and-WhatsApp only, so the asset manager
+      fills in the acceptance and the delivery details on their behalf and the
+      order moves on exactly the same way. The record notes that it was filled
+      in for them.
     </div>
 
     
