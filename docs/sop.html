@@ -412,123 +412,171 @@
       </tr>
     </table>
 
-    <h2 class="break">3. The three flows, as diagrams</h2>
+<h2 class="break">3. The two flows, as diagrams</h2>
+    <p>
+      Everything the app does hangs off one of these two. Each box is a step
+      somebody actually takes; each arrow is the thing moving on to the next
+      person.
+    </p>
 
-    <h3>3.1 Someone asks for a laptop</h3>
+    <h3>3.1 Somebody asks for a laptop or a licence</h3>
     <div class="flow">
-      <div class="box blue"><b>Employee</b><small>raises a request</small></div>
+      <div class="box blue">
+        <b>Employee</b><small>raises the request</small>
+      </div>
       <div class="arrow">&#8594;</div>
-      <div class="box"><b>Manager</b><small>approves or rejects</small></div>
+      <div class="box"><b>Admin</b><small>routes it to a manager</small></div>
       <div class="arrow">&#8594;</div>
-      <div class="box"><b>Asset manager</b><small>is it in stock?</small></div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Yes — hand it over</b><small>asset goes to the person</small>
+      <div class="box">
+        <b>Manager</b><small>sees the asset request</small>
       </div>
     </div>
+    <p class="scoreline">
+      The admin either assigns a manager to the employee, or the manager invites
+      the employee into his own team. Either way the request reaches the right
+      person.
+    </p>
+
+    <div class="flow" style="align-items: center">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; yes, we have it</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Assigned to the employee</b>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div style="display: grid; gap: 5px">
+        <div class="box green">
+          <b>Hardware</b><small>check the stock, then assign</small>
+        </div>
+        <div class="box green">
+          <b>Software</b><small>a seat is allocated off the plan</small>
+        </div>
+      </div>
+    </div>
+
     <div class="flow">
-      <div class="box grey" style="min-width: 300px">
-        <small>&#8627; if it is not in stock</small>
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; no, the shelf is empty</small>
       </div>
       <div class="arrow">&#8594;</div>
       <div class="box amber">
-        <b>Ask for stock</b><small>line waits, goes on the buy list</small>
+        <b>Reported to the asset manager</b><small>it goes on the buy list</small>
       </div>
       <div class="arrow">&#8594;</div>
-      <div class="box purple"><b>Buying cycle</b><small>see 3.2</small></div>
-    </div>
-
-    <h3>3.2 Buying it — the full cycle</h3>
-    <div class="lane">
-      <div class="nm">Asset manager</div>
-      <div class="bar">
-        <div class="box blue">
-          <b>1. Buy list</b><small>what is short, and who is waiting</small>
-        </div>
-        <div class="arrow">&#8594;</div>
-        <div class="box blue">
-          <b>2. Raise an order</b><small>vendor, quantity, rate, GST</small>
-        </div>
+      <div class="box amber"><b>Raise the PO</b></div>
+      <div class="arrow">&#8594;</div>
+      <div class="box red">
+        <b>Admin approves</b><small>against a budget</small>
       </div>
     </div>
-    <div class="lane">
-      <div class="nm">Admin</div>
-      <div class="bar">
-        <div class="box amber">
-          <b>3. Approve it</b><small>pick the budget, or send it back</small>
-        </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; then</small>
       </div>
-    </div>
-    <div class="lane">
-      <div class="nm">Asset manager</div>
-      <div class="bar">
-        <div class="box blue">
-          <b>4. Send to vendor</b><small>portal, or phone and email</small>
-        </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box purple">
+        <b>Vendor fulfils the order</b><small>with the delivery details</small>
       </div>
-    </div>
-    <div class="lane">
-      <div class="nm">Vendor</div>
-      <div class="bar">
-        <div class="box purple">
-          <b>5. Accept</b><small>or decline, or offer a date</small>
-        </div>
-        <div class="arrow">&#8594;</div>
-        <div class="box purple">
-          <b>6. Dispatch</b><small>transporter, vehicle, LR no., invoice</small>
-        </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Stock is filled again</b><small>counted in by the asset manager</small>
       </div>
-    </div>
-    <div class="lane">
-      <div class="nm">Asset manager</div>
-      <div class="bar">
-        <div class="box green">
-          <b>7. Count it in</b
-          ><small>accept, reject damaged, enter serials</small>
-        </div>
-        <div class="arrow">&#8594;</div>
-        <div class="box green">
-          <b>8. It is stock</b><small>and goes to whoever was waiting</small>
-        </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Goes to whoever asked</b>
       </div>
     </div>
     <div class="ok">
       <b>The vendor does not have to be on the app.</b> Plenty of vendors are
-      phone-and-WhatsApp only. For those, the asset manager fills in step 5 and
-      6 on their behalf and the order moves on exactly the same way. The record
-      simply notes that it was filled in for them.
+      phone-and-WhatsApp only. For those, the asset manager fills in the
+      acceptance and the delivery details on their behalf and the order moves on
+      exactly the same way. The record simply notes that it was filled in for
+      them.
     </div>
 
-    <h3>3.3 Something breaks</h3>
+    <h3>3.2 Something breaks</h3>
     <div class="flow">
       <div class="box blue">
-        <b>Employee</b><small>reports a fault, with photos</small>
+        <b>Employee</b><small>raises a complaint</small>
       </div>
       <div class="arrow">&#8594;</div>
+      <div class="box"><b>Admin</b></div>
+      <div class="arrow">&#8594;</div>
       <div class="box">
-        <b>Asset manager</b><small>raises a work order</small>
+        <b>Work order</b><small>created against the complaint</small>
       </div>
       <div class="arrow">&#8594;</div>
       <div class="box purple">
-        <b>Technician</b><small>start &#8594; hold &#8594; finish</small>
-      </div>
-    </div>
-    <div class="flow">
-      <div class="box grey" style="min-width: 292px">
-        <small>&#8627; once the job is finished</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box amber">
-        <b>Accountant</b><small>raises the bill</small>
-      </div>
-      <div class="arrow">&#8594;</div>
-      <div class="box red"><b>Admin</b><small>approves it</small></div>
-      <div class="arrow">&#8594;</div>
-      <div class="box green">
-        <b>Paid</b><small>recorded against the asset</small>
+        <b>Internal technician</b><small>gets assigned</small>
       </div>
     </div>
 
+    <div class="flow">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; repaired in-house</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Done</b><small>the complaint closes</small>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; not repaired</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber">
+        <b>Is it under warranty?</b>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 206px">
+        <small>&#8627; yes</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box">
+        <b>The brand's own technician comes</b>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber"><b>They give us the invoice</b></div>
+    </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 206px">
+        <small>&#8627; no</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box">
+        <b>Brand service, an authorised shop, or a local shop</b>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber"><b>They give us the invoice</b></div>
+    </div>
+
+    <div class="flow">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; either way</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box">
+        <b>A copy goes to the accountant</b>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber"><b>The accountant raises the bill</b></div>
+    </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 150px">
+        <small>&#8627; last step</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box red">
+        <b>Approved by the admin</b><small>and then paid</small>
+      </div>
+    </div>
+
+    
     <h2 class="break">4. Where the information goes</h2>
     <p>
       Each step writes one new record and updates the ones around it. Nothing is
