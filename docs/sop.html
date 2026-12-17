@@ -203,12 +203,13 @@
 
       /* lighthouse */
       .gauges {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 10px;
         margin: 10px 0;
       }
       .g {
-        flex: 1;
+        min-width: 0;
         border: 1.5px solid #e3e6eb;
         border-radius: 10px;
         padding: 10px;
@@ -246,6 +247,28 @@
         background: #fef2f2;
       }
 
+      /* the same strip, shrunk, for the summary on the first page */
+      .gauges--top {
+        gap: 7px;
+        margin: 10px 0 4px;
+      }
+      .gauges--top .g {
+        padding: 7px 6px;
+        border-radius: 8px;
+      }
+      .gauges--top .n {
+        font-size: 19px;
+      }
+      .gauges--top .l {
+        font-size: 9.5px;
+        margin-top: 2px;
+      }
+      .scoreline {
+        font-size: 11.5px;
+        color: #5b6170;
+        margin: 0;
+      }
+
       .break {
         break-before: page;
       }
@@ -271,10 +294,22 @@
     </p>
 
     <div class="warn">
-      <b>This is a draft, not the final document.</b> The screens shown here are
-      the working app running on a test database, so the names and numbers in
-      them are sample data. Some parts of the buying cycle are still to be
-      built; they are listed at the end.
+      <b>This is a draft, not the final document.</b> The screens are the working
+      app on a test database, so the names and numbers in them are samples.
+      Parts of the buying cycle are still to be built; they are listed at the
+      end.
+    </div>
+
+    <p class="scoreline">
+      <b>Where it stands today.</b> Google Lighthouse, measured on the live
+      site. The detail is in section 6.
+    </p>
+    <div class="gauges gauges--top">
+      <div class="g good"><div class="n">100</div><div class="l">Performance</div></div>
+      <div class="g good"><div class="n">100</div><div class="l">Accessibility</div></div>
+      <div class="g good"><div class="n">100</div><div class="l">Best practices</div></div>
+      <div class="g good"><div class="n">91</div><div class="l">SEO</div></div>
+      <div class="g good"><div class="n">4/4</div><div class="l">Agent readable</div></div>
     </div>
 
     <h2>1. What the app is for</h2>
@@ -307,7 +342,9 @@
     <p>
       Eight kinds of user. Each one only sees their own part of the app, and the
       server checks again on every action — nothing is hidden by the screen
-      alone.
+      alone. Permissions are not locked to the role either: any one of them can
+      be switched on or off for a single person, so one particular manager can
+      be given the buy list without being made an asset manager.
     </p>
     <table>
       <tr>
@@ -333,7 +370,7 @@
         <td>
           Runs the stock. Sees every request, hands assets out and takes them
           back, sets reorder levels, raises purchase orders, records a delivery
-          for a vendor who is not on the app, and counts in what arrives. Also
+          for a vendor who is not on the app, counts in what arrives, and
           assigns repair work.
         </td>
       </tr>
@@ -374,11 +411,6 @@
         </td>
       </tr>
     </table>
-    <p>
-      Permissions are not locked to the role. Any one of them can be switched on
-      or off for a single person, so one particular manager can be given the buy
-      list without being made an asset manager.
-    </p>
 
     <h2 class="break">3. The three flows, as diagrams</h2>
 
