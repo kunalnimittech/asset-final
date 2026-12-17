@@ -114,12 +114,14 @@
   align-items: start;
 }
 
+.order-main,
 .order-side {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
+.order-main .panel,
 .order-side .panel {
   margin-top: 0;
 }
@@ -299,8 +301,18 @@
   border-top: 1px solid var(--line);
 }
 
+.po-form__full {
+  grid-column: 1 / -1;
+}
+
 .po-lines {
   border-top: 1px solid var(--line);
+}
+
+.po-lines__none {
+  padding: 4px 24px 20px;
+  font-size: 14px;
+  color: var(--ink-3);
 }
 
 .po-lines__head {
@@ -328,6 +340,13 @@
 .table--po-lines td {
   padding-left: 14px;
   padding-right: 14px;
+}
+
+/* The product name is the only column that may wrap; the house rule is nowrap,
+   which made the table wider than its card and clipped the Amount column. */
+.table--po-lines th:first-child,
+.table--po-lines td:first-child {
+  white-space: normal;
 }
 
 .table--po-lines td {
@@ -674,10 +693,13 @@
 
 /* ---------------------------------------------- vendor portal and budgets */
 
+/* auto-fit counts tracks from the track MAX when that is a length, so a 240px
+   cap fitted only four of the five vendor tiles and left the fifth stranded
+   on a row of its own. A 1fr max counts from the 170px min and fills the row;
+   with three tiles (Budgets) the two empty tracks collapse. */
 .vendor-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 240px));
-  justify-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
   margin-top: 20px;
 }
@@ -855,7 +877,7 @@
 
 .budget-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 17rem 11rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 15rem 14rem;
   align-items: center;
   gap: 12px 20px;
   padding: 14px 24px;
@@ -953,7 +975,7 @@
 
 @media (max-width: 1280px) {
   .budget-row {
-    grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 17rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 15rem;
   }
 
   .budget-row__acts {

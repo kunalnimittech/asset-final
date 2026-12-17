@@ -55,7 +55,7 @@ function DashboardPage() {
 
       {requestAccess ? <RequestStats own={requestAccess === "own"} /> : seesAllAssets ? <AssetStats /> : <PlaceholderStats />}
 
-      <div className="split">
+      <div className="split split--top">
         {orgRequests ? <RecentRequests canRaise={canRaiseRequest(user)} prices={canSeePrices(user)} /> : <RecentActivity canRaise={canRaiseRequest(user)} />}
 
         <section className="panel">

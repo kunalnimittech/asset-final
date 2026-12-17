@@ -8,7 +8,6 @@ import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { stockQueueQuery } from "../../queries/requests";
 import { stockLevelsQuery } from "../../queries/assets";
-import { UserAvatar } from "../../components/UserAvatar";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
@@ -97,9 +96,6 @@ function InventoryPage() {
                     for {q.request.requestedBy.name} · {q.request.requestNo} · asked by {q.forwardedBy?.name ?? "manager"} {formatDate(q.forwardedAt)}
                   </span>
                   {q.forwardNote && <span className="queue__note">“{q.forwardNote}”</span>}
-                </span>
-                <span className="queue__who">
-                  <UserAvatar user={q.request.requestedBy} size={24} />
                 </span>
                 <Link to="/requests/$requestId" params={{ requestId: String(q.request.id) }} className={access === "full" ? "btn btn--compact btn--primary" : "btn btn--compact"}>
                   {access === "full" ? "Add stock" : "Open"}

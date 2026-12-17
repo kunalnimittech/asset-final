@@ -216,18 +216,17 @@ function NewOrderPage() {
             <span>Wanted by</span>
             <input type="date" min={today()} value={expectedDate} onChange={(e) => setExpectedDate(e.target.value)} placeholder={inDays(7)} />
           </label>
+          <label className="form-field po-form__full">
+            <span>Deliver to</span>
+            <input
+              type="text"
+              maxLength={500}
+              value={deliverTo}
+              onChange={(e) => setDeliverTo(e.target.value)}
+              placeholder="Where the goods should arrive — leave blank for the usual office"
+            />
+          </label>
         </div>
-
-        <label className="form-field">
-          <span>Deliver to</span>
-          <input
-            type="text"
-            maxLength={500}
-            value={deliverTo}
-            onChange={(e) => setDeliverTo(e.target.value)}
-            placeholder="Where the goods should arrive — leave blank for the usual office"
-          />
-        </label>
 
         <div className="po-lines">
           <div className="po-lines__head">
@@ -238,86 +237,92 @@ function NewOrderPage() {
             </button>
           </div>
 
-          <div className="table-wrap table-wrap--flush">
-            <table className="table table--rows table--po-lines">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th className="fit num">Qty</th>
-                  <th className="fit num">Rate</th>
-                  <th className="fit num">GST %</th>
-                  <th className="fit num">Amount</th>
-                  <th className="fit" aria-label="Remove" />
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((l, i) => {
-                  const p = productById.get(l.productId);
-                  const row = priced[i];
-                  const forPeople = shareOut(l.demands, row.quantity);
-                  return (
-                    <tr key={i}>
-                      <td>
-                        <select className="select" value={l.productId} onChange={(e) => setLine(i, { productId: e.target.value, demands: [] })} aria-label="Product">
-                          <option value="">Choose a product…</option>
-                          {catalogue.map((prod) => (
-                            <option key={prod.id} value={prod.id}>
-                              {prod.brand} {prod.productName}
-                            </option>
-                          ))}
-                        </select>
-                        {forPeople.length > 0 && (
-                          <small className="po-line__for">
-                            {forPeople.reduce((n, d) => n + d.quantity, 0)} of these are for{" "}
-                            {l.demands
-                              .slice(0, 3)
-                              .map((d) => d.requestItemId)
-                              .length}{" "}
-                            waiting request{forPeople.length === 1 ? "" : "s"}
-                          </small>
-                        )}
-                      </td>
-                      <td className="fit num">
-                        <input type="number" min="1" max="500" value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} aria-label="Quantity" />
-                      </td>
-                      <td className="fit num">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={l.rate}
-                          onChange={(e) => setLine(i, { rate: e.target.value })}
-                          placeholder={p ? String(p.unitPrice ?? 0) : ""}
-                          aria-label="Rate the vendor quoted"
-                        />
-                      </td>
-                      <td className="fit num">
-                        <input
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.01"
-                          value={mode === "none" ? 0 : l.gstRate}
-                          disabled={mode === "none"}
-                          onChange={(e) => setLine(i, { gstRate: e.target.value })}
-                          placeholder={String(p?.gstRate ?? GST_DEFAULT)}
-                          aria-label="GST rate"
-                        />
-                      </td>
-                      <td className="fit num mono-num">{formatINRExact(row.quantity * row.rate)}</td>
-                      <td className="fit">
-                        {lines.length > 1 && (
-                          <button type="button" className="btn btn--sm btn--ghost po-line__drop" onClick={() => dropLine(i)} aria-label="Remove this line">
-                            <Trash2 size={14} strokeWidth={1.75} />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {lines.length === 0 && (
+            <p className="po-lines__none">Nothing on this order yet. Add a line, or start from the buy list.</p>
+          )}
+
+          {lines.length > 0 && (
+            <div className="table-wrap table-wrap--flush">
+              <table className="table table--rows table--po-lines">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th className="fit num">Qty</th>
+                    <th className="fit num">Rate</th>
+                    <th className="fit num">GST %</th>
+                    <th className="fit num">Amount</th>
+                    <th className="fit" aria-label="Remove" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((l, i) => {
+                    const p = productById.get(l.productId);
+                    const row = priced[i];
+                    const forPeople = shareOut(l.demands, row.quantity);
+                    return (
+                      <tr key={i}>
+                        <td>
+                          <select className="select" value={l.productId} onChange={(e) => setLine(i, { productId: e.target.value, demands: [] })} aria-label="Product">
+                            <option value="">Choose a product…</option>
+                            {catalogue.map((prod) => (
+                              <option key={prod.id} value={prod.id}>
+                                {prod.brand} {prod.productName}
+                              </option>
+                            ))}
+                          </select>
+                          {forPeople.length > 0 && (
+                            <small className="po-line__for">
+                              {forPeople.reduce((n, d) => n + d.quantity, 0)} of these are for{" "}
+                              {l.demands
+                                .slice(0, 3)
+                                .map((d) => d.requestItemId)
+                                .length}{" "}
+                              waiting request{forPeople.length === 1 ? "" : "s"}
+                            </small>
+                          )}
+                        </td>
+                        <td className="fit num">
+                          <input type="number" min="1" max="500" value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} aria-label="Quantity" />
+                        </td>
+                        <td className="fit num">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={l.rate}
+                            onChange={(e) => setLine(i, { rate: e.target.value })}
+                            placeholder={p ? String(p.unitPrice ?? 0) : ""}
+                            aria-label="Rate the vendor quoted"
+                          />
+                        </td>
+                        <td className="fit num">
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value={mode === "none" ? 0 : l.gstRate}
+                            disabled={mode === "none"}
+                            onChange={(e) => setLine(i, { gstRate: e.target.value })}
+                            placeholder={String(p?.gstRate ?? GST_DEFAULT)}
+                            aria-label="GST rate"
+                          />
+                        </td>
+                        <td className="fit num mono-num">{formatINRExact(row.quantity * row.rate)}</td>
+                        <td className="fit">
+                          {lines.length > 1 && (
+                            <button type="button" className="btn btn--sm btn--ghost po-line__drop" onClick={() => dropLine(i)} aria-label="Remove this line">
+                              <Trash2 size={14} strokeWidth={1.75} />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         <div className="po-form__foot">

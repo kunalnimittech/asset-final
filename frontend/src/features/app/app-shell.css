@@ -362,6 +362,12 @@
   margin-top: 20px;
 }
 
+/* Panels that have nothing to do with each other's height: without this the
+   shorter one is stretched to match and shows a long empty box. */
+.split--top {
+  align-items: start;
+}
+
 .split .panel + .panel {
   margin-top: 0;
 }
@@ -540,8 +546,17 @@
   grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
 }
 
+/* "Asset manager" wraps to two lines while the rest do not, so the numbers
+   are hung from the bottom of the cell instead of sitting under the label. */
+.stats--roles .stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .stats--roles .stat__value {
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 10px;
   font-size: 26px;
 }
 

@@ -11,7 +11,7 @@ export function RequestTable({ rows, who = true, manager = true, prices = false,
 
   return (
     <div className="table-wrap table-wrap--flush">
-      <table className="table table--rows table--requests arrive">
+      <table className={`table table--rows table--requests arrive${action ? " table--requests-act" : ""}`}>
         <thead>
           <tr>
             <th className="fit">Request</th>

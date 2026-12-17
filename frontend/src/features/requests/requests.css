@@ -209,7 +209,7 @@
 }
 
 .search input {
-  width: 180px;
+  width: 215px;
   border: 0;
   outline: none;
   background: transparent;
@@ -517,7 +517,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px 20px;
   margin: 0;
   font-size: 14px;
@@ -596,9 +596,11 @@
   list-style: none;
 }
 
+/* Fixed tracks, not auto: with auto each row sized its own columns, so the
+   amounts and the status chips never lined up down the list. */
 .recent a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 7rem 8.5rem;
   align-items: center;
   gap: 14px;
   padding: 12px;
@@ -612,7 +614,12 @@
   background: var(--hover);
 }
 
+.recent a > .status-chip {
+  justify-self: start;
+}
+
 .recent__amt {
+  text-align: right;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
@@ -831,7 +838,20 @@
 }
 
 .recent[data-no-price] a {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+}
+
+@media (max-width: 640px) {
+  .recent a,
+  .recent[data-no-price] a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .recent__amt {
+    grid-row: 2;
+    text-align: left;
+  }
 }
 
 
@@ -1060,6 +1080,19 @@
 }
 
 
+/* With the manager picker in the last column the row needs about 170px more
+   than the content area has, so this variant tightens the gutter and the
+   item summary instead of letting the send button fall off the panel. */
+.table--requests-act th,
+.table--requests-act td {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.table--requests-act .cell-items {
+  max-width: 220px;
+}
+
 .send-to {
   display: grid;
   grid-template-columns: minmax(150px, auto) auto;
@@ -1090,7 +1123,7 @@
 
 .queue__item {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 12px;
@@ -1113,9 +1146,6 @@
 @media (max-width: 560px) {
   .queue__item {
     grid-template-columns: 32px minmax(0, 1fr);
-  }
-  .queue__who {
-    display: none;
   }
   .queue__item .btn {
     grid-column: 2;

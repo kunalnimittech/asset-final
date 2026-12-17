@@ -102,96 +102,113 @@ function OrderPage() {
       {panel === "receive" && po.can.receive && <ReceivePanel order={po} onDone={() => setPanel(null)} />}
 
       <div className="split split--order">
-        <section className="panel">
-          <header className="panel__head">
-            <h2>What we ordered</h2>
-            <p>Rates are what the vendor quoted, not the catalogue price.</p>
-          </header>
-          <div className="table-wrap table-wrap--flush">
-            <table className="table table--rows table--po-lines">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th className="fit num">Qty</th>
-                  <th className="fit num">In</th>
-                  <th className="fit num">Rate</th>
-                  <th className="fit num">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {po.lines.map((l) => (
-                  <tr key={l.id}>
-                    <td>
-                      <span className="cell-2">
-                        <strong>{l.label}</strong>
-                        <span>
-                          {l.hsnSac ? `HSN ${l.hsnSac} · ` : ""}
-                          {l.gstRate}% GST
-                          {l.demands.length > 0 && ` · for ${l.demands.length} request${l.demands.length === 1 ? "" : "s"}`}
-                        </span>
-                      </span>
-                      {l.demands.length > 0 && (
-                        <ul className="po-line__people">
-                          {l.demands.map((d) => (
-                            <li key={d.id}>
-                              <Link to="/requests/$requestId" params={{ requestId: String(d.requestId) }} className="req-no">
-                                {d.requestNo}
-                              </Link>
-                              <span>
-                                {d.who} · {d.quantity}
-                              </span>
-                              <StatusChip status={d.itemStatus} tone={d.itemStatus === "Assigned" ? "ok" : "wait"} />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </td>
-                    <td className="fit num mono-num">{l.quantity}</td>
-                    <td className="fit num">
-                      <span className="cell-2 cell-2--right">
-                        <strong className="mono-num">{l.qtyReceived}</strong>
-                        {l.qtyRejected > 0 && <span className="text-warn">{l.qtyRejected} rejected</span>}
-                        {l.qtyRejected === 0 && l.due > 0 && <span>{l.due} due</span>}
-                      </span>
-                    </td>
-                    <td className="fit num mono-num">{formatINRExact(l.rate)}</td>
-                    <td className="fit num mono-num">{formatINRExact(l.amount)}</td>
+        <div className="order-main">
+          <section className="panel">
+            <header className="panel__head">
+              <h2>What we ordered</h2>
+              <p>Rates are what the vendor quoted, not the catalogue price.</p>
+            </header>
+            <div className="table-wrap table-wrap--flush">
+              <table className="table table--rows table--po-lines">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th className="fit num">Qty</th>
+                    <th className="fit num">In</th>
+                    <th className="fit num">Rate</th>
+                    <th className="fit num">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {po.lines.map((l) => (
+                    <tr key={l.id}>
+                      <td>
+                        <span className="cell-2">
+                          <strong>{l.label}</strong>
+                          <span>
+                            {l.hsnSac ? `HSN ${l.hsnSac} · ` : ""}
+                            {l.gstRate}% GST
+                            {l.demands.length > 0 && ` · for ${l.demands.length} request${l.demands.length === 1 ? "" : "s"}`}
+                          </span>
+                        </span>
+                        {l.demands.length > 0 && (
+                          <ul className="po-line__people">
+                            {l.demands.map((d) => (
+                              <li key={d.id}>
+                                <Link to="/requests/$requestId" params={{ requestId: String(d.requestId) }} className="req-no">
+                                  {d.requestNo}
+                                </Link>
+                                <span>
+                                  {d.who} · {d.quantity}
+                                </span>
+                                <StatusChip status={d.itemStatus} tone={d.itemStatus === "Assigned" ? "ok" : "wait"} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                      <td className="fit num mono-num">{l.quantity}</td>
+                      <td className="fit num">
+                        <span className="cell-2 cell-2--right">
+                          <strong className="mono-num">{l.qtyReceived}</strong>
+                          {l.qtyRejected > 0 && <span className="text-warn">{l.qtyRejected} rejected</span>}
+                          {l.qtyRejected === 0 && l.due > 0 && <span>{l.due} due</span>}
+                        </span>
+                      </td>
+                      <td className="fit num mono-num">{formatINRExact(l.rate)}</td>
+                      <td className="fit num mono-num">{formatINRExact(l.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <div className="bill-totals">
-            <div>
-              <span>Sub-total</span>
-              <strong className="mono-num">{formatINRExact(po.subTotal)}</strong>
-            </div>
-            {po.cgst > 0 && (
-              <>
-                <div>
-                  <span>CGST</span>
-                  <strong className="mono-num">{formatINRExact(po.cgst)}</strong>
-                </div>
-                <div>
-                  <span>SGST</span>
-                  <strong className="mono-num">{formatINRExact(po.sgst)}</strong>
-                </div>
-              </>
-            )}
-            {po.igst > 0 && (
+            <div className="bill-totals">
               <div>
-                <span>IGST</span>
-                <strong className="mono-num">{formatINRExact(po.igst)}</strong>
+                <span>Sub-total</span>
+                <strong className="mono-num">{formatINRExact(po.subTotal)}</strong>
               </div>
-            )}
-            {po.taxMode === "none" && <p className="bill-totals__none">No GST — this vendor isn’t registered.</p>}
-            <div className="bill-totals__grand">
-              <span>Total</span>
-              <strong className="mono-num">{formatINR(po.grandTotal)}</strong>
+              {po.cgst > 0 && (
+                <>
+                  <div>
+                    <span>CGST</span>
+                    <strong className="mono-num">{formatINRExact(po.cgst)}</strong>
+                  </div>
+                  <div>
+                    <span>SGST</span>
+                    <strong className="mono-num">{formatINRExact(po.sgst)}</strong>
+                  </div>
+                </>
+              )}
+              {po.igst > 0 && (
+                <div>
+                  <span>IGST</span>
+                  <strong className="mono-num">{formatINRExact(po.igst)}</strong>
+                </div>
+              )}
+              {po.taxMode === "none" && <p className="bill-totals__none">No GST — this vendor isn’t registered.</p>}
+              <div className="bill-totals__grand">
+                <span>Total</span>
+                <strong className="mono-num">{formatINR(po.grandTotal)}</strong>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+          <section className="panel">
+            <header className="panel__head">
+              <h2>What has happened</h2>
+            </header>
+            <ol className="timeline panel__body">
+              {po.timeline.map((t) => (
+                <li key={t.id}>
+                  <strong>{t.event}</strong>
+                  <span>
+                    {t.eventBy?.name ?? "System"} · {formatDateTime(t.eventTime)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
 
         <div className="order-side">
           <section className="panel">
@@ -364,21 +381,6 @@ function OrderPage() {
             </section>
           )}
 
-          <section className="panel">
-            <header className="panel__head">
-              <h2>What has happened</h2>
-            </header>
-            <ol className="timeline">
-              {po.timeline.map((t) => (
-                <li key={t.id}>
-                  <strong>{t.event}</strong>
-                  <span>
-                    {t.eventBy?.name ?? "System"} · {formatDateTime(t.eventTime)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
         </div>
       </div>
 

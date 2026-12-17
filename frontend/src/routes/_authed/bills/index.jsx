@@ -137,7 +137,7 @@ function BillsPage() {
                 <Search {...ICON} />
                 <input
                   type="search"
-                  placeholder="Bill no., who it's from, their invoice no."
+                  placeholder="Bill no., vendor, invoice no."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   aria-label="Search bills"
