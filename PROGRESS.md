@@ -139,6 +139,22 @@ Dates come from the project's save history (git). ✅ = done.
 110. ✅ 15 Dec 2026 — Cache markers are one-time now, so a dropped one cannot bring old answers back.
 111. ✅ 15 Dec 2026 — A memory limit and eviction on the local Redis.
 112. ✅ 15 Dec 2026 — Pushed it all, and checked the live database matches.
+113. ✅ 17 Dec 2026 — Wrote the whole buying plan in Hinglish first, as a PDF, before any code.
+114. ✅ 17 Dec 2026 — A vendor master: their state and GST number, payment terms, lead time, warranty.
+115. ✅ 17 Dec 2026 — Budgets that are never deducted by hand — every rupee is counted back from the orders.
+116. ✅ 17 Dec 2026 — A buy list: what people asked for and what is running low, in one place.
+117. ✅ 17 Dec 2026 — A keep level on every product, edited from the inventory screen.
+118. ✅ 17 Dec 2026 — Ten people asking for a laptop become one order for ten, and the app still knows whose.
+119. ✅ 17 Dec 2026 — Purchase orders with the same GST maths as the bills.
+120. ✅ 17 Dec 2026 — An order over budget still goes through, but it is stamped, with a written reason.
+121. ✅ 17 Dec 2026 — Rejecting an order tells everyone whose request was waiting behind it.
+122. ✅ 17 Dec 2026 — A vendor dashboard: their own orders, nothing of ours.
+123. ✅ 17 Dec 2026 — Vendors fill their own dispatch — transporter, vehicle number, LR, boxes.
+124. ✅ 17 Dec 2026 — A vendor who is not on the app: the asset manager fills it in, stamped as on their behalf.
+125. ✅ 17 Dec 2026 — Counting goods in: good, rejected, a reason, serial numbers or a licence key.
+126. ✅ 17 Dec 2026 — What is counted in becomes stock on its own, with the cost, the vendor and the warranty on it.
+127. ✅ 17 Dec 2026 — Thirteen new permissions, and the vendor role finally has some.
+128. ✅ 17 Dec 2026 — A 68-check test that drives the whole chain, from the request to the closed order.
 
 ---
 

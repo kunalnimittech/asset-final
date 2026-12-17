@@ -44,6 +44,9 @@ export const TAG = Object.freeze({
   NOTIFICATIONS: "notifications", 
   TEAM_INVITES: "team-invites", 
   BILLS: "bills", 
+  VENDORS: "vendors", 
+  BUDGETS: "budgets", 
+  ORDERS: "purchase-orders", 
 });
 
 

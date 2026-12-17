@@ -66,6 +66,15 @@ model User {
   billsApproved Bill[]                @relation("BillApprovedBy")
   billLog       BillTimeline[]        
   billUploads   BillAttachment[]      
+  vendorAccount    Vendor?              @relation("VendorAccount")
+  vendorsAdded     Vendor[]             @relation("VendorAddedBy")
+  budgetsAdded     Budget[]             @relation("BudgetAddedBy")
+  ordersRaised     PurchaseOrder[]      @relation("PoRaisedBy")
+  ordersApproved   PurchaseOrder[]      @relation("PoApprovedBy")
+  orderLog         PoTimeline[]         
+  deliveriesFilled Delivery[]           @relation("DeliveryFilledBy")
+  deliveryUploads  DeliveryAttachment[] 
+  grnsReceived     Grn[]                @relation("GrnReceivedBy")
 
   @@unique([email])
   @@index([role])
@@ -88,6 +97,7 @@ model Category {
   kind          ProductKind   @default(HARDWARE)
   subcategories Subcategory[]
   products      Product[]
+  budgets       Budget[]
 
   @@map("category")
 }
@@ -120,9 +130,15 @@ model Product {
   status         String        @default("Active")
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+  
+  
+  reorderLevel   Int           @default(0)
+  
+  reorderQty     Int           @default(0)
   requestItems   RequestItem[]
   assets         Asset[]
   licenses       License[]
+  poLines        POLine[]
 
   @@index([subcategoryId])
   @@map("product")
@@ -174,6 +190,8 @@ model RequestItem {
   forwardedBy   User?         @relation("ItemForwarder", fields: [forwardedById], references: [id], onDelete: SetNull)
   assets        Asset[] 
   seats         LicenseSeat[] 
+  
+  demands       PoDemand[] 
 
   @@index([requestId])
   @@map("request_item")
@@ -284,6 +302,12 @@ model Asset {
   
   heldBeforeId  String?
   heldBefore    User?          @relation("AssetHeldBefore", fields: [heldBeforeId], references: [id], onDelete: SetNull)
+  
+  
+  vendorId      Int?
+  vendor        Vendor?        @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  grnLineId     Int?
+  grnLine       GrnLine?       @relation(fields: [grnLineId], references: [id], onDelete: SetNull)
   history       AssetHistory[]
   bills         Bill[]
   complaints    Complaint[]
@@ -294,6 +318,8 @@ model Asset {
   @@index([productId])
   @@index([assignedToId])
   @@index([heldBeforeId])
+  @@index([vendorId])
+  @@index([grnLineId])
   @@map("asset")
 }
 
@@ -523,6 +549,8 @@ model RepairContact {
   createdBy   User?       @relation("RepairContactAddedBy", fields: [createdById], references: [id], onDelete: SetNull)
   workOrders  WorkOrder[]
   bills       Bill[]
+  
+  vendor      Vendor?     
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
@@ -674,6 +702,15 @@ model TeamInvite {
 model Bill {
   id                Int              @id @default(autoincrement())
   billNo            String?          @unique 
+  
+  
+  
+  
+  kind              String           @default("repair") @db.VarChar(16)
+  purchaseOrderId   Int? 
+  purchaseOrder     PurchaseOrder?   @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  vendorId          Int? 
+  vendor            Vendor?          @relation(fields: [vendorId], references: [id], onDelete: SetNull)
   workOrderId       Int? 
   workOrder         WorkOrder?       @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
   assetId           Int? 
@@ -716,6 +753,9 @@ model Bill {
   @@index([assetId])
   @@index([workOrderId])
   @@index([repairContactId])
+  @@index([purchaseOrderId])
+  @@index([vendorId])
+  @@index([kind, status])
   @@map("bill")
 }
 
@@ -770,4 +810,341 @@ model BillTimeline {
 
   @@index([billId])
   @@map("bill_timeline")
+}
+
+
+
+
+
+
+
+
+model Vendor {
+  id              Int             @id @default(autoincrement())
+  vendorNo        String?         @unique 
+  name            String
+  company         String?
+  phone           String          @db.VarChar(20)
+  email           String?
+  address         String?
+  city            String?
+  state           String? 
+  gstin           String?         @db.VarChar(15) 
+  pan             String?         @db.VarChar(10)
+  
+  supplies        String          @default("both") @db.VarChar(10)
+  
+  paymentTerms    String          @default("On delivery") @db.VarChar(20)
+  
+  leadTimeDays    Int             @default(7)
+  
+  warrantyMonths  Int             @default(12)
+  
+  
+  
+  portalEnabled   Boolean         @default(false)
+  userId          String?         @unique
+  user            User?           @relation("VendorAccount", fields: [userId], references: [id], onDelete: SetNull)
+  
+  
+  repairContactId Int?            @unique
+  repairContact   RepairContact?  @relation(fields: [repairContactId], references: [id], onDelete: SetNull)
+  notes           String?
+  status          String          @default("Active") @db.VarChar(10)
+  createdById     String?
+  createdBy       User?           @relation("VendorAddedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  orders          PurchaseOrder[]
+  bills           Bill[]
+  assets          Asset[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status])
+  @@map("vendor")
+}
+
+
+
+
+
+
+model Budget {
+  id          Int             @id @default(autoincrement())
+  name        String 
+  fyLabel     String          @db.VarChar(9) 
+  periodFrom  DateTime
+  periodTo    DateTime
+  
+  categoryId  Int?
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  allocated   Decimal         @db.Decimal(14, 2)
+  status      String          @default("Active") @db.VarChar(10) 
+  notes       String?
+  createdById String?
+  createdBy   User?           @relation("BudgetAddedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  orders      PurchaseOrder[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([status])
+  @@index([categoryId])
+  @@map("budget")
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+model PurchaseOrder {
+  id               Int           @id @default(autoincrement())
+  poNo             String?       @unique 
+  vendorId         Int
+  vendor           Vendor        @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  status           String        @default("Draft") @db.VarChar(20)
+  
+  budgetId         Int?
+  budget           Budget?       @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  taxMode          String        @db.VarChar(8) 
+  subTotal         Decimal       @default(0) @db.Decimal(14, 2)
+  cgst             Decimal       @default(0) @db.Decimal(14, 2)
+  sgst             Decimal       @default(0) @db.Decimal(14, 2)
+  igst             Decimal       @default(0) @db.Decimal(14, 2)
+  grandTotal       Decimal       @default(0) @db.Decimal(14, 2)
+  expectedDate     DateTime?
+  
+  deliverTo        String?
+  notes            String? 
+  
+  vendorNote       String?
+  
+  proposedDate     DateTime?
+  raisedById       String?
+  raisedBy         User?         @relation("PoRaisedBy", fields: [raisedById], references: [id], onDelete: SetNull)
+  approvedById     String?
+  approvedBy       User?         @relation("PoApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt       DateTime?
+  rejectReason     String?
+  
+  overBudgetReason String?
+  sentToVendorAt   DateTime?
+  acceptedAt       DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  lines            POLine[]
+  deliveries       Delivery[]
+  grns             Grn[]
+  bills            Bill[]
+  timeline         PoTimeline[]
+
+  @@index([status])
+  @@index([vendorId])
+  @@index([budgetId])
+  @@map("purchase_order")
+}
+
+
+
+
+model POLine {
+  id            Int            @id @default(autoincrement())
+  poId          Int
+  po            PurchaseOrder  @relation(fields: [poId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  rate          Decimal        @db.Decimal(12, 2)
+  gstRate       Decimal        @default(0) @db.Decimal(5, 2)
+  hsnSac        String?        @db.VarChar(10)
+  amount        Decimal        @db.Decimal(14, 2)
+  taxAmount     Decimal        @default(0) @db.Decimal(14, 2)
+  
+  
+  qtyReceived   Int            @default(0)
+  qtyRejected   Int            @default(0)
+  demands       PoDemand[]
+  deliveryLines DeliveryLine[]
+  grnLines      GrnLine[]
+
+  @@index([poId])
+  @@index([productId])
+  @@map("po_line")
+}
+
+
+
+
+
+
+
+
+model PoDemand {
+  id            Int         @id @default(autoincrement())
+  poLineId      Int
+  poLine        POLine      @relation(fields: [poLineId], references: [id], onDelete: Cascade)
+  requestItemId Int
+  requestItem   RequestItem @relation(fields: [requestItemId], references: [id], onDelete: Cascade)
+  quantity      Int
+
+  @@unique([poLineId, requestItemId])
+  @@index([requestItemId])
+  @@map("po_demand")
+}
+
+
+
+
+
+
+
+
+
+model Delivery {
+  id            Int                  @id @default(autoincrement())
+  poId          Int
+  po            PurchaseOrder        @relation(fields: [poId], references: [id], onDelete: Cascade)
+  challanNo     String?
+  invoiceNo     String?
+  invoiceDate   DateTime?
+  transporter   String?
+  
+  vehicleNo     String?              @db.VarChar(20)
+  lrNo          String?
+  boxes         Int?
+  dispatchedOn  DateTime?
+  expectedOn    DateTime?
+  contactPerson String?
+  contactPhone  String?              @db.VarChar(20)
+  notes         String?
+  status        String               @default("Dispatched") @db.VarChar(16) 
+  filledById    String?
+  filledBy      User?                @relation("DeliveryFilledBy", fields: [filledById], references: [id], onDelete: SetNull)
+  
+  
+  onBehalf      Boolean              @default(false)
+  lines         DeliveryLine[]
+  attachments   DeliveryAttachment[]
+  grns          Grn[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([poId])
+  @@index([status])
+  @@map("delivery")
+}
+
+
+model DeliveryLine {
+  id         Int      @id @default(autoincrement())
+  deliveryId Int
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  poLineId   Int
+  poLine     POLine   @relation(fields: [poLineId], references: [id], onDelete: Cascade)
+  quantity   Int
+
+  @@unique([deliveryId, poLineId])
+  @@index([poLineId])
+  @@map("delivery_line")
+}
+
+
+model DeliveryAttachment {
+  id           Int      @id @default(autoincrement())
+  deliveryId   Int
+  delivery     Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  url          String
+  thumbnailUrl String?
+  fileId       String 
+  filePath     String
+  fileType     String 
+  mimeType     String
+  size         Int 
+  name         String 
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([deliveryId])
+  @@map("delivery_attachment")
+}
+
+
+
+
+
+
+
+
+
+
+model Grn {
+  id            Int           @id @default(autoincrement())
+  grnNo         String?       @unique 
+  poId          Int
+  po            PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  
+  deliveryId    Int?
+  delivery      Delivery?     @relation(fields: [deliveryId], references: [id], onDelete: SetNull)
+  receivedById  String?
+  receivedBy    User?         @relation("GrnReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+  receivedOn    DateTime      @default(now())
+  remarks       String?
+  status        String        @default("Posted") @db.VarChar(10)
+  lines         GrnLine[]
+  createdAt     DateTime      @default(now())
+
+  @@index([poId])
+  @@index([deliveryId])
+  @@map("grn")
+}
+
+
+
+
+
+
+model GrnLine {
+  id           Int     @id @default(autoincrement())
+  grnId        Int
+  grn          Grn     @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  poLineId     Int
+  poLine       POLine  @relation(fields: [poLineId], references: [id], onDelete: Cascade)
+  qtyAccepted  Int     @default(0)
+  qtyRejected  Int     @default(0)
+  rejectReason String?
+  
+  licenseKey   String?
+  
+  assets       Asset[]
+
+  @@index([grnId])
+  @@index([poLineId])
+  @@map("grn_line")
+}
+
+
+model PoTimeline {
+  id        Int           @id @default(autoincrement())
+  poId      Int
+  po        PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  event     String
+  eventById String?
+  eventBy   User?         @relation(fields: [eventById], references: [id], onDelete: SetNull)
+  eventTime DateTime      @default(now())
+
+  @@index([poId])
+  @@map("po_timeline")
 }

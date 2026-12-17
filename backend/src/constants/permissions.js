@@ -28,6 +28,21 @@ export const PERMISSIONS = Object.freeze([
   { key: "assets.labels", group: "Assets & inventory", label: "Print labels", hint: "QR labels for every asset", risk: "low" },
   { key: "inventory.view", group: "Assets & inventory", label: "See inventory", hint: "Stock levels and what's waiting on stock", risk: "low" },
   { key: "prices.view", group: "Assets & inventory", label: "See prices", hint: "Product prices, request totals and purchase cost", risk: "medium" },
+  { key: "inventory.reorder", group: "Assets & inventory", label: "Set reorder levels", hint: "The stock level at which a product goes on the buy list", risk: "low" },
+  
+  { key: "vendors.view", group: "Purchasing", label: "See the vendors", hint: "Who we buy from, their GST number and payment terms", risk: "low" },
+  { key: "vendors.manage", group: "Purchasing", label: "Edit the vendors", hint: "Add and change vendors, and switch their portal login on or off", risk: "medium" },
+  { key: "po.view", group: "Purchasing", label: "See purchase orders", hint: "Every order, what it cost and where it has reached", risk: "medium" },
+  { key: "po.create", group: "Purchasing", label: "Raise purchase orders", hint: "Build an order from the buy list and send it for approval", risk: "high" },
+  { key: "po.approve", group: "Purchasing", label: "Approve purchase orders", hint: "Pass an order against a budget, or send it back", risk: "high" },
+  { key: "budget.view", group: "Purchasing", label: "See the budgets", hint: "What was allocated, committed and spent", risk: "medium" },
+  { key: "budget.manage", group: "Purchasing", label: "Manage the budgets", hint: "Create budget heads and change what they hold", risk: "high" },
+  { key: "grn.receive", group: "Purchasing", label: "Receive goods", hint: "Count what arrived, reject what's damaged, and turn the rest into stock", risk: "high" },
+  { key: "delivery.record", group: "Purchasing", label: "Record a dispatch for a vendor", hint: "Fill the delivery details for a vendor who isn't on the portal", risk: "medium" },
+  
+  { key: "po.own_view", group: "Vendor portal", label: "See their own orders", hint: "A vendor sees the orders placed with them, and nothing else", risk: "low" },
+  { key: "po.own_respond", group: "Vendor portal", label: "Accept or decline an order", hint: "A vendor accepts, declines, or proposes another date", risk: "low" },
+  { key: "delivery.create", group: "Vendor portal", label: "Fill their own dispatch", hint: "Transporter, vehicle number, LR number and their invoice", risk: "low" },
   
   { key: "complaints.create", group: "Complaints", label: "Raise complaints", hint: "Report a problem with their own laptop or software", risk: "low" },
   { key: "complaints.view_all", group: "Complaints", label: "See all complaints", hint: "Everyone's, not just their own and their team's", risk: "low" },
@@ -79,14 +94,27 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "assets.scan",
     "assets.labels",
     "inventory.view",
+    "inventory.reorder",
     "prices.view",
     "repair.view",
     "workorders.view_all",
     "workorders.manage",
+    
+    
+    "vendors.view",
+    "vendors.manage",
+    "po.view",
+    "po.create",
+    "grn.receive",
+    "delivery.record",
   ],
   [ROLES.ACCOUNTANT]: [
     "bills.view",
     "bills.manage",
+    
+    "vendors.view",
+    "po.view",
+    "budget.view",
     "assets.view_all",
     "assets.scan",
     "inventory.view",
@@ -96,6 +124,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "requests.create",
     "complaints.create",
   ],
+  
+  
   [ROLES.PROCURER]: [
     "requests.create",
     "requests.view_all",
@@ -104,9 +134,18 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "assets.scan",
     "assets.labels",
     "inventory.view",
+    "inventory.reorder",
     "prices.view",
+    "vendors.view",
+    "vendors.manage",
+    "po.view",
+    "po.create",
+    "grn.receive",
+    "delivery.record",
   ],
-  [ROLES.VENDOR]: [],
+  
+  
+  [ROLES.VENDOR]: ["po.own_view", "po.own_respond", "delivery.create"],
 });
 
 export const roleDefaults = (role) => ROLE_PERMISSIONS[role] ?? [];

@@ -7,6 +7,7 @@ import { ALL_ROLES, DEFAULT_ROLE, ROLES, USER_STATUS } from "../../constants/rol
 import { restoreToUser, returnAllFromUser } from "../assets/stock.js";
 import { handOffWorkOrders } from "../work-orders/work-order.service.js";
 import { handOffBills } from "../bills/bill.service.js";
+import { closeVendorPortal, handOffOrders } from "../procurement/po.service.js";
 import { can } from "../../lib/permissions.js";
 import { notifyPermission } from "../../lib/notify.js";
 import { EFFECT, roleDefaults } from "../../constants/permissions.js";
@@ -159,6 +160,9 @@ export async function update(id, data = {}, actor) {
   const dropsBills = deactivating || (movingRole && !(await stillHas(id, data.role, "bills.manage")));
   
   
+  const dropsOrders = deactivating || (movingRole && !(await stillHas(id, data.role, "po.create")));
+  
+  
   if (deactivating && cacheEnabled && !(await cacheStatus()).ok) {
     throw new ApiError(503, "Can't reach Redis right now, so their sessions can't be ended. Try again in a moment.");
   }
@@ -166,6 +170,8 @@ export async function update(id, data = {}, actor) {
   let returned = { assets: 0, seats: 0 };
   let handedBackJobs = 0;
   let handedBackBills = 0;
+  let handedBackOrders = 0;
+  let portalClosed = null;
   let orphaned = { team: 0, successorName: null, invites: 0 };
   const user = await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
@@ -182,6 +188,10 @@ export async function update(id, data = {}, actor) {
     if (handedOff) orphaned = await handOffManagerWork(tx, id, currentUserId);
     if (dropsWork) handedBackJobs = await handOffWorkOrders(tx, id, currentUserId);
     if (dropsBills) handedBackBills = await handOffBills(tx, id, currentUserId);
+    if (dropsOrders) handedBackOrders = await handOffOrders(tx, id, currentUserId);
+    
+    
+    if (deactivating || (movingRole && data.role !== ROLES.VENDOR)) portalClosed = await closeVendorPortal(tx, id);
     
     if (deactivating) returned = await returnAllFromUser(tx, id, currentUserId);
     
@@ -203,6 +213,8 @@ export async function update(id, data = {}, actor) {
   if (handedOff) await bump(TAG.REQUESTS, TAG.TEAM_INVITES);
   if (handedBackJobs) await bump(TAG.WORK_ORDERS);
   if (handedBackBills) await bump(TAG.BILLS);
+  if (handedBackOrders) await bump(TAG.ORDERS);
+  if (portalClosed) await bump(TAG.VENDORS, TAG.ORDERS);
   if (returned.assets || returned.seats) await bump(TAG.INVENTORY);
   
   
@@ -223,6 +235,16 @@ export async function update(id, data = {}, actor) {
       title: `${what} back with accounts`,
       body: `${current.name} ${deactivating ? "was deactivated" : "changed role"}, so ${handedBackBills === 1 ? "the bill they raised needs" : "the bills they raised need"} somebody to carry on.`,
       link: "/bills",
+      actorId: currentUserId,
+    });
+  }
+  if (handedBackOrders) {
+    const what = handedBackOrders === 1 ? "A purchase order is" : `${handedBackOrders} purchase orders are`;
+    await notifyPermission("po.create", {
+      kind: "request",
+      title: `${what} nobody's now`,
+      body: `${current.name} ${deactivating ? "was deactivated" : "changed role"}, so ${handedBackOrders === 1 ? "the order they raised needs" : "the orders they raised need"} somebody to carry on.`,
+      link: "/procurements",
       actorId: currentUserId,
     });
   }
@@ -315,17 +337,27 @@ export async function remove(id, currentUserId) {
     prisma.assetHistory.count({ where: { toUserId: id } }),
   ]);
 
-  const [raised, approved, invoices, photos, contacts, gaveSeats, ...trail] = await Promise.all([
+  const [raised, approved, invoices, photos, contacts, gaveSeats, poRaised, poApproved, vendorFor, vendorsAdded, budgetsMade, dispatches, goodsIn, ...trail] =
+    await Promise.all([
     prisma.bill.count({ where: { raisedById: id } }),
     prisma.bill.count({ where: { approvedById: id } }),
     prisma.billAttachment.count({ where: { uploadedById: id } }),
     prisma.complaintAttachment.count({ where: { uploadedById: id } }),
     prisma.repairContact.count({ where: { createdById: id } }),
     prisma.licenseSeat.count({ where: { assignedById: id } }),
+    
+    prisma.purchaseOrder.count({ where: { raisedById: id } }),
+    prisma.purchaseOrder.count({ where: { approvedById: id } }),
+    prisma.vendor.count({ where: { userId: id } }),
+    prisma.vendor.count({ where: { createdById: id } }),
+    prisma.budget.count({ where: { createdById: id } }),
+    prisma.delivery.count({ where: { filledById: id } }),
+    prisma.grn.count({ where: { receivedById: id } }),
     prisma.requestTimeline.count({ where: { eventById: id } }),
     prisma.complaintTimeline.count({ where: { eventById: id } }),
     prisma.workOrderTimeline.count({ where: { eventById: id } }),
     prisma.billTimeline.count({ where: { eventById: id } }),
+    prisma.poTimeline.count({ where: { eventById: id } }),
     prisma.assetHistory.count({ where: { eventById: id } }),
   ]);
   const entries = trail.reduce((n, c) => n + c, 0);
@@ -348,6 +380,13 @@ export async function remove(id, currentUserId) {
     [invoices, one(invoices, "invoice copy they filed", "invoice copies they filed")],
     [photos, one(photos, "photo they uploaded", "photos they uploaded")],
     [contacts, one(contacts, "repair contact they added", "repair contacts they added")],
+    [poRaised, one(poRaised, "purchase order they raised", "purchase orders they raised")],
+    [poApproved, one(poApproved, "purchase order they approved", "purchase orders they approved")],
+    [vendorFor, one(vendorFor, "vendor who signs in with this account", "vendors who sign in with this account")],
+    [vendorsAdded, one(vendorsAdded, "vendor they added", "vendors they added")],
+    [budgetsMade, one(budgetsMade, "budget they created", "budgets they created")],
+    [dispatches, one(dispatches, "dispatch they filled in", "dispatches they filled in")],
+    [goodsIn, one(goodsIn, "goods receipt in their name", "goods receipts in their name")],
     [entries, one(entries, "entry in the history with their name on it", "entries in the history with their name on them")],
   ]
     .filter(([n]) => n > 0)

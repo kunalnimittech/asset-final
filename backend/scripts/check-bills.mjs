@@ -6,6 +6,7 @@
 
 
 
+import { env } from "../src/config/env.js";
 import { prisma } from "../src/lib/prisma-client.js";
 import * as users from "../src/modules/users/user.service.js";
 
@@ -75,6 +76,12 @@ async function main() {
 
   const asset = await prisma.asset.findFirst({ where: { assignedToId: { not: null } }, select: { id: true, assetNo: true } });
   if (!asset) throw new Error("no assigned asset in the dev database to test against");
+
+  
+  
+  const owedBefore = (
+    await prisma.bill.findMany({ where: { assetId: asset.id, status: { in: ["Draft", "Awaiting approval", "Approved"] } }, select: { grandTotal: true } })
+  ).reduce((n, b) => n + Number(b.grandTotal), 0);
 
   const admin = await signIn("admin@dev.local");
   const acc = await signIn("accounts@dev.local");
@@ -156,7 +163,7 @@ async function main() {
   check("a parts line keeps its own HSN", bill?.lines?.find((l) => l.kind === "parts")?.hsnSac === "8473");
   check("a service line defaults to SAC 998713", bill?.lines?.find((l) => l.kind === "visit")?.hsnSac === "998713");
   check("their invoice number is kept", bill?.vendorInvoiceNo === "TSC/2026/0042");
-  check("the bill names us as the one billed", bill?.billedTo?.name?.includes("NimitTech"));
+  check(`the bill names us as the one billed (${env.company.name})`, bill?.billedTo?.name === env.company.name, `got ${bill?.billedTo?.name}`);
 
   
   console.log(ns + "their invoice, filed against the asset");
@@ -227,7 +234,8 @@ async function main() {
   const onAsset = (await call(acc, "GET", `/bills/asset/${asset.id}`)).data;
   check("the bill shows on its asset", (onAsset?.bills ?? []).some((b) => b.id === billId));
   check("paid adds up to the grand total", onAsset?.paid === 4130, `got ${onAsset?.paid}`);
-  check("nothing is left pending", onAsset?.pending === 0, `got ${onAsset?.pending}`);
+  
+  check(`this run leaves nothing pending${owedBefore ? ` (${owedBefore} was already owed on it)` : ""}`, onAsset?.pending === owedBefore, `got ${onAsset?.pending}`);
   check("the job is out of the queue once billed", !((await call(acc, "GET", "/bills/queue")).data ?? []).some((j) => j.id === woId));
 
   
@@ -280,10 +288,18 @@ async function main() {
 
   
   console.log("\nwhen the accountant is switched off");
-  const beforeOff = await prisma.bill.count({ where: { raisedById: accountant.id, status: { in: ["Draft", "Awaiting approval", "Approved", "Rejected"] } } });
+  const LIVE_BILL = ["Draft", "Awaiting approval", "Approved", "Rejected"];
+  const theirs = await prisma.bill.findMany({ where: { raisedById: accountant.id, status: { in: LIVE_BILL } }, select: { id: true } });
   await users.update(accountant.id, { status: "Inactive" }, (await prisma.user.findFirst({ where: { email: "admin@dev.local" }, select: { id: true } })).id);
-  const orphan = await prisma.bill.count({ where: { raisedById: null, status: { in: ["Draft", "Awaiting approval", "Approved", "Rejected"] } } });
-  check(`their ${beforeOff} unfinished bill(s) were handed back to accounts`, orphan >= beforeOff, `${orphan} unowned`);
+
+  
+  
+  const told = await prisma.billTimeline.count({
+    where: { billId: { in: theirs.map((b) => b.id) }, event: { startsWith: "Back with accounts" } },
+  });
+  check(`their ${theirs.length} unfinished bill(s) were handed back to accounts`, told >= theirs.length, `${told} of ${theirs.length} say so`);
+  const stillNamed = await prisma.bill.count({ where: { id: { in: theirs.map((b) => b.id) }, raisedById: accountant.id } });
+  check("and they are still named as the one who raised them", stillNamed === theirs.length, `${stillNamed} of ${theirs.length}`);
   await users.update(accountant.id, { status: "Active" }, (await prisma.user.findFirst({ where: { email: "admin@dev.local" }, select: { id: true } })).id);
 
   

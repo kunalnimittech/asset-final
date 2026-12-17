@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Asset kharidna (procurement) — plan (approval ke liye)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.55 "Segoe UI", system-ui, sans-serif; color: #14161b; margin: 0; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 8px; padding-top: 10px; border-top: 1px solid #e3e6eb; }
+  h3 { font-size: 14px; margin: 16px 0 6px; }
+  h4 { font-size: 13px; margin: 12px 0 4px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 4px 0; }
+  .sub { color: #5b6170; margin-bottom: 14px; }
+  .lead { background: #f3f6ff; border-left: 4px solid #1f5eff; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+  .warn { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; border-radius: 6px; }
+  .ok { background: #f0fdf4; border-left: 4px solid #15803d; padding: 10px 14px; border-radius: 6px; }
+  .ask { background: #fdf4ff; border-left: 4px solid #a21caf; padding: 10px 14px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid #e3e6eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f6f8; font-size: 12px; }
+  code { font: 12px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 4px; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .box { border: 1.5px solid #9aa1ad; border-radius: 8px; padding: 8px 10px; min-width: 104px; text-align: center; background: #fff; }
+  .box b { display: block; }
+  .box small { color: #5b6170; }
+  .box.blue { border-color: #1f5eff; background: #f3f6ff; }
+  .box.green { border-color: #15803d; background: #f0fdf4; }
+  .box.amber { border-color: #d97706; background: #fffbeb; }
+  .box.red { border-color: #b91c1c; background: #fef2f2; }
+  .box.purple { border-color: #a21caf; background: #fdf4ff; }
+  .box.grey { border-color: #c4cad4; background: #fafbfc; color: #5b6170; }
+  .num { display: inline-block; background: #14161b; color: #fff; border-radius: 10px; font-size: 10px; padding: 0 6px; margin-right: 4px; vertical-align: 1px; }
+  .arrow { font-size: 18px; color: #686f7c; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .who .box { min-width: 0; text-align: left; }
+  .two { display: flex; gap: 14px; align-items: stretch; margin: 10px 0; }
+  .card { flex: 1; border: 1.5px solid #c4cad4; border-radius: 10px; padding: 10px 12px; background: #fafbfc; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; }
+  .card.b { border-color: #1f5eff; background: #f3f6ff; }
+  .card.g { border-color: #15803d; background: #f0fdf4; }
+  .card.r { border-color: #b91c1c; background: #fef2f2; }
+  .mock { border: 1.5px solid #c4cad4; border-radius: 10px; padding: 12px; background: #fafbfc; font-size: 12px; flex: 1; }
+  .mock .ttl { font-weight: 600; margin-bottom: 8px; }
+  .mock .f { border: 1px solid #c4cad4; border-radius: 6px; background: #fff; padding: 5px 8px; margin: 4px 0 8px; color: #5b6170; }
+  .mock .seg { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+  .mock .seg span { border: 1px solid #c4cad4; border-radius: 14px; padding: 3px 10px; background: #fff; }
+  .mock .seg span.on { background: #14161b; color: #fff; border-color: #14161b; }
+  .mock .btn { display: inline-block; background: #1f5eff; color: #fff; border-radius: 6px; padding: 5px 12px; }
+  .mock .row { border-bottom: 1px dashed #c4cad4; padding: 5px 0; display: flex; justify-content: space-between; }
+  .pill { display: inline-block; border: 1px solid #c4cad4; border-radius: 12px; padding: 1px 8px; font-size: 11px; background: #fff; }
+  .page-break { break-before: page; }
+  .lane { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .lane .nm { font-weight: 600; font-size: 12px; color: #5b6170; text-align: right; }
+  .lane .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .new { background: #15803d; color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; vertical-align: 2px; }
+  .mine { background: #a21caf; color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Asset kharidna — pura plan</h1>
+<p class="sub">NimitTech Assets &middot; 17 Dec 2026 &middot; <b>Abhi bana nahi hai</b> — padh ke approve karo, phir code shuru hoga.</p>
+
+<p class="lead"><b>Ek line mein:</b> aaj app sirf <b>jo stock pehle se hai</b> usko baant sakti hai. Stock khatam hua to kahani wahin ruk jaati hai — "Awaiting stock" likh ke baith jaati hai, aur <b>kharidne ka kaam app ke bahar</b> WhatsApp aur phone pe hota hai. Yeh plan us khaali jagah ko bharta hai: <b>maang → purchase order → admin ka budget → accountant ki copy → vendor → delivery → receive → stock → wahi purani request puri</b>. Pura circle, app ke andar.</p>
+
+<p><span class="mine">M</span> is nishaan wali cheezein <b>maine khud se add ki hain</b> — aapne nahi kahi thi. Har ek pe <b>haan/na</b> bol dena, bina maange kuch nahi banega.</p>
+
+<h2>1. Abhi kahan ruk jaata hai</h2>
+
+<p>Aaj ka safar yahan tak hi hai:</p>
+
+<div class="flow">
+  <div class="box blue"><b>Employee</b><small>request bhejta hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b>Admin</b><small>manager chunta hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b>Manager</b><small>stock se de do?</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b>Asset manager</b><small>"Awaiting stock"</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box red"><b>DEAD END</b><small>yahan app khatam</small></div>
+</div>
+
+<table>
+  <tr><th>Cheez</th><th>Aaj kya hai</th><th>Dikkat</th></tr>
+  <tr><td>Stock khatam</td><td>Request <code>Awaiting stock</code> pe atak jaati hai, asset manager ke Inventory page pe dikhti hai</td><td>Aage koi button hi nahi. Kharidna app ke bahar hota hai</td></tr>
+  <tr><td>Purchase order</td><td>Hai hi nahi</td><td>Kis vendor ko, kitne ka, kab — kahin likha nahi jaata</td></tr>
+  <tr><td>Vendor</td><td><code>vendor</code> role <b>banaa hua hai par khaali hai</b> — zero permissions, zero page. Setup ke description mein "vendors" likha hai, table nahi hai</td><td>Vendor login to kar lega, usse dikhega kuch bhi nahi</td></tr>
+  <tr><td>Procurements page</td><td>Sidebar mein menu hai, page khaali placeholder hai (<code>procurements.jsx</code> &rarr; "Phase 1")</td><td>Khulta hai, kuch hota nahi</td></tr>
+  <tr><td>Budget</td><td>Kahin nahi</td><td>Admin ko pata hi nahi chalta is saal kitna kharch ho gaya</td></tr>
+  <tr><td>Bills</td><td>Sirf <b>repair ke</b> bills (<code>bill</code> table, work order se juda hua)</td><td>Kharidne ka bill rakhne ki jagah nahi — jabki table lagbhag taiyaar hai</td></tr>
+  <tr><td>"Kam stock"</td><td><code>low</code> flag hai, par woh sirf tab sach hai jab <b>kisi ne maanga ho</b></td><td>"3 laptop bache hain, 2 aur mangwa lo" — yeh app kabhi nahi bolegi</td></tr>
+  <tr><td>Maal aaya</td><td>Asset manager serial number haath se type karta hai, seedha employee ko de deta hai</td><td>Kis vendor se aaya, kis bill pe, kitne ka — kuch record nahi. Asset ka <code>purchaseCost</code> khaali reh jaata hai</td></tr>
+</table>
+
+<h2>2. Nayi kahani — ek nazar mein</h2>
+
+<p>Chhe log, chaudah kadam. Har box ke aage uska number hai — <b>1 se 14</b> tak follow karo.</p>
+
+<div class="lane"><div class="nm">Employee</div><div class="bar">
+  <div class="box blue"><b><span class="num">1</span>Request</b><small>mujhe laptop chahiye</small></div>
+  <div class="arrow">&middot;&middot;&middot;</div>
+  <div class="box green"><b><span class="num">14</span>Mil gaya</b><small>request Fulfilled</small></div>
+</div></div>
+
+<div class="lane"><div class="nm">Manager</div><div class="bar">
+  <div class="box blue"><b><span class="num">2</span>Review</b><small>stock mein hai kya?</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b><span class="num">3</span>Nahi hai</b><small>asset manager ko bhejo</small></div>
+</div></div>
+
+<div class="lane"><div class="nm">Asset mgr</div><div class="bar">
+  <div class="box amber"><b><span class="num">4</span>Buy list</b><small>kya kya kam hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box purple"><b><span class="num">5</span>PO banao</b><small>vendor + rate</small></div>
+  <div class="arrow">&middot;&middot;&middot;</div>
+  <div class="box green"><b><span class="num">12</span>Receive</b><small>ginti + halat</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b><span class="num">13</span>Stock</b><small>serial, QR, warranty</small></div>
+</div></div>
+
+<div class="lane"><div class="nm">Admin</div><div class="bar">
+  <div class="box purple"><b><span class="num">6</span>PO pass</b><small>+ budget lagao</small></div>
+  <div class="arrow">&middot;&middot;&middot;</div>
+  <div class="box purple"><b><span class="num">8</span>Copy pass</b><small>haan, itna kharch</small></div>
+</div></div>
+
+<div class="lane"><div class="nm">Accountant</div><div class="bar">
+  <div class="box purple"><b><span class="num">7</span>Purchase copy</b><small>kya kharid rahe hain</small></div>
+  <div class="arrow">&middot;&middot;&middot;</div>
+  <div class="box purple"><b><span class="num">15</span>Invoice + payment</b><small>vendor ka bill</small></div>
+</div></div>
+
+<div class="lane"><div class="nm">Vendor</div><div class="bar">
+  <div class="box blue"><b><span class="num">9</span>PO mila</b><small>accept / reject</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b><span class="num">10</span>Dispatch</b><small>truck no, LR, invoice</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b><span class="num">11</span>Pahunch gaya?</b><small>status dekhta hai</small></div>
+</div></div>
+
+<p class="warn"><b>Dhyan do:</b> kadam <b>15</b> (vendor ka asli invoice aur payment) delivery ke <b>baad</b> aata hai, isiliye uska number 14 ke baad hai. Kadam <b>7</b> wali "purchase copy" asli invoice nahi hai — woh <i>hamari apni</i> copy hai ki hum kya kharid rahe hain, kitne ka. Dono alag cheezein hain, neeche kadam 7&ndash;8 mein khol ke samjhaya hai.</p>
+
+<h2>3. Kadam-dar-kadam, poora detail</h2>
+
+<h3>1&ndash;3. Maang banti hai</h3>
+<p>Yeh hissa <b>aaj bhi kaam karta hai</b>, sirf ek cheez jud rahi hai.</p>
+<ul>
+  <li>Employee request bhejta hai &rarr; admin manager chunta hai &rarr; manager <b>To review</b> page pe dekhta hai.</li>
+  <li>Manager ke paas teen rastey hain (aaj bhi): <b>stock se de do</b>, <b>asset manager se mangwao</b>, ya <b>reject</b> karo.</li>
+  <li><b>Naya:</b> jab manager "mangwao" dabata hai, woh line ab seedhe asset manager ki <b>Buy list</b> pe chali jaati hai — ek maang (demand) ban ke, jiske saath ye likha rehta hai: kiske liye, kis request ka, kitna, kab chahiye.</li>
+  <li><b>Naya <span class="mine">M</span>:</b> manager ko request ke timeline pe <b>aage ka hissa bhi dikhega</b> — "PO-2627-0012 bana, vendor: Rashi Peripherals, 24 Dec tak aayega". Aaj manager ko bhejne ke baad andhera ho jaata hai; usko baar baar poochna padta hai.</li>
+</ul>
+
+<h3>4. Buy list — asset manager ko kya kam dikhta hai</h3>
+<p>Asset manager ka naya pehla page. Teen jagah se bharta hai:</p>
+<div class="who">
+  <div class="box amber"><b>A. Maang se</b><small>manager ne jo mangwaya, jo request abhi tak "Awaiting stock" pe hai</small></div>
+  <div class="box amber"><b>B. Reorder level se <span class="mine">M</span></b><small>har product pe ek "kam se kam itna hona chahiye" number. Usse neeche gira = list mein</small></div>
+  <div class="box amber"><b>C. Haath se</b><small>asset manager khud line add kar sakta hai, bina kisi request ke (jaise naye joinee ke liye pehle se)</small></div>
+</div>
+
+<p><b>Reorder level <span class="mine">M</span></b> — yeh meri salah hai, aapne nahi kaha tha. Aaj "low" ka matlab hai "kisi ne maanga aur stock nahi tha", yaani <b>der ho chuki hai</b>. Reorder level ulta kaam karta hai: product pe likh do "Dell Latitude &mdash; kam se kam 5", jaise hi available 5 se neeche aaya, asset manager ki ghanti bajegi aur line Buy list mein aa jaayegi, <b>kisi ke maangne se pehle</b>. Do nayi cheezein product pe: <code>reorderLevel</code> (kitne pe alert) aur <code>reorderQty</code> (ek baar mein kitne mangwane hain).</p>
+
+<div class="two">
+  <div class="mock">
+    <div class="ttl">Buy list &mdash; asset manager</div>
+    <div class="seg"><span class="on">Sab (12)</span><span>Request se (7)</span><span>Reorder (5)</span><span>PO ban chuka (3)</span></div>
+    <div class="row"><span><b>Dell Latitude 3420</b> &mdash; 4 chahiye<br><small>2 request se (Rohit, Neha) &middot; 2 reorder</small></span><span class="pill">chuno</span></div>
+    <div class="row"><span><b>MS Office 365</b> &mdash; 3 seat<br><small>1 request se &middot; licence</small></span><span class="pill">chuno</span></div>
+    <div class="row"><span><b>Logitech mouse</b> &mdash; 10<br><small>reorder: 2 bache, 10 mangwao</small></span><span class="pill">chuno</span></div>
+    <div class="row"><span style="color:#5b6170"><b>HP 15s</b> &mdash; 2<br><small>pehle se PO-2627-0009 pe hai</small></span><span class="pill">locked</span></div>
+    <div style="margin-top:10px"><span class="btn">Chuni hui 3 lines ka PO banao</span></div>
+  </div>
+</div>
+
+<p class="ok"><b>Yeh zaroori kyun hai:</b> das employee ne alag alag din laptop maanga — hum das PO nahi banayenge. Buy list sab ko <b>ek product ke neeche jodti hai</b>, phir ek PO jaata hai "10 laptop". Aur jab maal aayega to app ko yaad hai ki <b>un dus mein se kiske liye kaunsa</b> tha.</p>
+
+<h3>5. Purchase order (PO) banana &mdash; asset manager</h3>
+<ul>
+  <li>Ek PO = <b>ek vendor</b>. Do vendor chahiye to do PO.</li>
+  <li>Lines: product, kitna, kya rate, GST %, HSN code. <b>Rate asset manager daalta hai</b> &mdash; vendor ne jo quote diya. Product ka apna price sirf default ke taur pe bharta hai, badla ja sakta hai.</li>
+  <li>GST ka hisaab <b>wahi engine</b> jo repair bills mein already chal raha hai: vendor ka state hamara state = CGST + SGST; doosra state = IGST; GST number nahi hai = GST zero, aur zabardasti nahi laga sakte.</li>
+  <li>Upar: expected date, maal kahan aayega (office ka address), vendor ko note.</li>
+  <li>Save = <code>Draft</code>. Bhejo = <code>Awaiting approval</code>, admin ki ghanti bajti hai.</li>
+</ul>
+
+<h3>6. Admin &mdash; PO pass karo aur budget lagao</h3>
+<p>Admin ko ek screen pe dikhega: kya kharid rahe hain, kiske liye (<b>kaunsi request</b> is PO ke peeche hai), kitna total, kaunsa vendor.</p>
+<ul>
+  <li><b>Budget chuno:</b> admin ek budget head chunta hai, jaise "FY 2026&ndash;27 &mdash; IT hardware". Screen pe turant dikhta hai: <b>kitna tha, kitna lag chuka, kitna bachega</b>.</li>
+  <li><b>Approve</b> &rarr; PO <code>Approved</code> ho jaata hai, paisa us budget pe <b>commit</b> ho jaata hai (kharch nahi hua, par rok liya gaya).</li>
+  <li><b>Reject</b> &rarr; reason ke saath asset manager ko wapas. Jo requests peeche judi hain woh <code>Awaiting stock</code> pe hi rahengi, aur manager ko note jaayega &mdash; taki woh employee ko sach bata sake.</li>
+  <li><b>Budget kam pad raha hai <span class="mine">M</span>:</b> laal warning &mdash; "is budget mein sirf &#8377;40,000 bacha hai, PO &#8377;62,000 ka hai". Admin phir bhi approve kar sakta hai, par usse <b>reason likhna padega</b> aur PO pe "over budget" ka thappa lag jaayega. Rok nahi lagayi, kyunki asli zindagi mein kabhi kabhi kharidna hi padta hai &mdash; par chhupega nahi.</li>
+</ul>
+
+<h3 class="page-break">7&ndash;8. Accountant ki "purchase copy", phir admin ka doosra pass</h3>
+<p>Aapne kaha tha: "accountant creates a copy of what we purchase, then sends it back to admin, admin passes the bill". Yeh wahi kadam hai.</p>
+<ul>
+  <li>PO approve hote hi accountant ko ghanti jaati hai.</li>
+  <li>Accountant PO ke upar se ek <b>purchase copy</b> banata hai &mdash; line by line, HSN, GST, total. 90% apne aap bhar jaayega PO se; accountant freight, packing, discount, round-off jod sakta hai.</li>
+  <li>Admin ko <b>wapas</b> jaati hai &rarr; admin <b>pass</b> karta hai &rarr; tabhi PO vendor ko jaata hai.</li>
+  <li>Admin ne pass nahi kiya to PO vendor ke paas <b>jaayega hi nahi</b> &mdash; yahi is kadam ka matlab hai.</li>
+</ul>
+
+<div class="two">
+  <div class="card b">
+    <h4>PURCHASE COPY &mdash; kadam 7 (delivery se pehle)</h4>
+    <p style="margin:0"><b>Hamari</b> copy, ki hum kya kharid rahe hain aur kitne ka. Accountant banata hai, admin pass karta hai. Isse paisa tay hota hai. Vendor ne abhi kuch bheja nahi hai.</p>
+  </div>
+  <div class="card g">
+    <h4>VENDOR INVOICE &mdash; kadam 15 (delivery ke baad)</h4>
+    <p style="margin:0"><b>Vendor ka</b> asli tax invoice, jo maal ke saath aata hai. Uska invoice number, uski date, uska GST. Isse payment hoti hai.</p>
+  </div>
+</div>
+
+<p class="warn"><b>Main dono alag rakhna chahta hoon <span class="mine">M</span>, ek nahi.</b> Kyunki jab maal aayega to teen number milane padte hain &mdash; <b>PO</b> (kya mangwaya), <b>receive</b> (kya aaya), <b>invoice</b> (kiska paisa maang raha hai). Agar sirf ek hi document hoga to "60 ka order, 58 aaya, bill 60 ka" wala khel kabhi pakda nahi jaayega. Yeh teen-tarfa milan (3-way match) hi puri purchase accounting ki jaan hai. Section 4 mein detail.</p>
+
+<p><b>Bani banayi cheez ka faida:</b> yeh dono documents <b>wahi <code>bill</code> table</b> use karenge jo abhi repair bills ke liye chal rahi hai. Usme pehle se hai: party ka naam/GSTIN/state, taxMode, lines with HSN + GST, attachments (ImageKit), timeline, Draft &rarr; Awaiting approval &rarr; Approved &rarr; Paid, aur teen permissions (dekho / banao-pay karo / approve karo). Hume sirf teen column jodne hain: <code>kind</code> (repair / purchase-copy / purchase), <code>purchaseOrderId</code>, <code>vendorId</code>. <b>Pura billing module dobara nahi banega.</b></p>
+
+<h3>9&ndash;11. Vendor ka hissa</h3>
+<p>Aapne saaf kaha: vendor dashboard chahiye, aur hataana nahi hai. Par saath hi &mdash; har vendor app pe nahi aayega. Dono ka intezaam:</p>
+
+<div class="two">
+  <div class="card b">
+    <h4>App wala vendor <span class="pill">portal ON</span></h4>
+    <ul style="margin:0 0 0 16px">
+      <li>Login karta hai, apne PO dekhta hai</li>
+      <li><b>Accept</b> / <b>Reject</b> (reason ke saath) / <b>nayi date</b> propose karta hai</li>
+      <li>Dispatch bharta hai: transporter, <b>truck/vehicle number</b>, LR number, kitne box, dispatch date, pahunchne ki date, invoice number + date, invoice ki photo/PDF</li>
+      <li>Dekhta hai: <b>asset manager ne receive kiya ya nahi</b>, kitna accept hua, kitna reject</li>
+      <li>Dekhta hai: bill approve hua, payment hui ya nahi</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Bina app wala vendor <span class="pill">portal OFF</span></h4>
+    <ul style="margin:0 0 0 16px">
+      <li>Usko PO <b>PDF/WhatsApp</b> pe bhejenge, jaise aaj bhejte hain</li>
+      <li>Phone pe baat hoti hai: "bhej diya, gaadi number UP32 AB 1234"</li>
+      <li><b>Asset manager wahi dispatch form khud bharta hai</b> vendor ki taraf se</li>
+      <li>Us entry pe thappa lagta hai: <b>"Asset manager ne vendor ki taraf se bhara"</b> + kiska naam, kab</li>
+      <li>Baad mein vendor app pe aa gaya to purani entries waise hi rahengi, thappe ke saath</li>
+    </ul>
+  </div>
+</div>
+
+<p>Vendor ko <b>kya nahi dikhega</b>: doosre vendor, inventory, employees, complaints, work orders, budget, hamara koi aur data. Sirf <b>apne</b> PO, apni delivery, apne bill ka status. Yeh vendor role ki permission list se tay hoga, screen chhupane se nahi &mdash; server khud mana karega.</p>
+
+<div class="two">
+  <div class="mock">
+    <div class="ttl">Vendor dashboard &mdash; Rashi Peripherals</div>
+    <div class="seg"><span class="on">Naye PO (2)</span><span>Dispatch baaki (1)</span><span>Raaste mein (1)</span><span>Pahunch gaya (8)</span><span>Payment (3)</span></div>
+    <div class="row"><span><b>PO-2627-0012</b> &mdash; &#8377;2,48,000<br><small>10 &times; Dell Latitude 3420 &middot; 24 Dec tak chahiye</small></span><span class="pill">Accept / Reject</span></div>
+    <div class="row"><span><b>PO-2627-0010</b> &mdash; &#8377;18,400<br><small>accept kiya 14 Dec &middot; dispatch baaki</small></span><span class="pill">Dispatch bharo</span></div>
+    <div class="row"><span><b>PO-2627-0007</b><br><small>UP32 AB 1234 &middot; LR 88213 &middot; 3 box</small></span><span class="pill">Raaste mein</span></div>
+    <div class="row"><span><b>PO-2627-0004</b><br><small>12 mein se 12 accept &middot; bill approved</small></span><span class="pill">Payment baaki</span></div>
+  </div>
+  <div class="mock">
+    <div class="ttl">Dispatch bharo &mdash; PO-2627-0010</div>
+    <div class="f">Transporter / courier</div>
+    <div class="f">Gaadi number (truck no.)</div>
+    <div class="f">LR / docket number</div>
+    <div class="f">Kitne box / packet</div>
+    <div class="f">Kab bheja &mdash; kab pahunchega</div>
+    <div class="f">Apna invoice number + date</div>
+    <div class="f">Invoice ki photo ya PDF &mdash; upload</div>
+    <div class="f">Kitna bhej rahe ho (line by line)</div>
+    <div><span class="btn">Dispatch confirm karo</span></div>
+    <p style="margin:8px 0 0;color:#5b6170">Yahi form asset manager ko bhi dikhta hai, un vendors ke liye jo app pe nahi hain.</p>
+  </div>
+</div>
+
+<h3>12. Asset manager receive karta hai (GRN)</h3>
+<p>Maal gate pe aaya. Asset manager <b>ginta hai aur halat dekhta hai</b> &mdash; yahi woh "verify" hai jo aapne kaha.</p>
+<ul>
+  <li>Har line pe teen number: <b>kitna aaya</b>, <b>kitna theek</b> (accept), <b>kitna kharab/kam</b> (reject) + reason.</li>
+  <li>Challan/invoice ki photo attach (agar vendor ne nahi dali).</li>
+  <li><b>Aadha maal bhi chalega:</b> 10 mangwaye, 6 aaye &rarr; PO <code>Partly received</code> pe chala jaata hai, baaki 4 abhi bhi pending. Baad mein doosri delivery aayegi to usi PO pe judegi.</li>
+  <li>Kuch kharab nikla &rarr; vendor ko ghanti: "2 piece damaged, replacement bhejo". Reject hua maal <b>stock mein nahi aayega</b>, aur <b>uska paisa bhi nahi</b> banega.</li>
+  <li>Har receive ka apna number: <code>GRN-2627-0001</code>. Ek PO ke do-teen GRN ho sakte hain.</li>
+</ul>
+
+<h3>13. Stock banta hai &mdash; yeh sabse zaroori kadam hai</h3>
+<p>GRN post karte hi app <b>khud</b> asset bana deti hai. Asset manager ko dobara kahin kuch nahi likhna.</p>
+<div class="flow">
+  <div class="box green"><b>GRN post</b><small>6 laptop accept</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>6 asset bane</b><small>In stock</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Serial + QR</b><small>barcode apne aap</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Cost + warranty</b><small>PO ke rate se, vendor ke mahine se</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>History</b><small>"PO-0012 se aaya"</small></div>
+</div>
+<ul>
+  <li>Serial number asset manager line by line type karta hai (ya ek baar mein paste &mdash; ek line mein ek serial). Repeat serial pe saaf error: "yeh serial pehle se hai, asset NT-xxxx pe".</li>
+  <li><code>purchaseCost</code> PO ke rate se bharta hai, <code>purchasedOn</code> GRN ki date se, <code>warrantyTill</code> vendor ke warranty mahine se &mdash; <b>yeh teeno aaj khaali reh jaate hain</b>, isiliye warranty claim ke waqt pata nahi chalta.</li>
+  <li>Software ho to: licence ban jaata hai, seats total set ho jaate hain, licence key GRN mein daal sakte hain.</li>
+  <li>QR label turant print ho sakta hai &mdash; labels page pehle se hai.</li>
+</ul>
+
+<h3>14. Circle poora &mdash; wahi purani request khatam hoti hai</h3>
+<p class="ok">Yeh is pure plan ka <b>asli maqsad</b> hai. Stock bana nahi ki app ko yaad aata hai: "in 6 laptops mein se 2 to Rohit aur Neha ke liye the". Woh request lines turant <b>assign karne layak</b> ho jaati hain, asset manager ek click mein de deta hai, request <code>Fulfilled</code> hoti hai, employee aur manager dono ki ghanti bajti hai.</p>
+<div class="flow">
+  <div class="box blue"><b>Rohit ki request</b><small>Awaiting stock, 20 din se</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box purple"><b>PO-2627-0012</b><small>us line se juda</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Maal aaya</b><small>GRN post</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>"Assign karo"</b><small>asset manager ko dikha</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Fulfilled</b><small>Rohit ko ghanti</small></div>
+</div>
+<p>Yeh jod (PO line &harr; request line) hi woh cheez hai jo aaj nahi hai. Isi ke bina maal aa to jaayega, par kisi ko yaad nahi rahega ki <b>kiske liye</b> aaya tha.</p>
+
+<h3>15. Paisa &mdash; vendor ka invoice aur payment</h3>
+<ul>
+  <li>Accountant vendor ka <b>asli tax invoice</b> entry karta hai (ya vendor ne upload kar diya to wahi utha leta hai).</li>
+  <li>App teeno number <b>saath saath</b> dikhati hai &mdash; agla section.</li>
+  <li>Match theek &rarr; admin ke paas approve ke liye &rarr; accountant payment karta hai (mode + reference), bilkul jaise repair bills mein aaj hota hai.</li>
+  <li>Payment hote hi budget pe paisa "commit" se "kharch" ban jaata hai.</li>
+  <li>Vendor apne dashboard pe dekh leta hai: <b>approved</b> / <b>paid on 2 Jan</b> &mdash; phone karne ki zaroorat nahi.</li>
+</ul>
+
+<h2>4. Teen number ka milan (3-way match) <span class="mine">M</span></h2>
+<p>Yeh maine add kiya hai. Ek hi screen, teen column:</p>
+<table>
+  <tr><th>Line</th><th>PO ne kaha</th><th>Receive hua</th><th>Invoice maang raha</th><th>App kya bolegi</th></tr>
+  <tr><td>Dell Latitude</td><td>10 &times; &#8377;24,800</td><td>10 accept</td><td>10 &times; &#8377;24,800</td><td class="ok">Theek hai</td></tr>
+  <tr><td>Dell Latitude</td><td>10 &times; &#8377;24,800</td><td>8 accept, 2 damaged</td><td>10 &times; &#8377;24,800</td><td><b>2 ka paisa nahi banta</b> &mdash; &#8377;49,600 zyada</td></tr>
+  <tr><td>Mouse</td><td>10 &times; &#8377;450</td><td>10 accept</td><td>10 &times; &#8377;520</td><td><b>Rate badla</b> &mdash; &#8377;700 zyada. Admin decide kare</td></tr>
+  <tr><td>Freight</td><td>PO pe tha hi nahi</td><td>&mdash;</td><td>&#8377;1,200</td><td><b>Nayi line</b> &mdash; approve hone pe hi chalega</td></tr>
+</table>
+<p>Difference ho to bill <b>apne aap approve nahi hoga</b>. Accountant note likhega, admin dekh ke decide karega: paisa kaato, ya vendor se credit note maango, ya chhod do. Bina iske accounts aur store ke beech hamesha jhagda rehta hai.</p>
+
+<h2 class="page-break">5. PO ka status &mdash; poora chart</h2>
+<table>
+  <tr><th>#</th><th>Status</th><th>Kiske paas hai</th><th>Woh kya kar sakta hai</th></tr>
+  <tr><td>1</td><td><code>Draft</code></td><td>Asset manager</td><td>Lines badlo, vendor badlo, bhejo, delete karo</td></tr>
+  <tr><td>2</td><td><code>Awaiting approval</code></td><td>Admin</td><td>Budget lagao &rarr; approve, ya reason ke saath reject</td></tr>
+  <tr><td>3</td><td><code>Approved</code></td><td>Accountant</td><td>Purchase copy banao</td></tr>
+  <tr><td>4</td><td><code>Copy with admin</code></td><td>Admin</td><td>Copy pass karo ya wapas bhejo</td></tr>
+  <tr><td>5</td><td><code>With vendor</code></td><td>Vendor</td><td>Accept, reject, ya nayi date maango</td></tr>
+  <tr><td>6</td><td><code>Accepted</code></td><td>Vendor</td><td>Dispatch bharo</td></tr>
+  <tr><td>7</td><td><code>Dispatched</code></td><td>Asset manager</td><td>Receive karo (GRN)</td></tr>
+  <tr><td>8</td><td><code>Partly received</code></td><td>Asset manager</td><td>Baaki ka wait karo, ya short close</td></tr>
+  <tr><td>9</td><td><code>Received</code></td><td>Asset manager</td><td>Stock bana do</td></tr>
+  <tr><td>10</td><td><code>Closed</code></td><td>&mdash;</td><td>Stock ban gaya, bill paid, khatam</td></tr>
+  <tr><td>&mdash;</td><td><code>Rejected</code></td><td>Asset manager</td><td>Admin ne mana kiya. Badal ke dobara bhejo, ya chhod do</td></tr>
+  <tr><td>&mdash;</td><td><code>Cancelled</code></td><td>&mdash;</td><td>Vendor ko bhejne se pehle band kiya</td></tr>
+  <tr><td>&mdash;</td><td><code>Short closed</code></td><td>&mdash;</td><td>Aadha maal aaya, baaki ka intezaar chhod diya</td></tr>
+</table>
+<p>Har badlav timeline mein likha jaayega &mdash; kaun, kab, kya &mdash; bilkul jaise complaints, work orders aur bills mein aaj hota hai.</p>
+
+<h2>6. Nayi tables (database)</h2>
+<table>
+  <tr><th>Table</th><th>Kya rakhti hai</th><th>Khaas column</th></tr>
+  <tr><td><code>vendor</code> <span class="new">naya</span></td><td>Jisse kharidte hain</td><td>name, company, phone, email, address, state, gstin, pan, paymentTerms (advance / on delivery / 15 din / 30 din), leadTimeDays, warrantyMonths, <b>portalEnabled</b>, userId (login wala account, optional), status</td></tr>
+  <tr><td><code>budget</code> <span class="new">naya</span></td><td>Admin ka paisa</td><td>name, fyLabel, periodFrom, periodTo, categoryId (optional), allocated, status. <b>Kharcha store nahi hoga</b> &mdash; PO se gina jaayega, taki kabhi galat na ho</td></tr>
+  <tr><td><code>purchase_order</code> <span class="new">naya</span></td><td>Order khud</td><td>poNo, vendorId, status, budgetId, expectedDate, deliverTo, notes, taxMode, subTotal/cgst/sgst/igst/grandTotal, raisedById, approvedById, approvedAt, rejectReason, overBudgetReason</td></tr>
+  <tr><td><code>po_line</code> <span class="new">naya</span></td><td>PO ki ek line</td><td>poId, productId, quantity, rate, gstRate, hsnSac, amount, taxAmount, <b>qtyReceived</b>, <b>qtyRejected</b></td></tr>
+  <tr><td><code>po_demand</code> <span class="new">naya</span></td><td><b>PO line &harr; request line ka jod</b></td><td>poLineId, requestItemId, quantity. Yahi circle band karta hai (kadam 14)</td></tr>
+  <tr><td><code>delivery</code> <span class="new">naya</span></td><td>Vendor ne kya bheja</td><td>poId, challanNo, invoiceNo, invoiceDate, transporter, <b>vehicleNo</b>, lrNo, boxes, dispatchedOn, expectedOn, filledById, <b>onBehalf</b> (asset manager ne bhara)</td></tr>
+  <tr><td><code>delivery_line</code> <span class="new">naya</span></td><td>Kitna bheja, line by line</td><td>deliveryId, poLineId, quantity</td></tr>
+  <tr><td><code>delivery_attachment</code> <span class="new">naya</span></td><td>Challan / invoice ki photo</td><td>Bilkul <code>bill_attachment</code> jaisa &mdash; ImageKit, same pattern</td></tr>
+  <tr><td><code>grn</code> <span class="new">naya</span></td><td>Maal receive hua</td><td>grnNo, poId, deliveryId, receivedById, receivedOn, remarks, status</td></tr>
+  <tr><td><code>grn_line</code> <span class="new">naya</span></td><td>Ginti aur halat</td><td>grnId, poLineId, qtyAccepted, qtyRejected, rejectReason</td></tr>
+  <tr><td><code>po_timeline</code> <span class="new">naya</span></td><td>PO pe kya kya hua</td><td>Wahi dhancha jo <code>bill_timeline</code> ka hai</td></tr>
+  <tr><td><code>product</code> <span class="pill">badlegi</span></td><td>&mdash;</td><td><b>+ reorderLevel, + reorderQty</b></td></tr>
+  <tr><td><code>bill</code> <span class="pill">badlegi</span></td><td>&mdash;</td><td><b>+ kind</b> (repair / purchase-copy / purchase), <b>+ purchaseOrderId</b>, <b>+ vendorId</b>. Baaki sab waise ka waisa</td></tr>
+  <tr><td><code>asset</code> <span class="pill">badlegi</span></td><td>&mdash;</td><td><b>+ vendorId, + grnLineId</b> &mdash; taki har laptop bata sake "main kahan se, kis bill pe, kitne ka aaya"</td></tr>
+</table>
+<p class="warn"><b>Vendor aur repair contact alag rahenge.</b> Aaj <code>technician</code> table (code mein <code>RepairContact</code>) un logon ki hai jo <b>theek karte</b> hain. Vendor woh hai jisse <b>kharidte</b> hain &mdash; uske paas payment terms, lead time, warranty mahine jaise alag column hain. Ek hi aadmi dono ho sakta hai (jaise Dell) &mdash; to dono jagah entry rahegi, aur main dono ko aapas mein link kar dunga <span class="mine">M</span> taki asset ke page pe "kharida yahan se, repair bhi yahin se" ek saath dikhe.</p>
+
+<h2>7. Nayi permissions</h2>
+<table>
+  <tr><th>Key</th><th>Matlab</th><th>Default kiske paas</th></tr>
+  <tr><td><code>vendors.view</code></td><td>Vendor list dekho</td><td>Admin, asset manager, accountant, procurer</td></tr>
+  <tr><td><code>vendors.manage</code></td><td>Vendor add/edit, portal on-off</td><td>Admin, asset manager</td></tr>
+  <tr><td><code>po.view</code></td><td>Saare PO dekho</td><td>Admin, asset manager, accountant, procurer</td></tr>
+  <tr><td><code>po.create</code></td><td>PO banao aur bhejo</td><td>Admin, asset manager, procurer</td></tr>
+  <tr><td><code>po.approve</code></td><td>PO pass karo + budget lagao</td><td><b>Sirf admin</b></td></tr>
+  <tr><td><code>budget.view</code></td><td>Budget aur kharcha dekho</td><td>Admin, accountant</td></tr>
+  <tr><td><code>budget.manage</code></td><td>Budget banao / badlo</td><td><b>Sirf admin</b></td></tr>
+  <tr><td><code>grn.receive</code></td><td>Maal receive karo, stock banao</td><td>Admin, asset manager</td></tr>
+  <tr><td><code>delivery.record</code></td><td>Vendor ki taraf se dispatch bharo</td><td>Admin, asset manager</td></tr>
+  <tr><td><code>po.own_view</code></td><td><b>Sirf apne</b> PO dekho</td><td><b>Vendor</b></td></tr>
+  <tr><td><code>po.own_respond</code></td><td>Apna PO accept / reject karo</td><td><b>Vendor</b></td></tr>
+  <tr><td><code>delivery.create</code></td><td>Apni dispatch details bharo</td><td><b>Vendor</b></td></tr>
+</table>
+<p>Purchase ke bills ke liye <b>nayi permission nahi</b> &mdash; wahi teen chalengi jo aaj hain: <code>bills.view</code>, <code>bills.manage</code>, <code>bills.approve</code>. Aur jaise aaj hai, waise hi rahega: <b>accountant apna hi bill approve nahi kar sakta</b>.</p>
+
+<h3>Kis role ko kya naya milega</h3>
+<table>
+  <tr><th>Role</th><th>Naya kaam</th></tr>
+  <tr><td><b>Employee</b></td><td>Kuch naya nahi. Bas ab uski atki hui request <b>sach mein puri hoti hai</b>, aur usse dikhta hai "order ho gaya, 24 Dec tak"</td></tr>
+  <tr><td><b>Manager</b></td><td>Bhejne ke baad andhera khatam &mdash; request pe PO ka number, vendor aur date dikhegi</td></tr>
+  <tr><td><b>Asset manager</b></td><td>Buy list, PO banana, bina-app wale vendor ki dispatch bharna, maal receive karna, stock banana. <b>Sabse zyada kaam isi ka badhega</b></td></tr>
+  <tr><td><b>Admin</b></td><td>PO pass karna + budget lagana, purchase copy pass karna, vendor invoice approve karna, budget aur vendor master sambhalna</td></tr>
+  <tr><td><b>Accountant</b></td><td>Purchase copy banana, vendor invoice entry, teen-tarfa milan, payment</td></tr>
+  <tr><td><b>Vendor</b></td><td>Poora naya dashboard. Aaj zero hai</td></tr>
+  <tr><td><b>Technician</b></td><td>Kuch nahi. Repair ka kaam waise ka waisa</td></tr>
+  <tr><td><b>Procurer</b></td><td><b>Yahan sawaal hai</b> &mdash; neeche section 13, sawaal 1</td></tr>
+</table>
+
+<h2>8. Naye pages</h2>
+<table>
+  <tr><th>Page</th><th>Kiske liye</th><th>Kya hoga</th></tr>
+  <tr><td><code>/procurements</code> <span class="pill">aaj khaali hai</span></td><td>Admin, asset mgr, accountant, procurer</td><td>Saare PO ki list, status filter ke saath. Yahi khaali placeholder bharega</td></tr>
+  <tr><td><code>/procurements/new</code></td><td>Asset manager</td><td>Naya PO &mdash; vendor chuno, lines daalo, rate daalo</td></tr>
+  <tr><td><code>/procurements/:poId</code></td><td>Sab</td><td>PO ka pura safar: lines, budget, copy, delivery, GRN, bill, timeline</td></tr>
+  <tr><td><code>/buy-list</code></td><td>Asset manager</td><td>Kya kam hai, aur ek click mein PO</td></tr>
+  <tr><td><code>/budgets</code></td><td>Admin, accountant</td><td>Budget heads, kitna laga, kitna bacha</td></tr>
+  <tr><td><code>/vendors</code> (Setup ke andar)</td><td>Admin, asset manager</td><td>Vendor master, portal on-off</td></tr>
+  <tr><td><code>/my-orders</code></td><td><b>Vendor</b></td><td>Vendor ka dashboard</td></tr>
+  <tr><td><code>/my-orders/:poId</code></td><td><b>Vendor</b></td><td>Accept / reject / dispatch bharna</td></tr>
+  <tr><td><code>/inventory</code> <span class="pill">badlega</span></td><td>Asset manager</td><td>"Low" tab + reorder level set karne ki jagah</td></tr>
+  <tr><td><code>/bills</code> <span class="pill">badlega</span></td><td>Accountant, admin</td><td>Do tab: <b>Repair</b> aur <b>Purchase</b></td></tr>
+</table>
+
+<h2>9. Number series</h2>
+<p>Financial year ke hisaab se, jaise baaki jagah hai:</p>
+<ul>
+  <li>PO &rarr; <code>PO-2627-0001</code> &nbsp;(2627 = FY 2026&ndash;27)</li>
+  <li>GRN &rarr; <code>GRN-2627-0001</code></li>
+  <li>Vendor &rarr; <code>V-0001</code></li>
+  <li>Purchase bill &rarr; wahi bill series jo aaj chal rahi hai, bas <code>kind</code> alag</li>
+</ul>
+
+<h2 class="page-break">10. Agar aisa ho gaya to? (edge cases)</h2>
+<table>
+  <tr><th>Situation</th><th>App kya karegi</th></tr>
+  <tr><td>Admin ne PO reject kar diya</td><td>Asset manager ko reason ke saath wapas. Judi hui requests <code>Awaiting stock</code> pe hi rahengi, manager ko note jaayega</td></tr>
+  <tr><td>Budget khatam ho gaya</td><td>Laal warning + bacha hua paisa. Admin reason likh ke phir bhi approve kar sakta hai, PO pe "over budget" ka thappa lagega</td></tr>
+  <tr><td>Vendor ne PO reject kar diya</td><td>Asset manager ko ghanti. Ek click mein <b>wahi PO doosre vendor ke naam copy</b> ho jaayega &mdash; lines dobara nahi bharni padengi</td></tr>
+  <tr><td>Vendor ne date aage badha di</td><td>Nayi date propose hoti hai, asset manager haan/na karta hai, dono timeline pe likhega</td></tr>
+  <tr><td>10 mangwaye, 6 aaye</td><td><code>Partly received</code>. Baaki 4 pending. Doosri delivery usi PO pe judegi. Ya asset manager <b>short close</b> kar dega</td></tr>
+  <tr><td>Maal toota hua aaya</td><td>GRN pe reject + reason. Stock mein nahi aayega, paisa bhi nahi banega, vendor ko ghanti &mdash; "replacement bhejo"</td></tr>
+  <tr><td>Serial number pehle se hai</td><td>Saaf error: "yeh serial asset NT-xxxx pe pehle se hai". Aaj yeh "Internal server error" bolta tha &mdash; woh 15 Dec ko theek ho chuka hai</td></tr>
+  <tr><td>Invoice ka rate PO se alag</td><td>Teen-tarfa milan pakad lega, bill apne aap approve nahi hoga. Admin decide karega</td></tr>
+  <tr><td>Vendor band (inactive) kar diya</td><td>Naya PO nahi banega uska. Purane chalte rahenge, aur uska login band ho jaayega</td></tr>
+  <tr><td>Asset manager band kar diya</td><td>Uske Draft PO aur adhoore GRN admin ke paas chale jaayenge &mdash; bilkul jaise aaj accountant ke bills jaate hain</td></tr>
+  <tr><td>Accountant band kar diya</td><td>Adhoori purchase copies wapas accounts ke paas. Yeh aaj bhi aise hi chalta hai</td></tr>
+  <tr><td>Do bande ek hi cheez ka PO bana rahe hain</td><td>Buy list pe woh line <b>locked</b> dikhegi &mdash; "pehle se PO-2627-0009 pe hai"</td></tr>
+  <tr><td>Vendor ne app se pehle phone pe bhej diya</td><td>Asset manager uski taraf se dispatch bhar dega, thappe ke saath. Vendor baad mein wahi entry dekh lega</td></tr>
+  <tr><td>Maal aa gaya par PO banaya hi nahi tha</td><td>"Bina PO ka receive" &mdash; asset manager seedha stock bana sakta hai (aaj jaise). Par uspe nishaan lagega, aur admin ki report mein dikhega <span class="mine">M</span></td></tr>
+  <tr><td>Software licence ka PO</td><td>Maal nahi aata, key email pe aati hai. GRN pe "received" tick + licence key ka field. Seats wahin set ho jaayenge</td></tr>
+  <tr><td>Vendor advance maang raha hai</td><td><b>Yeh abhi plan mein nahi hai</b> &mdash; section 13, sawaal 5</td></tr>
+</table>
+
+<h2>11. Jo maine khud se joda <span class="mine">M</span> &mdash; haan ya na bol do</h2>
+<table>
+  <tr><th>#</th><th>Cheez</th><th>Kyun</th><th>Haan/Na</th></tr>
+  <tr><td>1</td><td><b>Reorder level</b> har product pe</td><td>Taki stock khatam hone se <b>pehle</b> pata chale, baad mein nahi</td><td></td></tr>
+  <tr><td>2</td><td><b>Purchase copy aur vendor invoice alag</b></td><td>Teen-tarfa milan ke bina paisa kabhi check nahi hoga</td><td></td></tr>
+  <tr><td>3</td><td><b>Teen-tarfa milan</b> ki screen</td><td>"60 ka order, 58 aaya, bill 60 ka" pakda jaaye</td><td></td></tr>
+  <tr><td>4</td><td><b>Budget over hone pe rok nahi, thappa</b></td><td>Asli zindagi mein kharidna padta hai &mdash; par chhupna nahi chahiye</td><td></td></tr>
+  <tr><td>5</td><td><b>Manager ko PO ka status dikhana</b></td><td>Bhejne ke baad ka andhera khatam ho</td><td></td></tr>
+  <tr><td>6</td><td><b>Aadhi delivery</b> (partly received)</td><td>Bina iske 6 aaye to 10 likhna padega &mdash; jhooth</td><td></td></tr>
+  <tr><td>7</td><td><b>Reject hua PO doosre vendor ko copy</b></td><td>Lines dobara bharna bekaar mehnat hai</td><td></td></tr>
+  <tr><td>8</td><td><b>Vendor &harr; repair contact link</b></td><td>Dell se kharida bhi, Dell hi theek bhi karta hai</td><td></td></tr>
+  <tr><td>9</td><td><b>"Bina PO ka receive" pe nishaan</b></td><td>Chhota saman bina PO aa jaata hai &mdash; rokna nahi, par ginti mein rahe</td><td></td></tr>
+  <tr><td>10</td><td><b>Asset pe vendor aur GRN ka link</b></td><td>Warranty claim ke waqt "kahan se aaya tha" turant pata chale</td><td></td></tr>
+</table>
+
+<h2>12. Kis order mein banega</h2>
+<table>
+  <tr><th>Phase</th><th>Kya</th><th>Iske baad kya chalne lagega</th></tr>
+  <tr><td><b>1</b></td><td>Vendor master + budget + PO banana + admin ka approve</td><td>Order app ke andar likha jaane lagega. Vendor ko abhi bhi WhatsApp pe bhejna padega</td></tr>
+  <tr><td><b>2</b></td><td>Accountant ki purchase copy + admin ka doosra pass</td><td>Paisa pass hue bina PO aage nahi badhega</td></tr>
+  <tr><td><b>3</b></td><td><b>Vendor dashboard</b> + dispatch + asset manager ka "vendor ki taraf se"</td><td>Vendor khud update karega. Phone karna band</td></tr>
+  <tr><td><b>4</b></td><td><b>GRN + stock banna + request ka circle band hona</b></td><td>Yeh sabse bada faida hai &mdash; atki hui requests sach mein khatam hongi</td></tr>
+  <tr><td><b>5</b></td><td>Vendor invoice + teen-tarfa milan + payment</td><td>Purchase accounting poori</td></tr>
+  <tr><td><b>6</b></td><td>Reorder level + buy list automation + vendor ki performance</td><td>App khud bolegi "yeh mangwa lo"</td></tr>
+</table>
+<p class="warn"><b>Ek salah:</b> agar aapko jaldi faida chahiye to <b>Phase 4 ko Phase 2 se pehle</b> kar sakte hain &mdash; yaani PO bana, admin ne pass kiya, aur seedha maal receive karke stock ban gaya. Paisa wala hissa (copy, invoice, payment) baad mein. Aise 1 &rarr; 4 ke baad hi <b>atki hui requests chalne lagengi</b>, jo abhi sabse badi dikkat hai. Aap boliye &mdash; flow ke order mein banayein ya faayde ke order mein.</p>
+
+<h2>13. Mujhe aapse yeh poochna hai</h2>
+<div class="ask">
+<ol>
+  <li><b>Procurer role ka kya karein?</b> App mein <code>procurer</code> role pehle se hai (requests dekh sakta hai, assets manage kar sakta hai, prices dekh sakta hai) aur Procurements ka menu bhi usi ke liye khula hai. Par aapne kaha "asset manager PO raise karega". To &mdash; (a) procurer hata dein, asset manager hi sab kare, (b) dono rakhein, dono PO bana sakein, ya (c) procurer sirf PO banaye aur asset manager sirf maal receive kare?</li>
+  <li><b>Budget kitna detail chahiye?</b> (a) Saal ka ek total, (b) category ke hisaab se (IT hardware, software, furniture), ya (c) department ke hisaab se? Main <b>(b)</b> ki salah dunga &mdash; simple hai aur kaam ka hai.</li>
+  <li><b>Chhote PO ke liye bhi admin chahiye?</b> &#8377;2,000 ka mouse bhi admin ke paas jaayega? Main kehta hoon ek limit rakho &mdash; jaise &#8377;10,000 se neeche asset manager khud approve kar le. Aapka kya kehna hai?</li>
+  <li><b>Purchase copy har PO pe zaroori hai?</b> Ya sirf badi amount pe? Chhoti kharid pe yeh kadam kaam slow kar dega.</li>
+  <li><b>Advance payment chahiye?</b> Bahut vendor pehle paisa maangte hain. Abhi plan mein nahi hai. Chahiye to batao &mdash; phir PO pe "advance %" aur ek alag payment entry jodni padegi.</li>
+  <li><b>Maal kahan aata hai?</b> Hamesha office mein, ya kabhi seedha employee ke paas? Agar seedha jaata hai to GRN ka tarika thoda alag hoga.</li>
+  <li><b>Bade PO pe do sign chahiye?</b> Jaise &#8377;1 lakh se upar admin ke saath ek aur aadmi ka approve. Abhi plan mein sirf admin hai.</li>
+  <li><b>Software licence key</b> &mdash; GRN mein daalenge ya accountant invoice ke saath daalega?</li>
+</ol>
+</div>
+
+<h2>14. Ek line mein poora plan</h2>
+<p class="lead"><b>Manager</b> ne kaha "stock nahi hai" &rarr; <b>asset manager</b> ki buy list bhari &rarr; usne <b>PO</b> banaya &rarr; <b>admin</b> ne budget laga ke pass kiya &rarr; <b>accountant</b> ne kharid ki copy banayi &rarr; <b>admin</b> ne woh bhi pass ki &rarr; PO <b>vendor</b> ko gaya &rarr; vendor ne accept kiya aur truck number ke saath bhej diya (ya asset manager ne uski taraf se bhar diya) &rarr; <b>asset manager</b> ne gin ke receive kiya &rarr; <b>stock ban gaya</b>, serial aur QR ke saath &rarr; <b>wahi purani request puri ho gayi</b> &rarr; <b>accountant</b> ne vendor ka bill milaya aur paisa diya.</p>
+
+<p class="sub" style="margin-top:18px">Yeh plan padh ke batao &mdash; kya theek hai, kya hataana hai, section 13 ke aathon sawaal ka jawab, aur section 11 ki das cheezon pe haan/na. Approve hone ke baad hi code shuru hoga.</p>
+
+</body>
+</html>

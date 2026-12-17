@@ -41,7 +41,7 @@ const MAX_QTY = 50;
 const MAX_UNITS = 25; 
 const TTL = 600; 
 const TAGS_LIST = [TAG.REQUESTS, TAG.USERS];
-const TAGS_DETAIL = [TAG.REQUESTS, TAG.USERS, TAG.INVENTORY];
+const TAGS_DETAIL = [TAG.REQUESTS, TAG.USERS, TAG.INVENTORY, TAG.ORDERS];
 
 const seesAll = (user) => can(user, "requests.view_all") || can(user, "requests.route") || can(user, "requests.review");
 
@@ -137,6 +137,22 @@ const detailSelect = {
       },
       assets: { select: { id: true, assetNo: true, barcode: true, serialNumber: true }, orderBy: { id: "asc" } },
       seats: { where: { revokedOn: null }, select: { id: true, license: { select: { id: true, expiresOn: true } } } },
+      
+      
+      demands: {
+        orderBy: { id: "desc" },
+        select: {
+          quantity: true,
+          poLine: {
+            select: {
+              qtyReceived: true,
+              po: {
+                select: { id: true, poNo: true, status: true, expectedDate: true, vendor: { select: { id: true, name: true } } },
+              },
+            },
+          },
+        },
+      },
     },
   },
   timeline: { orderBy: { eventTime: "asc" }, select: { id: true, event: true, eventTime: true, eventBy: { select: { id: true, name: true } } } },
@@ -160,12 +176,25 @@ async function loadDetail(id) {
   ]);
   return {
     ...r,
-    items: r.items.map((i) => ({
+    items: r.items.map(({ demands, ...i }) => ({
       ...i,
       given: i.assets.length + i.seats.length,
       
       available: stock[i.product.id] ?? 0,
       units: inStock.filter((a) => a.productId === i.product.id).slice(0, MAX_UNITS).map(({ productId: _p, ...a }) => a),
+      
+      
+      orders: demands
+        .filter((d) => !["Cancelled", "Rejected"].includes(d.poLine.po.status))
+        .map((d) => ({
+          id: d.poLine.po.id,
+          poNo: d.poLine.po.poNo,
+          status: d.poLine.po.status,
+          expectedDate: d.poLine.po.expectedDate,
+          vendor: d.poLine.po.vendor.name,
+          quantity: d.quantity,
+          received: d.poLine.qtyReceived,
+        })),
     })),
   };
 }
@@ -173,7 +202,7 @@ async function loadDetail(id) {
 
 export async function getById(id, user) {
   const requestId = toId(id, "Request");
-  const r = await cached(`requests:detail:v3:${requestId}`, TTL, () => loadDetail(requestId), { tags: TAGS_DETAIL });
+  const r = await cached(`requests:detail:v4:${requestId}`, TTL, () => loadDetail(requestId), { tags: TAGS_DETAIL });
   const manager = r?.reportingTo?.id === user.id;
   
   if (!r || (!seesAll(user) && r.requestedBy.id !== user.id && !manager)) throw ApiError.notFound("Request not found");

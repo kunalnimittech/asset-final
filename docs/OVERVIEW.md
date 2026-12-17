@@ -1,6 +1,6 @@
 # NimitTech Assets — how the whole thing works
 
-15 Dec 2026 · Written for anyone picking this project up, including future you.
+17 Dec 2026 · Written for anyone picking this project up, including future you.
 Plain English. Diagrams are plain text so they never break.
 
 Other docs: [USER-ROLE-LIFECYCLE.md](USER-ROLE-LIFECYCLE.md) (who can do what, step by step),
@@ -16,7 +16,8 @@ A company buys laptops, monitors and software. This app keeps track of:
 - **who has what right now** (assets),
 - **what is broken and who is fixing it** (complaints),
 - **who is allowed to do what** (roles and permissions),
-- **what a repair cost and whether it has been paid** (bills).
+- **what a repair cost and whether it has been paid** (bills),
+- **what we have ordered, from whom, and whether it has arrived** (purchasing).
 
 ---
 
@@ -61,7 +62,7 @@ an admin can add or remove permissions for one person (see §7).
 | Procurer | Buying side; sees everything and prices |
 | Technician | Does the jobs handed to them as work orders. Cannot see complaints |
 | Accountant | Bills what a repair cost, attaches the invoice, pays it once an admin approves |
-| Vendor | Nothing yet — the role exists, the work for it doesn't |
+| Vendor | Sees their own orders, accepts or declines them, fills their own dispatch. Nothing of ours |
 
 ---
 
@@ -98,11 +99,39 @@ This is the map worth remembering. Arrows mean "points at".
                        └───────────┘         └────────────┘
 ```
 
+And when the shelf is empty, that same line reaches across to the buying side:
+
+```
+    ┌───────────┐                                 ┌──────────┐
+    │   LINE    │                                 │  BUDGET  │
+    │ "Awaiting │                                 └────┬─────┘
+    │  stock"   │                                      │ paid out of
+    └─────┬─────┘                                      ▼
+          │  is promised          ┌──────────┐   ┌───────────────┐
+          │  quantity N      ┌───▶│ PO LINE  │◀──│ PURCHASE ORDER│
+          └──────────────────┘    └────┬─────┘   └───────┬───────┘
+                 (po_demand)           │                 │ placed with
+                                 counted in              ▼
+                                       │           ┌──────────┐
+                                       ▼           │  VENDOR  │
+                                 ┌──────────┐      └────┬─────┘
+                                 │ GRN LINE │           │ fills
+                                 └────┬─────┘           ▼
+                                      │ creates   ┌──────────┐
+                                      ▼           │ DISPATCH │
+                                 ┌──────────┐     └──────────┘
+                                 │  ASSET   │
+                                 │"In stock"│
+                                 └──────────┘
+```
+
 **The one sentence version:** a **request** asks for a **product**; filling it
 hands over an **asset** (hardware) or a **licence seat** (software) to a
-**user**; when that breaks, the user raises a **complaint**, off which an admin
-raises a **work order** for whoever fixes it; if an outsider did the fixing, a
-**bill** records what they charged; every step writes a **notification**.
+**user**; if there is none, a **purchase order** buys it from a **vendor**
+against a **budget**, and `po_demand` remembers which line it was bought for;
+when that breaks, the user raises a **complaint**, off which an admin raises a
+**work order** for whoever fixes it; if an outsider did the fixing, a **bill**
+records what they charged; every step writes a **notification**.
 
 ---
 
@@ -314,7 +343,105 @@ to keep than to replace.
 
 ---
 
-## 10. Speed: how reading works
+## 10. Buying it in the first place
+
+Section 6 ends badly on purpose: if a manager forwards a line and the shelf is
+empty, the request used to sit at **Awaiting stock** forever, because the buying
+happened on WhatsApp. This is the part that was missing.
+
+```
+  Request line forwarded: "nothing left on the shelf"
+        │
+        ▼
+  [Buy list]  ← two sources merged into one screen
+        │        what people asked for  +  what is under its keep level
+        │
+   asset manager picks rows, sets quantities, raises one order
+        ▼
+    [Draft] ──send for approval──▶ [Awaiting approval]
+                                          │
+                              admin picks a budget
+                              ┌───────────┴───────────┐
+                              ▼                       ▼
+                        [Approved]               [Rejected]
+                              │                   (everyone waiting
+                   admin sends it out              behind it is told)
+                              ▼
+                      [With vendor]
+                              │
+            ┌─────────────────┼─────────────────┐
+            ▼                 ▼                 ▼
+       [Accepted]      proposes a date      [Rejected]
+            │           (we decide)         (with a reason)
+      they fill the dispatch: transporter, vehicle no, LR, boxes
+            ▼
+      [Dispatched]
+            │
+    asset manager counts it in: good / rejected / serials
+            ▼
+  [Partly received] ──▶ [Received] ──▶ [Closed]
+            │
+      accepted units become assets at "In stock", carrying the
+      order's rate as their cost, the vendor, and the vendor's warranty
+            │
+      the requester, their manager and the restock crew are told
+            ▼
+      hand it over from the request — and §6 finally finishes
+```
+
+**The one table that makes the whole thing work** is `po_demand`: a join between
+a PO line and a request line, with a quantity. Ten people asking for a laptop
+become **one order for ten**, and the app still knows which two were whose. That
+is what lets the request close by itself when the goods land.
+
+**Budgets are counted, never deducted.** No column stores what has been spent.
+Every figure on the budgets screen is tallied from the orders that point at it:
+Approved through Received is *committed*, Closed is *spent*. So cancelling an
+order gives the money back on its own, with no reconciliation step to forget.
+
+**Over budget is a stamp, not a wall.** Real purchasing sometimes has to go
+through. An admin can approve past the line, but they must write why, and that
+reason stays on the order forever. It goes through; it does not hide.
+
+**Vendors who are not on the app.** Plenty of suppliers will never log in. The
+same dispatch form is therefore fillable by the asset manager, and the row is
+stamped `onBehalf` with who actually typed it. The record never pretends the
+vendor filled it.
+
+**A vendor sees their own orders and nothing else.** That is enforced in
+`po.service.js`'s `getById`, which takes a vendor branch: another vendor's order
+404s, and the budget, the approver, the over-budget reason, the timeline and the
+bills are stripped out of their own. Hiding the buttons would not have been
+enough.
+
+**Counting goods in is strict on purpose:**
+
+| What | The rule |
+| --- | --- |
+| Good + rejected | Can never be more than what is still due |
+| Anything rejected | Needs a written reason |
+| Hardware serials | Exactly as many as were accepted, or none at all |
+| A repeated serial | Refused — it is already an asset |
+| Software | A licence key and the seats, created together |
+
+New stock lands at **In stock**, never assigned to anybody. Handing it over is
+still the request's own job (`requests.assignFromStock`), so there is one way a
+thing reaches a person, not two.
+
+**GST is the same engine as the bills.** It was pulled out of
+`bill.service.js` into `lib/gst.js` precisely so an order and a bill can never
+disagree: same three cases, same paise arithmetic, same rule that no GSTIN means
+no GST and it cannot be forced.
+
+**Still to come** (the plan in `procurement.pdf` has them, the code does not):
+the accountant's purchase copy, the vendor's tax invoice, and the three-way
+match of order against goods against invoice. Until then the chain runs
+Approved → sent → With vendor, and the copy step slots in between later — so
+nothing can get stuck waiting for it.
+
+---
+
+## 11. Speed: how reading works
 
 Every list is read through Redis first:
 
@@ -339,7 +466,7 @@ delete.
 
 ---
 
-## 11. Where it still breaks — read this before changing things
+## 12. Where it still breaks — read this before changing things
 
 Honest list. Nothing here is a surprise; it is what to watch out for.
 
@@ -397,7 +524,7 @@ Honest list. Nothing here is a surprise; it is what to watch out for.
 
 ---
 
-## 12. Where the code lives
+## 13. Where the code lives
 
 ```
 backend/src/
@@ -407,6 +534,7 @@ backend/src/
   modules/       one folder per thing, each with routes + service
                  users · roles · products · requests · assets
                  complaints · work-orders · repair · bills · permissions
+                 vendors · budgets · procurement (po, delivery, grn)
                  notifications · counts · docs
   routes/index.js  mounts every module under /api
 

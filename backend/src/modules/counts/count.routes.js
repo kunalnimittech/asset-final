@@ -20,6 +20,11 @@ const LIVE_WORK = ["Open", "In progress", "On hold"];
 
 const LIVE_BILLS = ["Draft", "Awaiting approval", "Approved", "Rejected"];
 
+
+const LIVE_ORDERS = ["Draft", "Awaiting approval", "Approved", "Rejected", "With vendor", "Accepted", "Dispatched", "Partly received", "Received"];
+
+const VENDOR_ORDERS = ["With vendor", "Accepted", "Dispatched", "Partly received"];
+
 const router = Router();
 
 router.get("/", requireAuth, async (req, res) => {
@@ -34,12 +39,18 @@ router.get("/", requireAuth, async (req, res) => {
   const keepsBills = can(user, "bills.manage");
   const approvesBills = can(user, "bills.approve");
   const seesBills = keepsBills || approvesBills || can(user, "bills.view");
+  
+  const raisesOrders = can(user, "po.create");
+  const approvesOrders = can(user, "po.approve");
+  const seesOrders = raisesOrders || approvesOrders || can(user, "grn.receive") || can(user, "po.view");
+  
+  const isVendor = can(user, "po.own_view");
 
   const counts = await cached(
-    `counts:v4:${user.id}:${[routes, restocks, manager, allWork, ownWork, seesBills, keepsBills, approvesBills].map(Number).join("")}`,
+    `counts:v5:${user.id}:${[routes, restocks, manager, allWork, ownWork, seesBills, keepsBills, approvesBills, seesOrders, raisesOrders, approvesOrders, isVendor].map(Number).join("")}`,
     TTL,
     async () => {
-      const [approvals, review, inventory, workOrders, bills, unread] = await Promise.all([
+      const [approvals, review, inventory, workOrders, bills, orders, vendorOrders, unread] = await Promise.all([
         
         routes
           ? prisma.assetRequest.count({ where: { OR: [{ status: "Submitted" }, { status: "In review", reportingToId: null }] } })
@@ -66,12 +77,31 @@ router.get("/", requireAuth, async (req, res) => {
         seesBills
           ? prisma.bill.count({ where: approvesBills && !keepsBills ? { status: "Awaiting approval" } : { status: { in: LIVE_BILLS } } })
           : 0,
+        
+        
+        seesOrders
+          ? prisma.purchaseOrder.count({ where: approvesOrders && !raisesOrders ? { status: "Awaiting approval" } : { status: { in: LIVE_ORDERS } } })
+          : 0,
+        
+        isVendor
+          ? prisma.purchaseOrder.count({ where: { status: { in: VENDOR_ORDERS }, vendor: { userId: user.id, portalEnabled: true } } })
+          : 0,
         prisma.notification.groupBy({ by: ["kind"], where: { userId: user.id, readAt: null }, _count: { _all: true } }),
       ]);
       const unreadOf = (kind) => unread.find((u) => u.kind === kind)?._count._all ?? 0;
-      return { approvals, review, inventory, "work-orders": workOrders, bills, complaints: unreadOf("complaint"), requests: unreadOf("request") };
+      return {
+        approvals,
+        review,
+        inventory,
+        "work-orders": workOrders,
+        bills,
+        procurements: orders,
+        "my-orders": vendorOrders,
+        complaints: unreadOf("complaint"),
+        requests: unreadOf("request"),
+      };
     },
-    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS, TAG.BILLS] },
+    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS, TAG.BILLS, TAG.ORDERS] },
   );
 
   res.json(counts);

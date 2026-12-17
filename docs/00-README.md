@@ -75,6 +75,7 @@ Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali 
 | — | [DEPLOY.md](DEPLOY.md) | Vercel deploy steps (English) |
 
 **PDFs (approval ke liye bane the — ab purane hain):**
+- `procurement.pdf` — **asset kharidne ka pura plan (17 Dec). Ab bana hua hai** (buy list, PO, budget, vendor, dispatch, receive → stock, vendor dashboard). Plan me likhi do cheezein abhi baaki hain: accountant ki purchase copy aur vendor ka tax invoice, aur teen-taraf ka milaan (PO ↔ maal ↔ bill). Source: `procurement.html`.
 - `overview.pdf` — iteration 1 ki snapshot (30 Nov). **Outdated:** usme "Requested / Waiting for Approval" wala purana flow hai, sessions Redis me nahi likha hai, Manager role nahi hai. Aaj ka flow → file 06 + 15.
 - `permissions.pdf` — permission-based access ka plan, **abhi bana nahi, approval pending**. Dhyan: isme 6 roles hain (Manager column nahi); "Manager alag role?" wala sawaal ab decide ho chuka hai — haan, alag role hai (migration `20261204090000_manager_role`).
 

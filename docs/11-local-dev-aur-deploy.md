@@ -17,6 +17,7 @@ Pehli baar setup:
  cd backend
  npm run db:deploy             # tables + catalog (LOCAL DB pe, kyunki .env local hai)
  npm run dev:seed              # 8 test accounts + licences + hardware + 5 requests (har stage ka ek)
+ npm run dev:procurement       # 3 vendors (teeno tax case), ek budget, keep levels — kharidna chalane ke liye
  npm run dev
 ```
 `npm run dev:seed -- --reset` = local data saaf karke dobara seed (catalog + roles bache rehte hain).
@@ -36,7 +37,8 @@ Pehli baar setup:
 | procurer@dev.local | Procurer |
 | technician@dev.local | Technician |
 | assets@dev.local | Asset manager |
-| vendor@dev.local | Vendor |
+| accounts@dev.local | Accountant |
+| vendor@dev.local | Vendor (`dev:procurement` ke baad Sharma Computers ke order dikhte hain) |
 
 Login page pe neeche dashed box me har role ka button — ek click me us role se login.
 
@@ -85,6 +87,9 @@ Login page pe neeche dashed box me har role ka button — ek click me us role se
 | `npm run dev:seed` / `-- --reset` | test accounts + demo data (sirf localhost DB) |
 | `npm run dev:fresh` | saaf shuruaat: accounts + stock, koi request nahi |
 | `npm run db:seed-demo` / `-- --remove` | sirf demo licences + hardware |
+| `npm run dev:bills` | repair bills ka sample data |
+| `npm run dev:procurement` / `-- --remove` | vendors + budget + keep levels; vendor@dev.local ka portal yahin on hota hai |
+| `npm run dev:check-procurement` | kharidne ki poori chain ka test (68 check, sirf localhost DB) |
 
 **Galti mat karna:** `npx prisma generate` akela mat chalao — `npm run db:generate` chalao.
 

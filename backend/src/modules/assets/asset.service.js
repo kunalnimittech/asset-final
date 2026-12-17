@@ -213,14 +213,22 @@ export async function revokeSeat(seatIdParam) {
 
 export function stockLevels() {
   return cached(
-    "inventory:levels",
+    "inventory:levels:v2",
     TTL,
     async () => {
       const [products, available, assignedHw, seatsUsed, waiting] = await Promise.all([
         prisma.product.findMany({
           where: { status: "Active" },
           orderBy: [{ categoryId: "asc" }, { subcategoryId: "asc" }, { brand: "asc" }],
-          select: { id: true, brand: true, productName: true, subcategory: { select: { name: true } }, category: { select: { kind: true } } },
+          select: {
+            id: true,
+            brand: true,
+            productName: true,
+            reorderLevel: true,
+            reorderQty: true,
+            subcategory: { select: { name: true } },
+            category: { select: { kind: true } },
+          },
         }),
         availability(),
         prisma.asset.groupBy({ by: ["productId"], where: { status: HW_STATUS.ASSIGNED }, _count: { _all: true } }),
@@ -240,10 +248,19 @@ export function stockLevels() {
         .map((p) => {
           const avail = available[p.id] ?? 0;
           const want = wanted[p.id] ?? 0;
-          return { product: p, available: avail, inUse: inUse[p.id] ?? 0, waiting: want, low: want > avail || (avail === 0 && (inUse[p.id] ?? 0) > 0) };
+          
+          const under = p.reorderLevel > 0 ? Math.max(0, p.reorderLevel - avail) : 0;
+          return {
+            product: p,
+            available: avail,
+            inUse: inUse[p.id] ?? 0,
+            waiting: want,
+            under,
+            low: want > avail || under > 0 || (avail === 0 && (inUse[p.id] ?? 0) > 0),
+          };
         })
         
-        .filter((r) => r.available || r.inUse || r.waiting);
+        .filter((r) => r.available || r.inUse || r.waiting || r.product.reorderLevel);
     },
     { tags: [TAG.INVENTORY, TAG.REQUESTS, TAG.CATALOG] },
   );

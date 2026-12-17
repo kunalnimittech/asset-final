@@ -4,6 +4,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { env } from "../../config/env.js";
+import { GST_DEFAULT, TAX_MODES, TAX_MODE_LABEL, clean, moneyFields, num, suggestTaxMode, text, toPaise, toRupees, totals } from "../../lib/gst.js";
 import { deleteFile, folderPath, slug, uploadFile } from "../../lib/imagekit.js";
 import { DOCUMENT_TYPES } from "../../middleware/upload.js";
 
@@ -30,17 +31,11 @@ const LINE_LABEL = Object.freeze({
 });
 
 
-export const TAX_MODES = Object.freeze({ INTRA: "intra", INTER: "inter", NONE: "none" });
-const TAX_MODE_LABEL = Object.freeze({
-  intra: "CGST + SGST (same state)",
-  inter: "IGST (other state)",
-  none: "No GST (unregistered)",
-});
+export { TAX_MODES, suggestTaxMode };
 
 export const PAYMENT_MODES = Object.freeze(["Bank transfer", "UPI", "Cheque", "Cash", "Card"]);
 
 
-const GST_DEFAULT = 18;
 const REPAIR_SAC = "998713";
 
 
@@ -72,45 +67,6 @@ function toId(value, what = "Bill") {
   return id;
 }
 
-const text = (v) => (typeof v === "string" ? v.trim() : "");
-const clean = (v) => text(v) || null;
-
-
-
-
-
-const toPaise = (v) => Math.round(Number(v) * 100);
-const toRupees = (p) => Number((p / 100).toFixed(2));
-const num = (v) => (v === null || v === undefined ? null : Number(v));
-
-
-function totals(lines, taxMode) {
-  const priced = lines.map((l) => {
-    const amountP = Math.round(Number(l.quantity) * toPaise(l.rate));
-    const gstRate = taxMode === TAX_MODES.NONE ? 0 : Number(l.gstRate);
-    return { ...l, amountP, gstRate, taxP: Math.round((amountP * gstRate) / 100) };
-  });
-
-  const subTotal = priced.reduce((sum, l) => sum + l.amountP, 0);
-  const tax = priced.reduce((sum, l) => sum + l.taxP, 0);
-
-  
-  
-  const cgst = taxMode === TAX_MODES.INTRA ? Math.floor(tax / 2) : 0;
-  const sgst = taxMode === TAX_MODES.INTRA ? tax - cgst : 0;
-  const igst = taxMode === TAX_MODES.INTER ? tax : 0;
-
-  return { priced, subTotal, cgst, sgst, igst, grandTotal: subTotal + cgst + sgst + igst };
-}
-
-
-export function suggestTaxMode(party) {
-  if (!text(party?.gstin)) return TAX_MODES.NONE;
-  const ours = text(env.company.state).toLowerCase();
-  const theirs = text(party?.state).toLowerCase();
-  if (!ours || !theirs) return TAX_MODES.INTRA;
-  return ours === theirs ? TAX_MODES.INTRA : TAX_MODES.INTER;
-}
 
 
 
@@ -352,14 +308,6 @@ const lineRows = (priced) =>
     gstRate: l.gstRate,
     taxAmount: toRupees(l.taxP),
   }));
-
-const moneyFields = (t) => ({
-  subTotal: toRupees(t.subTotal),
-  cgst: toRupees(t.cgst),
-  sgst: toRupees(t.sgst),
-  igst: toRupees(t.igst),
-  grandTotal: toRupees(t.grandTotal),
-});
 
 function readInvoice(body) {
   const vendorInvoiceNo = clean(body.vendorInvoiceNo);

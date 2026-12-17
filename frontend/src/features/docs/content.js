@@ -8,6 +8,8 @@ import {
   Package,
   ReceiptIndianRupee,
   ScanQrCode,
+  ShoppingCart,
+  Truck,
   Users,
   UsersRound,
   Wrench,
@@ -358,6 +360,157 @@ export const TOPICS = [
       },
       { note: "Serial number na pata ho to khaali chhod sakte ho — baad me Assets page se bhar dena." },
       { links: [{ to: "/inventory", label: "Inventory" }] },
+    ],
+  },
+
+  
+  {
+    id: "kharidna",
+    title: "Kharidna — order dena",
+    blurb: "Stock me nahi hai? Buy list se order banao, admin paisa deta hai, maal aata hai, stock ban jaata hai.",
+    Icon: ShoppingCart,
+    who: "Asset manager, Procurer, Admin, Accountant",
+    audience: ["asset_manager", "procurer", "admin", "accountant"],
+    permissions: ["po.view", "po.create", "po.approve", "grn.receive", "vendors.view", "budget.view"],
+    blocks: [
+      {
+        p: "Pehle yahan ek deewar thi. Manager ne kaha \"stock me nahi hai\", line \"Awaiting stock\" pe ruk gayi, aur aage ka kaam WhatsApp pe hota tha. Ab wahan se poora raasta app ke andar hai — buy list, order, budget, vendor, maal, aur stock.",
+      },
+      { h: "Buy list — kya kharidna hai" },
+      {
+        p: "Buy list do jagah se bharti hai. Ek: jo requests stock ke intezaar me ruki hain. Do: jis product ka stock uske keep level se neeche chala gaya hai. Dono ek hi screen pe, aur har row ke neeche likha hai ki wo kiske liye hai.",
+      },
+      {
+        note: "Keep level Inventory page pe set hota hai — \"Keep\" column me. Jitna neeche girega, utna buy list pe apne aap aa jaayega. Koi alag se yaad rakhne ki zarurat nahi.",
+      },
+      { h: "Das logon ne laptop maanga — ek hi order banega" },
+      {
+        p: "Agar das log laptop maang rahe hain, to das order nahi bante. Ek order banta hai das ka. Par app ko yaad rehta hai ki us das me se kaun se do kiske the — isliye maal aate hi unki requests khud band ho jaati hain.",
+      },
+      { h: "Poora chakkar" },
+      {
+        flow: [
+          { t: "Line stock ke intezaar me", s: "manager ne forward ki", tone: "start" },
+          { t: "Buy list", s: "maangi hui + kam padi hui cheezein", tone: "wait" },
+          { t: "Order banta hai", s: "vendor, rate, GST", via: "asset manager", tone: "wait" },
+          { t: "Admin ke paas", s: "budget chuno", via: "Send for approval", tone: "wait" },
+          { t: "Approved", s: "budget pe chadh gaya", tone: "ok" },
+          { t: "Vendor ko bheja", s: "ab unke paas hai", via: "Send to vendor", tone: "wait" },
+          { t: "Vendor ne maal bheja", s: "gaadi number, LR, boxes", tone: "wait" },
+          { t: "Asset manager ginta hai", s: "kitna sahi, kitna kharab", via: "Receive goods", tone: "wait" },
+          { t: "Stock ban gaya", s: "cost, vendor, warranty ke saath", tone: "ok" },
+          { t: "Request band", s: "stock se hand over", tone: "ok" },
+        ],
+      },
+      { h: "Budget — hum ghata nahi karte, ginte hain" },
+      {
+        p: "Budget me se paisa haath se kabhi nahi kaata jaata. Jitne order us budget pe lage hain, unhi se gin kar bataya jaata hai. Isliye order cancel hua to paisa apne aap wapas dikhne lagta hai — koi hisaab theek nahi karna padta.",
+      },
+      {
+        compare: {
+          sides: [
+            {
+              h: "On order",
+              sub: "Approved se Received tak",
+              items: ["Paisa rok ke rakha gaya hai", "Abhi gaya nahi hai", "Order cancel to wapas", "Admin ko dikhta hai kitna bacha"],
+            },
+            {
+              h: "Closed out",
+              sub: "Order band ho gaya",
+              items: ["Maal aa gaya", "Request band ho gayi", "Ab ye kharcha hai", "Budget se kat gaya"],
+            },
+          ],
+        },
+      },
+      {
+        note: "Budget se zyada ka order bhi ja sakta hai — rukta nahi. Par admin ko wajah likhni padti hai, aur wo wajah hamesha us order pe chipki rehti hai. Chhupta kuch nahi.",
+      },
+      { h: "Vendor app pe nahi hai to?" },
+      {
+        branch: {
+          q: "Vendor ka app pe login hai?",
+          paths: [
+            {
+              label: "Haan",
+              steps: [{ t: "Vendor khud bharta hai" }, { t: "Transporter, gaadi, LR" }, { t: "Unke naam se record" }],
+              note: "Admin Vendors page se login on karta hai.",
+            },
+            {
+              label: "Nahi",
+              steps: [{ t: "Phone pe baat hui" }, { t: "Asset manager bharta hai" }, { t: "\"X ne inke liye bhara\"" }],
+              note: "Record jhooth nahi bolta — kisne bhara, likha rehta hai.",
+            },
+          ],
+        },
+      },
+      { h: "Maal ginte waqt" },
+      {
+        steps: [
+          "Har line pe do number: kitna sahi aaya, kitna kharab.",
+          "Kuch bhi reject kiya to wajah likhni padegi — bina wajah nahi jaayega.",
+          "Hardware: jitne sahi aaye, utne hi serial number. Ek bhi kam ya zyada nahi.",
+          "Software: licence key, aur seats apne aap ban jaati hain.",
+          "Jo sahi aaya wo seedha \"In stock\" — kisi ke naam nahi. Hand over request se hota hai.",
+        ],
+      },
+      {
+        note: "Naya stock khud apni cost, apna vendor, aur vendor ki warranty leke aata hai. Asset ka page khol ke dekh lena — sab wahan likha milega.",
+      },
+      {
+        links: [
+          { to: "/buy-list", label: "Buy list" },
+          { to: "/procurements", label: "Purchase orders" },
+          { to: "/vendors", label: "Vendors" },
+          { to: "/budgets", label: "Budgets" },
+        ],
+      },
+    ],
+  },
+
+  
+  {
+    id: "vendor-dashboard",
+    title: "Vendor ka dashboard",
+    blurb: "Aapke apne order, aur maal bhejne ki detail. Bas itna.",
+    Icon: Truck,
+    who: "Vendor",
+    audience: ["vendor"],
+    permissions: ["po.own_view", "po.own_respond", "delivery.create"],
+    blocks: [
+      {
+        p: "My orders page pe sirf aapke order aate hain. Kisi aur vendor ka order aapko dikhta hi nahi. Hamara budget, hamari andar ki baat-cheet, humne kis-kis se poocha — wo bhi aapko nahi dikhta.",
+      },
+      { h: "Order aane pe teen cheezein kar sakte ho" },
+      {
+        branch: {
+          q: "Order aaya — ab?",
+          paths: [
+            {
+              label: "Accept",
+              steps: [{ t: "Haan, bhej denge" }, { t: "Date maan li" }],
+              note: "Ab dispatch bhar sakte ho.",
+            },
+            {
+              label: "Date badlo",
+              steps: [{ t: "Itni jaldi nahi hoga" }, { t: "Nayi date do" }],
+              note: "Hamein dikh jaata hai aur hum dekh lete hain.",
+            },
+            {
+              label: "Mana karo",
+              steps: [{ t: "Nahi kar paayenge" }, { t: "Wajah likhni padegi" }],
+              note: "Wajah ke bina mana nahi hota.",
+            },
+          ],
+        },
+      },
+      { h: "Maal bhejte waqt" },
+      {
+        p: "Dispatch me transporter ya courier, gaadi ka number, LR number, kitne boxes, challan aur invoice number — jo bhi pata ho bhar do. Invoice ki copy bhi laga sakte ho. Jitna theek bharoge, utni jaldi maal receive hoga.",
+      },
+      {
+        note: "Hamara banda maal gin kar batata hai ki kitna sahi aaya aur kitna nahi. Agar kuch reject hua to wajah ke saath aapko dikh jaayega — \"What we counted\" me.",
+      },
+      { links: [{ to: "/my-orders", label: "My orders" }] },
     ],
   },
 

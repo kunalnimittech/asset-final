@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { AppWindow, Boxes, Laptop, PackageSearch, TriangleAlert } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AppWindow, Boxes, Check, Laptop, PackageSearch, Pencil, TriangleAlert } from "lucide-react";
 import { guard } from "../../lib/guard";
+import { can } from "../../lib/access";
+import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { stockQueueQuery } from "../../queries/requests";
 import { stockLevelsQuery } from "../../queries/assets";
@@ -11,6 +14,7 @@ import { usePage } from "../../lib/use-page";
 import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
+import "../../features/procurement/procurement.css";
 
 export const Route = createFileRoute("/_authed/inventory")({
   beforeLoad: guard("inventory"),
@@ -25,9 +29,10 @@ const ICON = { size: 16, strokeWidth: 1.75 };
 
 
 function InventoryPage() {
-  const { access } = Route.useRouteContext();
+  const { access, user } = Route.useRouteContext();
   const queue = useQuery(stockQueueQuery());
   const levels = useQuery(stockLevelsQuery());
+  const setsLevels = can(user, "inventory.reorder");
   const lows = (levels.data ?? []).filter((l) => l.low);
   const queuePage = usePage(queue.data ?? []);
   const levelsPage = usePage(levels.data ?? []);
@@ -109,7 +114,10 @@ function InventoryPage() {
       <section className="panel">
         <div className="panel__head">
           <h2>Stock levels</h2>
-          <p>Hardware in stock and free licence seats. Amber = can't cover what's waiting, or none left.</p>
+          <p>
+            Hardware in stock and free licence seats. Amber = can&rsquo;t cover what&rsquo;s waiting, below the level we keep, or none left.
+            {setsLevels ? " Set a keep level and anything under it turns up on the buy list on its own." : ""}
+          </p>
         </div>
         {levels.isPending && (
           <SkeletonTable
@@ -120,6 +128,7 @@ function InventoryPage() {
               { label: "Available", className: "num fit", kind: "num" },
               { label: "In use", className: "num fit", kind: "num" },
               { label: "Waiting", className: "num fit", kind: "num" },
+              { label: "Keep", className: "num fit", kind: "num" },
             ]}
           />
         )}
@@ -146,6 +155,7 @@ function InventoryPage() {
                   <th className="num fit">Available</th>
                   <th className="num fit">In use</th>
                   <th className="num fit">Waiting</th>
+                  <th className="num fit">Keep</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,6 +176,9 @@ function InventoryPage() {
                     </td>
                     <td className="num fit muted">{l.inUse}</td>
                     <td className="num fit">{l.waiting > 0 ? <span className="text-warn">{l.waiting}</span> : <span className="muted">0</span>}</td>
+                    <td className="num fit">
+                      <KeepLevel row={l} editable={setsLevels} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -175,5 +188,60 @@ function InventoryPage() {
         <Pager page={levelsPage} noun="products" />
       </section>
     </>
+  );
+}
+
+
+/* The level we want to keep on the shelf. Anything under it reaches the buy list
+   on its own, so this is the one number an asset manager edits from here. */
+function KeepLevel({ row, editable }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [level, setLevel] = useState(String(row.product.reorderLevel ?? 0));
+  const [qty, setQty] = useState(String(row.product.reorderQty ?? 0));
+
+  const save = useMutation({
+    mutationFn: (body) => api(`/products/${row.product.id}/reorder`, { method: "PATCH", body }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["assets", "stock"] });
+      queryClient.invalidateQueries({ queryKey: ["procurement"] });
+      setOpen(false);
+    },
+  });
+
+  if (!editable) {
+    return row.product.reorderLevel > 0 ? <span className="mono-num">{row.product.reorderLevel}</span> : <span className="muted">—</span>;
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="keep-level" onClick={() => setOpen(true)} aria-label={`Set the keep level for ${row.product.productName}`}>
+        {row.product.reorderLevel > 0 ? <span className="mono-num">{row.product.reorderLevel}</span> : <span className="muted">—</span>}
+        <Pencil size={13} strokeWidth={1.75} />
+      </button>
+    );
+  }
+
+  return (
+    <span className="keep-edit">
+      <label>
+        <span>Keep</span>
+        <input type="number" min="0" max="9999" value={level} onChange={(e) => setLevel(e.target.value)} autoFocus aria-label="Keep at least" />
+      </label>
+      <label>
+        <span>Buy</span>
+        <input type="number" min="0" max="9999" value={qty} onChange={(e) => setQty(e.target.value)} aria-label="Buy this many at a time" />
+      </label>
+      <button
+        type="button"
+        className="btn btn--sm"
+        onClick={() => save.mutate({ reorderLevel: Number(level) || 0, reorderQty: Number(qty) || 0 })}
+        disabled={save.isPending}
+        aria-label="Save the keep level"
+      >
+        <Check size={14} strokeWidth={2} />
+      </button>
+      {save.isError && <em>{save.error.message}</em>}
+    </span>
   );
 }

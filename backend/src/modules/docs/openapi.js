@@ -274,6 +274,129 @@ const schemas = {
 
 
 
+
+
+schemas.Vendor = {
+  type: "object",
+  description: "Somebody we buy from. Kept apart from a repair contact, who is somebody we call when a thing breaks — though `repairContactId` links the two where one firm does both.",
+  properties: {
+    id: { type: "integer" },
+    vendorNo: { type: "string", example: "V-0001" },
+    name: { type: "string" },
+    company: { type: "string", nullable: true },
+    phone: { type: "string" },
+    state: { type: "string", nullable: true, description: "Decides CGST+SGST against IGST on their orders." },
+    gstin: { type: "string", nullable: true, description: "No GSTIN means their orders carry no GST, and it cannot be forced on." },
+    supplies: { type: "string", enum: ["hardware", "software", "both"] },
+    paymentTerms: { type: "string", example: "30 days" },
+    leadTimeDays: { type: "integer", description: "Used to suggest an expected date on a new order." },
+    warrantyMonths: { type: "integer", description: "Stamped onto every asset received from them." },
+    portalEnabled: { type: "boolean", description: "Whether they sign in and fill their own dispatches." },
+    status: { type: "string", enum: ["Active", "Inactive"] },
+  },
+};
+
+schemas.Budget = {
+  type: "object",
+  description: "A pot of money an order is approved against. What has been used is counted from the orders themselves, never stored, so it cannot drift.",
+  properties: {
+    id: { type: "integer" },
+    name: { type: "string", example: "FY 2026-27 — IT hardware" },
+    fyLabel: { type: "string", example: "2026-27" },
+    periodFrom: { type: "string", format: "date-time" },
+    periodTo: { type: "string", format: "date-time" },
+    allocated: { type: "number" },
+    committed: { type: "number", description: "Approved orders that have not finished yet." },
+    spent: { type: "number", description: "Closed orders." },
+    left: { type: "number", description: "Allocated less committed and spent. Goes negative when an admin approves over budget." },
+    overspent: { type: "boolean" },
+  },
+};
+
+schemas.BuyListRow = {
+  type: "object",
+  description: "One product worth buying, with every reason it is on the list gathered under it.",
+  properties: {
+    product: { type: "object" },
+    fromRequests: { type: "integer", description: "Still needed by request lines a manager forwarded." },
+    fromReorder: { type: "integer", description: "Suggested because stock fell below the product's reorder level." },
+    available: { type: "integer" },
+    onOrder: { type: "integer", description: "Already on a live purchase order." },
+    suggested: { type: "integer" },
+    demands: { type: "array", items: { type: "object" }, description: "Which request lines, for whom, and whether an order already covers them." },
+  },
+};
+
+schemas.PurchaseOrder = {
+  type: "object",
+  description:
+    "One order to one vendor.\n\n" +
+    "Draft → Awaiting approval → Approved → With vendor → Accepted → Dispatched → Partly received → Received → Closed, " +
+    "with Rejected, Cancelled and Short closed as the ways out.",
+  properties: {
+    id: { type: "integer" },
+    poNo: { type: "string", example: "PO-2627-0001" },
+    status: { type: "string" },
+    taxMode: { type: "string", enum: ["intra", "inter", "none"] },
+    subTotal: { type: "number" },
+    grandTotal: { type: "number" },
+    expectedDate: { type: "string", format: "date-time", nullable: true },
+    deliverTo: { type: "string", nullable: true },
+    overBudgetReason: { type: "string", nullable: true, description: "Set when an admin knowingly approved past what the budget had left." },
+    vendor: ref("Vendor"),
+    budget: ref("Budget"),
+    lines: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          quantity: { type: "integer" },
+          rate: { type: "number" },
+          qtyReceived: { type: "integer" },
+          qtyRejected: { type: "integer" },
+          due: { type: "integer" },
+          demands: { type: "array", items: { type: "object" }, description: "The request lines this line is buying for." },
+        },
+      },
+    },
+    deliveries: { type: "array", items: ref("Delivery") },
+    grns: { type: "array", items: { type: "object" } },
+    can: { type: "object", description: "What the caller may do to this order right now." },
+  },
+};
+
+schemas.Delivery = {
+  type: "object",
+  description: "One dispatch against an order. The vendor fills it on the portal, or the asset manager fills it for a vendor who isn't on the portal — `onBehalf` says which.",
+  properties: {
+    id: { type: "integer" },
+    challanNo: { type: "string", nullable: true },
+    invoiceNo: { type: "string", nullable: true },
+    transporter: { type: "string", nullable: true },
+    vehicleNo: { type: "string", nullable: true, description: "The truck number." },
+    lrNo: { type: "string", nullable: true },
+    boxes: { type: "integer", nullable: true },
+    dispatchedOn: { type: "string", format: "date-time", nullable: true },
+    expectedOn: { type: "string", format: "date-time", nullable: true },
+    status: { type: "string", enum: ["Dispatched", "Partly received", "Received", "Cancelled"] },
+    onBehalf: { type: "boolean" },
+    filledBy: ref("Person"),
+  },
+};
+
+schemas.GoodsReceipt = {
+  type: "object",
+  description: "What was actually counted at the gate. Accepted units become stock; rejected ones never enter stock and never become payable.",
+  properties: {
+    grnNo: { type: "string", example: "GRN-2627-0001" },
+    created: { type: "integer", description: "Assets created." },
+    seats: { type: "integer", description: "Licence seats created." },
+    due: { type: "integer", description: "Still owed on the order." },
+    status: { type: "string", enum: ["Partly received", "Received"] },
+  },
+};
+
 const paths = {
   "/health": {
     get: {
@@ -393,6 +516,25 @@ const paths = {
   
   "/products": {
     get: op({ tag: "Catalog", summary: "The product catalog", who: "anyone signed in. Prices are removed for people without `prices.view`.", description: "Everything that can be asked for." }),
+  },
+
+  "/products/{id}/reorder": {
+    patch: op({
+      tag: "Catalog",
+      summary: "Set how much of a product to keep",
+      who: "`inventory.reorder`.",
+      description:
+        "`reorderLevel` is the number to keep on the shelf; `reorderQty` is how many to buy at a time. " +
+        "Anything below the level turns up on the buy list on its own, so this is the one number that makes restocking automatic. Zero switches it off.",
+      params: [id],
+      body: {
+        type: "object",
+        properties: {
+          reorderLevel: { type: "integer", minimum: 0, maximum: 9999 },
+          reorderQty: { type: "integer", minimum: 0, maximum: 9999 },
+        },
+      },
+    }),
   },
 
   
@@ -1050,6 +1192,251 @@ const paths = {
       codes: { 201: { description: "Raised as a draft" }, 409: { description: "The job isn't finished, or is already billed" } },
     }),
   },
+  "/vendors": {
+    get: op({
+      tag: "Vendors",
+      summary: "Everyone we buy from",
+      who: "`vendors.view` or `vendors.manage`.",
+      description: "Pass `?active=true` to leave out the switched-off ones, which is what the order form does.",
+      returns: arrayOf("Vendor"),
+    }),
+    post: op({
+      tag: "Vendors",
+      summary: "Add a vendor",
+      who: "`vendors.manage`.",
+      description: "A GSTIN is checked for shape. Without one their orders carry no GST, and it cannot be forced on.",
+      body: { type: "object", required: ["name", "phone"], properties: { name: { type: "string" }, phone: { type: "string" }, gstin: { type: "string" } } },
+      returns: ref("Vendor"),
+    }),
+  },
+  "/vendors/{id}": {
+    get: op({ tag: "Vendors", summary: "One vendor", who: "`vendors.view` or `vendors.manage`.", description: "With their last twenty orders.", params: [pathParam("id", "The vendor's id", "integer")], returns: ref("Vendor") }),
+    patch: op({
+      tag: "Vendors",
+      summary: "Change a vendor",
+      who: "`vendors.manage`.",
+      description: "Switching one off cancels their draft orders. Orders already with them carry on.",
+      params: [pathParam("id", "The vendor's id", "integer")],
+      body: { type: "object" },
+      returns: ref("Vendor"),
+    }),
+  },
+  "/vendors/{id}/portal": {
+    post: op({
+      tag: "Vendors",
+      summary: "Switch their portal login on or off",
+      who: "`vendors.manage`.",
+      description:
+        "Switching it on links the vendor to an existing account with the **vendor** role — add the person under Setup → Users first, so they set their own password. " +
+        "Switching it off leaves their orders alone; we just go back to phoning them.",
+      params: [pathParam("id", "The vendor's id", "integer")],
+      body: { type: "object", properties: { enabled: { type: "boolean", default: true }, email: { type: "string", description: "The account they sign in with." } } },
+      returns: ref("Vendor"),
+    }),
+  },
+
+  "/budgets": {
+    get: op({ tag: "Budgets", summary: "The budget heads", who: "`budget.view` or `budget.manage`.", description: "Each one with what is committed, spent and left. `?active=true` leaves out closed and out-of-period ones.", returns: arrayOf("Budget") }),
+    post: op({ tag: "Budgets", summary: "Create a budget", who: "`budget.manage` — admins.", description: "Dates default to this financial year.", body: { type: "object", required: ["name", "allocated"], properties: { name: { type: "string" }, allocated: { type: "number" }, categoryId: { type: "integer", nullable: true } } }, returns: ref("Budget") }),
+  },
+  "/budgets/{id}": {
+    get: op({ tag: "Budgets", summary: "One budget", who: "`budget.view` or `budget.manage`.", description: "With every order charged to it.", params: [pathParam("id", "The budget's id", "integer")], returns: ref("Budget") }),
+    patch: op({
+      tag: "Budgets",
+      summary: "Change a budget",
+      who: "`budget.manage` — admins.",
+      description: "It cannot be set below what is already committed or spent against it. Close it and open a fresh one instead.",
+      params: [pathParam("id", "The budget's id", "integer")],
+      body: { type: "object" },
+      returns: ref("Budget"),
+      codes: { 400: { description: "Below what is already committed" } },
+    }),
+  },
+
+  "/procurements/buy-list": {
+    get: op({
+      tag: "Purchasing",
+      summary: "What is worth buying",
+      who: "`po.create`, `po.view` or `grn.receive`.",
+      description:
+        "Two sources under one product: request lines a manager forwarded, and products that fell below their reorder level.\n\n" +
+        "Ten people asking for a laptop show as one row for ten, so one order covers them all — and the app still remembers which two were whose.",
+      returns: arrayOf("BuyListRow"),
+    }),
+  },
+  "/procurements": {
+    get: op({ tag: "Purchasing", summary: "Every purchase order", who: "`po.view`, `po.create`, `po.approve` or `grn.receive`.", description: "Newest first. `?mine=true` narrows it to the ones you raised.", returns: arrayOf("PurchaseOrder") }),
+    post: op({
+      tag: "Purchasing",
+      summary: "Raise a purchase order",
+      who: "`po.create` — the asset manager and the procurer.",
+      description:
+        "One order goes to one vendor. Each line may carry `demands`: the request lines it is buying for, which is what lets the original request close when the goods land.\n\n" +
+        "A request line already covered by a live order is refused, so two people cannot buy the same thing twice.",
+      body: {
+        type: "object",
+        required: ["vendorId", "lines"],
+        properties: {
+          vendorId: { type: "integer" },
+          expectedDate: { type: "string", format: "date" },
+          deliverTo: { type: "string", maxLength: 500 },
+          taxMode: { type: "string", enum: ["intra", "inter", "none"] },
+          lines: {
+            type: "array",
+            maxItems: 30,
+            items: {
+              type: "object",
+              required: ["productId", "quantity"],
+              properties: {
+                productId: { type: "integer" },
+                quantity: { type: "integer", maximum: 500 },
+                rate: { type: "number", description: "What the vendor quoted. Defaults to the catalogue price." },
+                gstRate: { type: "number" },
+                demands: { type: "array", items: { type: "object", properties: { requestItemId: { type: "integer" }, quantity: { type: "integer" } } } },
+              },
+            },
+          },
+        },
+      },
+      returns: ref("PurchaseOrder"),
+      codes: { 409: { description: "A request line on it is already covered by another order" } },
+    }),
+  },
+  "/procurements/{id}": {
+    get: op({ tag: "Purchasing", summary: "One order, end to end", who: "`po.view`, `po.create`, `po.approve` or `grn.receive`.", description: "Lines, who it is for, the budget, every dispatch, every receipt, the bills and the timeline.", params: [pathParam("id", "The order's id", "integer")], returns: ref("PurchaseOrder") }),
+    patch: op({ tag: "Purchasing", summary: "Change a draft", who: "`po.create`.", description: "Only while it is a draft or has been sent back. Rewriting the lines re-attaches the request lines you pass.", params: [pathParam("id", "The order's id", "integer")], body: { type: "object" }, returns: ref("PurchaseOrder"), codes: { 409: { description: "Already past draft" } } }),
+  },
+  "/procurements/{id}/submit": {
+    post: op({ tag: "Purchasing", summary: "Send it for approval", who: "`po.create`.", description: "Everyone who may approve orders is told.", params: [pathParam("id", "The order's id", "integer")], returns: ref("PurchaseOrder") }),
+  },
+  "/procurements/{id}/decide": {
+    post: op({
+      tag: "Purchasing",
+      summary: "Approve it against a budget, or send it back",
+      who: "`po.approve` — admins. Deliberately not whoever raised it.",
+      description:
+        "Approving needs a budget. If the order is bigger than what that budget has left, it still goes through — but only with a written reason, and the order is stamped over budget.\n\n" +
+        "Sending it back needs a reason, and every request waiting behind the order is told, so a manager can tell their person the truth.",
+      params: [pathParam("id", "The order's id", "integer")],
+      body: { type: "object", properties: { approve: { type: "boolean", default: true }, budgetId: { type: "integer" }, overBudgetReason: { type: "string", maxLength: 500 }, reason: { type: "string", maxLength: 500 } } },
+      returns: ref("PurchaseOrder"),
+      codes: { 400: { description: "No budget picked, or over budget with no reason" } },
+    }),
+  },
+  "/procurements/{id}/send": {
+    post: op({
+      tag: "Purchasing",
+      summary: "Send it to the vendor",
+      who: "`po.create`.",
+      description: "A vendor on the portal gets it in their bell. A vendor who isn't gets it from you, and the timeline says so.",
+      params: [pathParam("id", "The order's id", "integer")],
+      returns: ref("PurchaseOrder"),
+      codes: { 409: { description: "Not approved yet" } },
+    }),
+  },
+  "/procurements/{id}/deliveries": {
+    post: op({
+      tag: "Purchasing",
+      summary: "Record a dispatch for a vendor who isn't on the portal",
+      who: "`delivery.record`.",
+      description: "The same form the vendor would fill. It is stamped as filled on their behalf, with your name — the record should not pretend the vendor typed it.",
+      params: [pathParam("id", "The order's id", "integer")],
+      body: { type: "object", required: ["lines"], properties: { transporter: { type: "string" }, vehicleNo: { type: "string" }, lrNo: { type: "string" }, boxes: { type: "integer" }, invoiceNo: { type: "string" }, lines: { type: "array", items: { type: "object" } } } },
+      returns: ref("Delivery"),
+    }),
+  },
+  "/procurements/{id}/receive": {
+    post: op({
+      tag: "Purchasing",
+      summary: "Receive the goods",
+      who: "`grn.receive` — the asset manager.",
+      description:
+        "Count each line: accepted, rejected, and why. Accepted hardware becomes assets **in stock** with the order's rate as their cost, the vendor's warranty, a QR barcode and a line in their history. " +
+        "Accepted software becomes a licence with its seats and key.\n\n" +
+        "Rejected units never enter stock. Short deliveries are fine — the order sits at **Partly received** and the rest can come later.\n\n" +
+        "Everyone waiting on a request behind this order is told the stock is in.",
+      params: [pathParam("id", "The order's id", "integer")],
+      body: {
+        type: "object",
+        required: ["lines"],
+        properties: {
+          deliveryId: { type: "integer", nullable: true },
+          receivedOn: { type: "string", format: "date" },
+          remarks: { type: "string", maxLength: 1000 },
+          lines: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                poLineId: { type: "integer" },
+                qtyAccepted: { type: "integer" },
+                qtyRejected: { type: "integer" },
+                rejectReason: { type: "string", description: "Required when anything is rejected." },
+                serialNumbers: { type: "array", items: { type: "string" }, description: "One per accepted unit, or none at all." },
+                licenseKey: { type: "string", description: "Software only." },
+              },
+            },
+          },
+        },
+      },
+      returns: ref("GoodsReceipt"),
+      codes: { 400: { description: "More than is due, a missing reason, or the wrong number of serials" }, 409: { description: "A serial number is already in the register" } },
+    }),
+  },
+  "/procurements/{id}/close": {
+    post: op({ tag: "Purchasing", summary: "Close a finished order", who: "`po.create`.", description: "Only once everything is in **and** every request behind it has been handed over. Its money moves from committed to spent.", params: [pathParam("id", "The order's id", "integer")], returns: ref("PurchaseOrder"), codes: { 409: { description: "Still owed, or a request still needs handing over" } } }),
+  },
+  "/procurements/{id}/short-close": {
+    post: op({ tag: "Purchasing", summary: "Give up on the rest", who: "`po.create`.", description: "For when part of an order arrived and the rest never will. Needs a reason.", params: [pathParam("id", "The order's id", "integer")], returns: ref("PurchaseOrder") }),
+  },
+  "/procurements/{id}/cancel": {
+    post: op({ tag: "Purchasing", summary: "Cancel an order", who: "`po.create`.", description: "Only while nothing has been received. After that, short close it instead.", params: [pathParam("id", "The order's id", "integer")], returns: ref("PurchaseOrder"), codes: { 409: { description: "Something has already been received" } } }),
+  },
+  "/procurements/grn/{grnId}": {
+    get: op({ tag: "Purchasing", summary: "One goods receipt", who: "`grn.receive` or `po.view`.", description: "What was counted, and every asset it created.", params: [pathParam("grnId", "The receipt's id", "integer")], returns: ref("GoodsReceipt") }),
+  },
+
+  "/my-orders": {
+    get: op({
+      tag: "Vendor portal",
+      summary: "A vendor's own orders",
+      who: "`po.own_view` — the vendor role, and only once their portal is switched on.",
+      description: "Only orders placed with them, and only once sent. Drafts and orders still waiting on our approval are never visible.",
+      returns: { type: "object", properties: { orders: arrayOf("PurchaseOrder"), counts: { type: "object" } } },
+    }),
+  },
+  "/my-orders/{id}": {
+    get: op({
+      tag: "Vendor portal",
+      summary: "One of their orders",
+      who: "`po.own_view`.",
+      description: "The same order, with our budget, our internal timeline and our bills stripped out. Another vendor's order answers 404.",
+      params: [pathParam("id", "The order's id", "integer")],
+      returns: ref("PurchaseOrder"),
+    }),
+  },
+  "/my-orders/{id}/respond": {
+    post: op({
+      tag: "Vendor portal",
+      summary: "Accept it, decline it, or ask for another date",
+      who: "`po.own_respond`.",
+      description: "Declining needs a reason and sends the order back to us, so another vendor can be tried.",
+      params: [pathParam("id", "The order's id", "integer")],
+      body: { type: "object", properties: { accept: { type: "boolean", default: true }, note: { type: "string", maxLength: 500 }, proposedDate: { type: "string", format: "date" } } },
+    }),
+  },
+  "/my-orders/{id}/deliveries": {
+    post: op({
+      tag: "Vendor portal",
+      summary: "Fill in a dispatch",
+      who: "`delivery.create`.",
+      description: "Transporter, vehicle number, LR number, boxes, and their own invoice. More than one dispatch per order is fine. Whoever receives the goods is told it is on the way.",
+      params: [pathParam("id", "The order's id", "integer")],
+      body: { type: "object", required: ["lines"], properties: { transporter: { type: "string" }, vehicleNo: { type: "string" }, lrNo: { type: "string" }, boxes: { type: "integer" }, invoiceNo: { type: "string" }, invoiceDate: { type: "string", format: "date" }, lines: { type: "array", items: { type: "object" } } } },
+      returns: ref("Delivery"),
+    }),
+  },
+
   "/bills/queue": {
     get: op({
       tag: "Bills",
@@ -1232,6 +1619,10 @@ export const openapi = () => ({
     { name: "Repair contacts", description: "The phone book of people we call when something breaks." },
     { name: "My team", description: "A manager's own people, what each of them holds, and the invitations to join." },
     { name: "Bills", description: "What the people who fixed things charged us, their invoice, and what we paid." },
+    { name: "Vendors", description: "Who we buy from, and whether they fill their own dispatches." },
+    { name: "Budgets", description: "The money an order is approved against." },
+    { name: "Purchasing", description: "Buying: the buy list, the order, the budget, the dispatch, the goods coming in and the stock they become." },
+    { name: "Vendor portal", description: "What a vendor sees of their own orders, and nothing else." },
     { name: "Notifications", description: "The bell, and the numbers beside the menu." },
   ],
   components: {
