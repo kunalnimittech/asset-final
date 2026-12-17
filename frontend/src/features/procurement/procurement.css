@@ -2,6 +2,51 @@
 
 /* ---------------------------------------------------------------- shared */
 
+/* .form-field styles input and textarea, but a bare input in a table cell or a
+   count box gets nothing and renders as the browser's own control. These are the
+   same surface as .form-field input, two sizes down, so a compact field still
+   looks like it belongs to the app. Selects are not here: they carry .select. */
+.table--po-lines input,
+.dispatch-form__lines input,
+.receive-line__counts input,
+.buy-row__qty input,
+.keep-edit input {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--ring-strong);
+  font: 13.5px/1 var(--sans);
+  color: var(--ink);
+  transition: box-shadow 0.15s ease;
+}
+
+.table--po-lines input::placeholder,
+.dispatch-form__lines input::placeholder,
+.receive-line__counts input::placeholder,
+.buy-row__qty input::placeholder,
+.keep-edit input::placeholder {
+  color: var(--ink-3);
+}
+
+.table--po-lines input:focus,
+.dispatch-form__lines input:focus,
+.receive-line__counts input:focus,
+.buy-row__qty input:focus,
+.keep-edit input:focus {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accent-soft);
+}
+
+/* A select sized for a table row sits beside 32px inputs, not 34px ones. */
+.table--po-lines .select {
+  width: 100%;
+  height: 32px;
+  font-size: 13.5px;
+}
+
 /* A small reason chip. It says why a row is on the screen, never what to do. */
 .buy-tag {
   display: inline-flex;
@@ -282,11 +327,9 @@
   vertical-align: top;
 }
 
-.table--po-lines input,
-.table--po-lines select {
+.table--po-lines input {
   min-width: 0;
-  padding: 6px 8px;
-  font-size: 13px;
+  padding: 0 8px;
 }
 
 .table--po-lines .num input {
@@ -339,6 +382,17 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* A flex column stretches its children, which would make every submit button
+   as wide as the panel. Buttons size to their label; the fields still stretch. */
+.po-approve > .btn,
+.receive-form > .btn,
+.dispatch-form > .btn,
+.po-approve > .form-error,
+.receive-form > .form-error,
+.dispatch-form > .form-error {
+  align-self: flex-start;
 }
 
 .po-approve__acts {
@@ -423,8 +477,23 @@
 
 .dispatch-form__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 300px));
+  justify-content: start;
   gap: 16px;
+}
+
+/* A note or an address belongs on one readable line length, not the full
+   width of an ultrawide panel. */
+.dispatch-form > .form-field,
+.receive-form > .form-field,
+.panel--act .panel__body > .form-field {
+  max-width: 632px;
+}
+
+@media (max-width: 700px) {
+  .dispatch-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .dispatch-form__lines h3 {

@@ -130,7 +130,7 @@ function BudgetsPage() {
             <h2>A new budget</h2>
             <p>Leave the category blank and it covers anything. Pick one and it only covers orders for that kind of thing.</p>
           </header>
-          <div className="panel__body">
+          <div className="panel__body dispatch-form">
             <div className="dispatch-form__grid">
               <label className="form-field">
                 <span>What to call it</span>
@@ -150,7 +150,7 @@ function BudgetsPage() {
               </label>
               <label className="form-field">
                 <span>Covers</span>
-                <select value={form.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>
+                <select className="select select--field" value={form.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>
                   <option value="">Anything we buy</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>

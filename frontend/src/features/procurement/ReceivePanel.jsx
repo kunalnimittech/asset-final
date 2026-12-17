@@ -115,7 +115,7 @@ export function ReceivePanel({ order, onDone }) {
           {open.length > 0 && (
             <label className="form-field">
               <span>Against which dispatch</span>
-              <select value={deliveryId} onChange={(e) => setDeliveryId(e.target.value)}>
+              <select className="select select--field" value={deliveryId} onChange={(e) => setDeliveryId(e.target.value)}>
                 <option value="">No dispatch on record</option>
                 {open.map((d) => (
                   <option key={d.id} value={d.id}>

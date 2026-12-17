@@ -122,7 +122,7 @@ function VendorsPage() {
             <h2>New vendor</h2>
             <p>Only a name and a phone number are needed. Everything else can wait.</p>
           </header>
-          <div className="panel__body">
+          <div className="panel__body dispatch-form">
             <div className="dispatch-form__grid">
               <label className="form-field">
                 <span>Name</span>
@@ -164,7 +164,7 @@ function VendorsPage() {
               </label>
               <label className="form-field">
                 <span>What they supply</span>
-                <select value={form.supplies} onChange={(e) => set({ supplies: e.target.value })}>
+                <select className="select select--field" value={form.supplies} onChange={(e) => set({ supplies: e.target.value })}>
                   {SUPPLIES.map((s) => (
                     <option key={s} value={s}>
                       {SUPPLIES_LABEL[s]}
@@ -174,7 +174,7 @@ function VendorsPage() {
               </label>
               <label className="form-field">
                 <span>Payment terms</span>
-                <select value={form.paymentTerms} onChange={(e) => set({ paymentTerms: e.target.value })}>
+                <select className="select select--field" value={form.paymentTerms} onChange={(e) => set({ paymentTerms: e.target.value })}>
                   {PAYMENT_TERMS.map((t) => (
                     <option key={t} value={t}>
                       {t}

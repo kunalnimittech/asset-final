@@ -184,7 +184,7 @@ function NewOrderPage() {
         <div className="po-form__top">
           <label className="form-field">
             <span>Vendor</span>
-            <select value={vendorId} onChange={(e) => setVendorId(e.target.value)} required>
+            <select className="select select--field" value={vendorId} onChange={(e) => setVendorId(e.target.value)} required>
               <option value="">Choose a vendor…</option>
               {(vendors.data ?? []).map((v) => (
                 <option key={v.id} value={v.id}>
@@ -203,7 +203,7 @@ function NewOrderPage() {
 
           <label className="form-field">
             <span>Tax</span>
-            <select value={mode} onChange={(e) => setTaxMode(e.target.value)} disabled={!vendor?.gstin}>
+            <select className="select select--field" value={mode} onChange={(e) => setTaxMode(e.target.value)} disabled={!vendor?.gstin}>
               {TAX_MODES.map((m) => (
                 <option key={m} value={m} disabled={m !== "none" && !vendor?.gstin}>
                   {TAX_MODE_LABEL[m]}
@@ -258,7 +258,7 @@ function NewOrderPage() {
                   return (
                     <tr key={i}>
                       <td>
-                        <select value={l.productId} onChange={(e) => setLine(i, { productId: e.target.value, demands: [] })} aria-label="Product">
+                        <select className="select" value={l.productId} onChange={(e) => setLine(i, { productId: e.target.value, demands: [] })} aria-label="Product">
                           <option value="">Choose a product…</option>
                           {catalogue.map((prod) => (
                             <option key={prod.id} value={prod.id}>

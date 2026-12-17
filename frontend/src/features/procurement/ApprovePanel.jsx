@@ -66,7 +66,7 @@ export function ApprovePanel({ order }) {
           <>
             <label className="form-field">
               <span>Budget</span>
-              <select value={budgetId} onChange={(e) => setBudgetId(e.target.value)}>
+              <select className="select select--field" value={budgetId} onChange={(e) => setBudgetId(e.target.value)}>
                 <option value="">Choose a budget…</option>
                 {(budgets.data ?? []).map((b) => (
                   <option key={b.id} value={b.id}>
