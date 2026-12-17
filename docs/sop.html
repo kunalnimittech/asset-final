@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>NimitTech Assets — how it works (SOP, draft)</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 15mm 13mm 16mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          12.5px/1.55 "Segoe UI",
+          system-ui,
+          sans-serif;
+        color: #14161b;
+        margin: 0;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 0 0 4px;
+        letter-spacing: -0.4px;
+      }
+      h2 {
+        font-size: 16.5px;
+        margin: 24px 0 8px;
+        padding-top: 10px;
+        border-top: 1px solid #e3e6eb;
+      }
+      h3 {
+        font-size: 13.5px;
+        margin: 16px 0 6px;
+      }
+      p {
+        margin: 6px 0;
+      }
+      ul,
+      ol {
+        margin: 6px 0 6px 20px;
+        padding: 0;
+      }
+      li {
+        margin: 3px 0;
+      }
+      .sub {
+        color: #5b6170;
+        margin-bottom: 12px;
+        font-size: 13px;
+      }
+      .lead {
+        background: #f3f6ff;
+        border-left: 4px solid #1f5eff;
+        padding: 10px 14px;
+        border-radius: 6px;
+      }
+      .warn {
+        background: #fffbeb;
+        border-left: 4px solid #d97706;
+        padding: 10px 14px;
+        border-radius: 6px;
+      }
+      .ok {
+        background: #f0fdf4;
+        border-left: 4px solid #15803d;
+        padding: 10px 14px;
+        border-radius: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0;
+      }
+      th,
+      td {
+        border: 1px solid #e3e6eb;
+        padding: 5px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f5f6f8;
+        font-size: 11.5px;
+      }
+      td {
+        font-size: 12px;
+      }
+      code {
+        font:
+          11.5px Consolas,
+          monospace;
+        background: #f1f2f5;
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+
+      /* stick diagrams */
+      .flow {
+        display: flex;
+        align-items: stretch;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 12px 0;
+      }
+      .box {
+        border: 1.5px solid #9aa1ad;
+        border-radius: 8px;
+        padding: 7px 9px;
+        min-width: 96px;
+        background: #fff;
+        font-size: 11.5px;
+      }
+      .box b {
+        display: block;
+        font-size: 11.5px;
+      }
+      .box small {
+        color: #5b6170;
+        font-size: 10.5px;
+        display: block;
+        margin-top: 1px;
+      }
+      .box.blue {
+        border-color: #1f5eff;
+        background: #f3f6ff;
+      }
+      .box.green {
+        border-color: #15803d;
+        background: #f0fdf4;
+      }
+      .box.amber {
+        border-color: #d97706;
+        background: #fffbeb;
+      }
+      .box.red {
+        border-color: #b91c1c;
+        background: #fef2f2;
+      }
+      .box.purple {
+        border-color: #a21caf;
+        background: #fdf4ff;
+      }
+      .box.grey {
+        border-color: #c4cad4;
+        background: #fafbfc;
+        color: #5b6170;
+      }
+      .arrow {
+        align-self: center;
+        font-size: 15px;
+        color: #868d9a;
+        padding: 0 1px;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        gap: 8px;
+        align-items: center;
+        margin: 5px 0;
+      }
+      .lane .nm {
+        font-weight: 600;
+        font-size: 11px;
+        color: #5b6170;
+        text-align: right;
+      }
+      .lane .bar {
+        display: flex;
+        gap: 5px;
+        align-items: stretch;
+        flex-wrap: wrap;
+      }
+
+      /* screenshots */
+      figure {
+        margin: 12px 0 16px;
+        break-inside: avoid;
+      }
+      figure img {
+        width: 100%;
+        display: block;
+        border: 1px solid #d7dbe2;
+        border-radius: 7px;
+      }
+      figcaption {
+        font-size: 11.5px;
+        color: #5b6170;
+        margin-top: 5px;
+      }
+      figcaption b {
+        color: #14161b;
+      }
+      .shots2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .shots2 figure {
+        margin: 0;
+      }
+
+      /* lighthouse */
+      .gauges {
+        display: flex;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .g {
+        flex: 1;
+        border: 1.5px solid #e3e6eb;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+      }
+      .g .n {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .g .l {
+        font-size: 10.5px;
+        color: #5b6170;
+        margin-top: 4px;
+      }
+      .g.good .n {
+        color: #15803d;
+      }
+      .g.good {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+      }
+      .g.mid .n {
+        color: #b45309;
+      }
+      .g.mid {
+        border-color: #fde68a;
+        background: #fffbeb;
+      }
+      .g.bad .n {
+        color: #b91c1c;
+      }
+      .g.bad {
+        border-color: #fecaca;
+        background: #fef2f2;
+      }
+
+      .break {
+        break-before: page;
+      }
+      .dates td:first-child {
+        white-space: nowrap;
+        font-weight: 600;
+        width: 86px;
+      }
+      .foot {
+        margin-top: 20px;
+        padding-top: 8px;
+        border-top: 1px solid #e3e6eb;
+        font-size: 11px;
+        color: #5b6170;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>NimitTech Assets — how it works</h1>
+    <p class="sub">
+      A short walkthrough of the app: who uses it, what happens step by step,
+      and where the information goes. Written 17 December 2026.
+    </p>
+
+    <div class="warn">
+      <b>This is a draft, not the final document.</b> The screens shown here are
+      the working app running on a test database, so the names and numbers in
+      them are sample data. Some parts of the buying cycle are still to be
+      built; they are listed at the end.
+    </div>
+
+    <h2>1. What the app is for</h2>
+    <p>
+      It keeps one register of everything the company owns — laptops, monitors,
+      phones and software licences — and it runs the three things people
+      actually do with that register:
+    </p>
+    <ul>
+      <li>
+        <b>Asking for something.</b> A person asks for a laptop. Someone
+        approves it. If we have one, it is handed over. If we don't, it goes on
+        the list of things to buy.
+      </li>
+      <li>
+        <b>Buying something.</b> An order goes to a vendor, an admin approves
+        the money, the vendor delivers, and what arrives becomes stock.
+      </li>
+      <li>
+        <b>Fixing something.</b> A person reports a fault. It becomes a job for
+        a technician. The job becomes a bill. The bill gets approved and paid.
+      </li>
+    </ul>
+    <p>
+      Every laptop and licence carries a QR label, so anything can be looked up
+      by scanning it.
+    </p>
+
+    <h2>2. Who uses it</h2>
+    <p>
+      Eight kinds of user. Each one only sees their own part of the app, and the
+      server checks again on every action — nothing is hidden by the screen
+      alone.
+    </p>
+    <table>
+      <tr>
+        <th style="width: 118px">Role</th>
+        <th>What they do</th>
+      </tr>
+      <tr>
+        <td>Employee</td>
+        <td>
+          Asks for a laptop or a software seat. Reports a problem with the one
+          they hold. Nothing else.
+        </td>
+      </tr>
+      <tr>
+        <td>Manager</td>
+        <td>
+          All of the above, plus approving the requests their own team raises,
+          plus scanning a QR label.
+        </td>
+      </tr>
+      <tr>
+        <td>Asset manager</td>
+        <td>
+          Runs the stock. Sees every request, hands assets out and takes them
+          back, sets reorder levels, raises purchase orders, records a delivery
+          for a vendor who is not on the app, and counts in what arrives. Also
+          assigns repair work.
+        </td>
+      </tr>
+      <tr>
+        <td>Procurer</td>
+        <td>
+          The buying half of the asset manager's job, without the repair side.
+        </td>
+      </tr>
+      <tr>
+        <td>Accountant</td>
+        <td>
+          Raises bills, attaches the vendor's invoice, records payment. Reads
+          budgets, orders and prices. Approves nothing.
+        </td>
+      </tr>
+      <tr>
+        <td>Technician</td>
+        <td>
+          Works the jobs given to them: start, hold, finish with a note. Sees
+          the asset list, prints labels.
+        </td>
+      </tr>
+      <tr>
+        <td>Vendor</td>
+        <td>
+          One screen of their own: the orders placed with them. Accepts,
+          declines or proposes another date, then fills in the transport and
+          invoice details when they send the goods.
+        </td>
+      </tr>
+      <tr>
+        <td>Admin</td>
+        <td>
+          Everything, plus the three decisions nobody else makes: approve an
+          order against a budget, approve a bill for payment, and decide who can
+          do what.
+        </td>
+      </tr>
+    </table>
+    <p>
+      Permissions are not locked to the role. Any one of them can be switched on
+      or off for a single person, so one particular manager can be given the buy
+      list without being made an asset manager.
+    </p>
+
+    <h2 class="break">3. The three flows, as diagrams</h2>
+
+    <h3>3.1 Someone asks for a laptop</h3>
+    <div class="flow">
+      <div class="box blue"><b>Employee</b><small>raises a request</small></div>
+      <div class="arrow">&#8594;</div>
+      <div class="box"><b>Manager</b><small>approves or rejects</small></div>
+      <div class="arrow">&#8594;</div>
+      <div class="box"><b>Asset manager</b><small>is it in stock?</small></div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Yes — hand it over</b><small>asset goes to the person</small>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 300px">
+        <small>&#8627; if it is not in stock</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber">
+        <b>Ask for stock</b><small>line waits, goes on the buy list</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box purple"><b>Buying cycle</b><small>see 3.2</small></div>
+    </div>
+
+    <h3>3.2 Buying it — the full cycle</h3>
+    <div class="lane">
+      <div class="nm">Asset manager</div>
+      <div class="bar">
+        <div class="box blue">
+          <b>1. Buy list</b><small>what is short, and who is waiting</small>
+        </div>
+        <div class="arrow">&#8594;</div>
+        <div class="box blue">
+          <b>2. Raise an order</b><small>vendor, quantity, rate, GST</small>
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="nm">Admin</div>
+      <div class="bar">
+        <div class="box amber">
+          <b>3. Approve it</b><small>pick the budget, or send it back</small>
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="nm">Asset manager</div>
+      <div class="bar">
+        <div class="box blue">
+          <b>4. Send to vendor</b><small>portal, or phone and email</small>
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="nm">Vendor</div>
+      <div class="bar">
+        <div class="box purple">
+          <b>5. Accept</b><small>or decline, or offer a date</small>
+        </div>
+        <div class="arrow">&#8594;</div>
+        <div class="box purple">
+          <b>6. Dispatch</b><small>transporter, vehicle, LR no., invoice</small>
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="nm">Asset manager</div>
+      <div class="bar">
+        <div class="box green">
+          <b>7. Count it in</b
+          ><small>accept, reject damaged, enter serials</small>
+        </div>
+        <div class="arrow">&#8594;</div>
+        <div class="box green">
+          <b>8. It is stock</b><small>and goes to whoever was waiting</small>
+        </div>
+      </div>
+    </div>
+    <div class="ok">
+      <b>The vendor does not have to be on the app.</b> Plenty of vendors are
+      phone-and-WhatsApp only. For those, the asset manager fills in step 5 and
+      6 on their behalf and the order moves on exactly the same way. The record
+      simply notes that it was filled in for them.
+    </div>
+
+    <h3>3.3 Something breaks</h3>
+    <div class="flow">
+      <div class="box blue">
+        <b>Employee</b><small>reports a fault, with photos</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box">
+        <b>Asset manager</b><small>raises a work order</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box purple">
+        <b>Technician</b><small>start &#8594; hold &#8594; finish</small>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="box grey" style="min-width: 292px">
+        <small>&#8627; once the job is finished</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box amber">
+        <b>Accountant</b><small>raises the bill</small>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="box red"><b>Admin</b><small>approves it</small></div>
+      <div class="arrow">&#8594;</div>
+      <div class="box green">
+        <b>Paid</b><small>recorded against the asset</small>
+      </div>
+    </div>
+
+    <h2 class="break">4. Where the information goes</h2>
+    <p>
+      Each step writes one new record and updates the ones around it. Nothing is
+      overwritten and nothing is deleted — every stage leaves a dated line
+      behind it, so an order or a request can always be read back from the
+      beginning.
+    </p>
+
+    <h3>4.1 Asking for something</h3>
+    <table>
+      <tr>
+        <th style="width: 150px">Step</th>
+        <th style="width: 150px">What gets written</th>
+        <th>What else changes</th>
+      </tr>
+      <tr>
+        <td>Employee raises a request</td>
+        <td>A request, with one line per item</td>
+        <td>The manager gets a notification</td>
+      </tr>
+      <tr>
+        <td>Manager approves</td>
+        <td>A line on the request's history</td>
+        <td>The request moves to the asset manager's queue</td>
+      </tr>
+      <tr>
+        <td>Handed over from stock</td>
+        <td>The asset's history gains a line</td>
+        <td>The asset's holder and status change; the request line closes</td>
+      </tr>
+      <tr>
+        <td>Not in stock</td>
+        <td>A line on the request's history</td>
+        <td>
+          The request line is marked waiting, and appears on the buy list with
+          the name of who is waiting
+        </td>
+      </tr>
+    </table>
+
+    <h3>4.2 Buying it</h3>
+    <table>
+      <tr>
+        <th style="width: 150px">Step</th>
+        <th style="width: 170px">What gets written</th>
+        <th>What else changes</th>
+      </tr>
+      <tr>
+        <td>Order raised</td>
+        <td>
+          A purchase order with a number like <code>PO-2627-0012</code>, its
+          lines, and a link from each line to the request it is buying for
+        </td>
+        <td>
+          Tax is worked out from the vendor's state. The order is a draft,
+          visible only to us
+        </td>
+      </tr>
+      <tr>
+        <td>Sent for approval</td>
+        <td>A dated line on the order</td>
+        <td>It appears in the admin's approval queue</td>
+      </tr>
+      <tr>
+        <td>Admin approves</td>
+        <td>The budget is stamped on the order</td>
+        <td>
+          The budget's <i>committed</i> figure goes up by the order total. Going
+          over the budget needs a written reason
+        </td>
+      </tr>
+      <tr>
+        <td>Sent to the vendor</td>
+        <td>A dated line on the order</td>
+        <td>
+          If the vendor is on the portal, the order appears on their screen
+        </td>
+      </tr>
+      <tr>
+        <td>Vendor accepts</td>
+        <td>A dated line, with their note</td>
+        <td>
+          The order's state moves on. Declining or proposing a new date is
+          recorded the same way
+        </td>
+      </tr>
+      <tr>
+        <td>Vendor dispatches</td>
+        <td>
+          A delivery record: transporter, vehicle number, LR number, boxes,
+          their invoice number and date
+        </td>
+        <td>
+          The order shows as on its way. For an off-app vendor, the same record
+          is filled in by the asset manager and marked as such
+        </td>
+      </tr>
+      <tr>
+        <td>Goods counted in</td>
+        <td>
+          A goods-received note like <code>GRN-2627-0004</code>, with accepted
+          and rejected counts and a reason for each rejection
+        </td>
+        <td>
+          Every accepted unit becomes an asset in the register, with its serial
+          number, what we paid, the vendor, a warranty date from the vendor's
+          terms, and a fresh QR label. Anyone waiting on that item gets it. The
+          budget moves the amount from <i>committed</i> to <i>spent</i>
+        </td>
+      </tr>
+    </table>
+    <div class="lead">
+      <b>One order can serve ten people.</b> If ten people are waiting on the
+      same laptop, the asset manager buys ten on one order, and the order
+      remembers which request each unit is for. When the goods arrive they go to
+      the right ten people automatically.
+    </div>
+
+    <h3>4.3 Money and tax</h3>
+    <ul>
+      <li>
+        <b>Tax follows the vendor's address.</b> A vendor inside Madhya Pradesh
+        is charged CGST and SGST; a vendor outside it is charged IGST; a vendor
+        with no GST number is charged no tax at all, and it cannot be forced on.
+      </li>
+      <li>
+        <b>Every amount is held to the paisa</b> as a whole number, so repeated
+        adding never drifts.
+      </li>
+      <li>
+        <b>A budget carries three figures:</b> what was set aside, what is
+        committed to orders not yet delivered, and what has actually been spent.
+      </li>
+    </ul>
+
+    <h2 class="break">5. The screens</h2>
+    <p>These are the live screens, in the order a job moves through them.</p>
+    <figure>
+  <img src="sop-shots/01-dashboard.png" alt="Dashboard">
+  <figcaption><b>Dashboard.</b> What is waiting on you the moment you sign in. Every person sees their own version of this.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/02-requests.png" alt="Requests">
+  <figcaption><b>Requests.</b> Everything people have asked for, and where each one has reached.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/03-approvals.png" alt="Approvals">
+  <figcaption><b>Approvals.</b> A manager's queue. Approve or reject, with a reason.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/04-inventory.png" alt="Inventory">
+  <figcaption><b>Inventory.</b> What is on the shelf, product by product. The <b>Keep</b> column is the level at which a product puts itself on the buy list.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/05-buy-list.png" alt="Buy list">
+  <figcaption><b>Buy list.</b> The two ways something lands here: a manager forwarded a request because the shelf was bare (<b>2 asked for</b>, with the person's name and words underneath), or stock fell under its keep level (<b>to restock</b>). <b>4 on order</b> stops the same thing being bought twice.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/06-orders.png" alt="Purchase orders">
+  <figcaption><b>Purchase orders.</b> Every order and the stage it has reached.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/07-order-new.png" alt="Raising an order">
+  <figcaption><b>Raising an order.</b> Pick the vendor, add the lines, set rate and GST. The tax type is decided by the vendor's state, not typed in.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/08-order-approve.png" alt="Waiting for approval">
+  <figcaption><b>Waiting for approval.</b> What the admin sees. The strip across the top is the whole cycle and who is responsible at each stage. Here the vendor is in another state, so the tax is IGST.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/09-order-receive.png" alt="On its way">
+  <figcaption><b>On its way.</b> The vendor has sent it. Transporter, vehicle number, LR number and their invoice are on the record.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/10-order-done.png" alt="Counted in">
+  <figcaption><b>Counted in.</b> What arrived, what was rejected and why. Accepted units are now in the register with their serial numbers.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/11-vendors.png" alt="Vendors">
+  <figcaption><b>Vendors.</b> Who we buy from, their GST number, payment terms and whether they have a login of their own.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/12-budgets.png" alt="Budgets">
+  <figcaption><b>Budgets.</b> What was set aside, what is committed to orders not yet delivered, and what has been spent.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/18-vendor-orders.png" alt="The vendor's own screen">
+  <figcaption><b>The vendor's own screen.</b> A vendor signs in and sees only the orders placed with them.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/19-vendor-order.png" alt="The vendor answers">
+  <figcaption><b>The vendor answers.</b> Accept, decline, or offer a date that works. After that, the same screen takes the dispatch details.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/13-assets.png" alt="Assets">
+  <figcaption><b>Assets.</b> The register: every laptop, monitor and licence, and who holds it.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/14-complaints.png" alt="Complaints">
+  <figcaption><b>Complaints.</b> Faults people have reported, with their photos.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/15-work-orders.png" alt="Work orders">
+  <figcaption><b>Work orders.</b> The job behind a fault, and who is doing it.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/16-bills.png" alt="Bills">
+  <figcaption><b>Bills.</b> What a repair cost, and whether it has been approved and paid.</figcaption>
+</figure>
+<figure>
+  <img src="sop-shots/17-setup.png" alt="Setup">
+  <figcaption><b>Setup.</b> Users, roles and per-person permissions. Admin only.</figcaption>
+</figure>
+
+    <h2 class="break">6. Speed and quality check</h2>
+    <p>
+      Measured with Google Lighthouse against the built app, not the development
+      build.
+    </p>
+    <div class="gauges">
+  <div class="g good"><div class="n">90</div><div class="l">Performance</div></div>
+  <div class="g good"><div class="n">95</div><div class="l">Accessibility</div></div>
+  <div class="g good"><div class="n">100</div><div class="l">Best practices</div></div>
+  <div class="g good"><div class="n">100</div><div class="l">SEO</div></div>
+  <div class="g mid"><div class="n">3/4</div><div class="l">Agent readable</div></div>
+</div>
+
+<figure>
+  <img src="sop-shots/lighthouse.png" alt="Lighthouse report">
+  <figcaption><b>The report itself.</b> Lighthouse 13.9, run on the built app on this machine.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:180px">What it measures</th><th style="width:70px">Result</th><th>In plain words</th></tr>
+  <tr><td>First paint</td><td>0.8 s</td><td>How long before anything appears. Good.</td></tr>
+  <tr><td>Main content painted</td><td>3.5 s</td><td>The slowest number here, and the one thing worth improving next.</td></tr>
+  <tr><td>Page jumping about</td><td>0</td><td>Nothing moves under your finger while it loads. This was 0.37 before the font fix on 17 Dec; zero is the best possible score.</td></tr>
+  <tr><td>Frozen while loading</td><td>130 ms</td><td>How long the page ignores a tap. Under a fifth of a second.</td></tr>
+  <tr><td>Fully usable</td><td>1.3 s</td><td>Good.</td></tr>
+</table>
+
+<p><b>About the earlier report.</b> An earlier run showed much worse numbers &mdash; 10.6 s to paint and an 11 MB download. That run was pointed at the development build, which ships the whole of React unpacked and uncompressed. Measured against what actually gets published, the download is 2.2 MB in total and 137 KB for the first screen.</p>
+
+    <h2 class="break">7. What was built, and when</h2>
+    <p>
+      Nine working days. Each row is a day's work, taken from the project
+      history.
+    </p>
+    <table class="dates">
+      <tr>
+        <th>Date</th>
+        <th>What was done</th>
+      </tr>
+      <tr>
+        <td>27 Nov 2026</td>
+        <td>
+          Project started. Server, database and login set up. Roles put in
+          place, so what a person sees depends on who they are. First version of
+          the look, and the menu made to work on a phone.
+        </td>
+      </tr>
+      <tr>
+        <td>30 Nov 2026</td>
+        <td>
+          Requests rebuilt properly. Hardware and software split apart, since a
+          licence is counted in seats and a laptop is not. Prices hidden from
+          people who should not see them. Scanning a QR label added. First set
+          of written notes on how it all works.
+        </td>
+      </tr>
+      <tr>
+        <td>1 Dec 2026</td>
+        <td>
+          Managers can see what their own team holds. Long lists broken into
+          pages. Loading states added so screens no longer flash empty. Caching
+          made faster and safer.
+        </td>
+      </tr>
+      <tr>
+        <td>7 Dec 2026</td>
+        <td>
+          Complaints added, with photos and video taken straight from the phone
+          camera. Permissions made per-person on top of the role. A manager's
+          own request now goes straight to the admin instead of to themselves.
+        </td>
+      </tr>
+      <tr>
+        <td>8 Dec 2026</td>
+        <td>
+          What happens when someone leaves: their open work is handed to
+          somebody else automatically. The technician flow. Notifications with
+          unread counts. More than one account on the same device.
+        </td>
+      </tr>
+      <tr>
+        <td>9 Dec 2026</td>
+        <td>
+          Search and filters on the user list. Repair contacts and
+          announcements. A built-in guide inside the app. Search-engine and
+          sharing details finished.
+        </td>
+      </tr>
+      <tr>
+        <td>11 Dec 2026</td>
+        <td>
+          Work orders split off from complaints, so one fault can have several
+          jobs. Each person's own recent activity. A manager's team page, and
+          inviting someone to it. Five broken links between records found in an
+          audit and fixed.
+        </td>
+      </tr>
+      <tr>
+        <td>15 Dec 2026</td>
+        <td>
+          The accountant role, and the bills behind a repair: raise it, attach
+          the invoice, approve it, pay it. A bill that prints properly. Several
+          fixes to records that used to quietly lose their owner.
+        </td>
+      </tr>
+      <tr>
+        <td>17 Dec 2026</td>
+        <td>
+          The whole buying cycle, start to finish: vendors, budgets, the buy
+          list, purchase orders, approval against a budget, the vendor's own
+          screen, delivery details, and counting goods in. Reorder levels. Speed
+          and accessibility pass. Sidebar grouped into folding sections and the
+          list screens tidied.
+        </td>
+      </tr>
+    </table>
+
+    <h2>8. Not built yet</h2>
+    <p>
+      Deliberately left for later, so the main cycle could be finished first:
+    </p>
+    <ul>
+      <li>
+        The accountant's purchase copy and the vendor's tax invoice as separate
+        documents.
+      </li>
+      <li>
+        The three-way match — order against delivery against invoice — before a
+        purchase bill is paid.
+      </li>
+      <li>
+        A stricter security header on the website. It needs a change to how the
+        pages are served.
+      </li>
+    </ul>
+
+    <p class="foot">
+      NimitTech Assets · draft walkthrough · 17 December 2026 · screens captured from
+      the test database
+    </p>
+  </body>
+</html>

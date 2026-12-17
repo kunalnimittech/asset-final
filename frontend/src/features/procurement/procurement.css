@@ -321,6 +321,15 @@
   border-left: 1px solid var(--line);
 }
 
+/* The lines table carries five or six money columns inside the narrower half
+   of a split, so it gets a tighter gutter than the house 24px. Without this
+   the last column is pushed out of view. */
+.table--po-lines th,
+.table--po-lines td {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
 .table--po-lines td {
   padding-top: 10px;
   padding-bottom: 10px;
