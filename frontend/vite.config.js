@@ -36,7 +36,9 @@ function agentFiles(siteUrl) {
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...SITEMAP.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`),
+    ...SITEMAP.map(
+      (path) => `  <url><loc>${siteUrl}${path}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>monthly</changefreq></url>`,
+    ),
     "</urlset>",
     "",
   ].join("\n");
@@ -220,6 +222,17 @@ export default defineConfig(({ mode }) => {
       
       
       assetsInlineLimit: (file) => (/[\\/]kit[\\/]brands[\\/]/.test(file) ? false : undefined),
+      rollupOptions: {
+        output: {
+          /* Rollup gave every lucide icon a chunk of its own, so the public home
+             page opened a dozen connections for ~400 bytes each. One icon chunk
+             costs the same bytes in a single round trip. */
+          manualChunks(id) {
+            if (id.includes("node_modules/lucide-react/")) return "icons";
+            return undefined;
+          },
+        },
+      },
     },
     server: {
       

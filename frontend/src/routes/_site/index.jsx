@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { sessionQuery } from "../../queries/session";
@@ -21,8 +21,27 @@ export const Route = createFileRoute("/_site/")({
   component: HomePage,
 });
 
+/* The only thing the session decides on this page is which button the hero
+   shows, and signed out is the right first answer for a public page. Asking
+   for it on mount put auth-client.js and /api/auth/get-session on the critical
+   path of every anonymous visit, so it waits for an idle moment instead. */
+function useIdle() {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback;
+    if (ric) {
+      const id = ric(() => setIdle(true), { timeout: 2000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const id = setTimeout(() => setIdle(true), 300);
+    return () => clearTimeout(id);
+  }, []);
+  return idle;
+}
+
 function HomePage() {
-  const { data: session } = useQuery(sessionQuery());
+  const idle = useIdle();
+  const { data: session } = useQuery({ ...sessionQuery(), enabled: idle });
 
   return (
     <div className="page">

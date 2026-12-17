@@ -483,6 +483,16 @@ p {
   color: var(--ink-3);
 }
 
+/* Chrome paints an empty date input's dd-mm-yyyy in the input's own colour,
+   so in dark mode it shouted while every other placeholder is muted. */
+.form-field input[type="date"]::-webkit-datetime-edit {
+  color: var(--ink-2);
+}
+
+.form-field input[type="date"]:focus::-webkit-datetime-edit {
+  color: var(--ink);
+}
+
 .form-field input:focus {
   outline: none;
   box-shadow:

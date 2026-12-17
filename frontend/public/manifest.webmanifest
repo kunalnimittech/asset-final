@@ -8,17 +8,88 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/wide-dashboard.jpg",
+      "sizes": "1440x863",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The dashboard: requests at a glance and the latest five from everyone."
+    },
+    {
+      "src": "/screenshots/wide-assets.jpg",
+      "sizes": "1440x863",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Assets: every laptop, monitor and licence, and who holds it."
+    },
+    {
+      "src": "/screenshots/narrow-dashboard.jpg",
+      "sizes": "824x1830",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The dashboard on a phone."
+    },
+    {
+      "src": "/screenshots/narrow-assets.jpg",
+      "sizes": "824x1830",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Assets on a phone."
+    }
   ],
   "shortcuts": [
-    { "name": "New request", "url": "/requests/new", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "My requests", "url": "/requests", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "New request",
+      "url": "/requests/new",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My requests",
+      "url": "/requests",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

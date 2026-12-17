@@ -107,7 +107,7 @@ export function Count({ value, format = (n) => Math.round(n).toLocaleString('en-
   
   let fromRight = digits.length
   return (
-    <span {...rest} ref={el} className={`ss-count${className ? ` ${className}` : ''}`} style={style} aria-label={text}>
+    <span role="img" {...rest} ref={el} className={`ss-count${className ? ` ${className}` : ''}`} style={style} aria-label={text}>
       {chars.map((c, i) => {
         if (c < '0' || c > '9') return <span key={`s${i}-${c}`} className="ss-count__char" aria-hidden>{c}</span>
         const column = --fromRight
