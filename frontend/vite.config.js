@@ -29,7 +29,7 @@ function agentFiles(siteUrl) {
     "Disallow: /api/",
     "",
     `Sitemap: ${siteUrl}/sitemap.xml`,
-    `Agentmap: ${siteUrl}${catalog}`,
+    `# AI catalog: ${siteUrl}${catalog}`,
     "",
   ].join("\n");
 
