@@ -225,10 +225,16 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           /* Rollup gave every lucide icon a chunk of its own, so the public home
-             page opened a dozen connections for ~400 bytes each. One icon chunk
-             costs the same bytes in a single round trip. */
+             page opened a dozen connections for ~400 bytes each. Naming any
+             chunk here also stops Rollup inlining the rest into the entry, so
+             the router and React are grouped too — without them it split
+             useRouter, useMatch and nine more back out into sub-1KB files and
+             the page ended up with more requests than it started with. */
           manualChunks(id) {
+            if (!id.includes("node_modules/")) return undefined;
             if (id.includes("node_modules/lucide-react/")) return "icons";
+            if (id.includes("node_modules/@tanstack/")) return "tanstack";
+            if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
             return undefined;
           },
         },
