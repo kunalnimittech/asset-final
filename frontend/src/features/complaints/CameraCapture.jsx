@@ -210,7 +210,6 @@ export function CameraCapture({
               type="button"
               role="radio"
               aria-checked={mode === id}
-              aria-selected={mode === id}
               disabled={recording}
               onClick={() => {
                 setResult(null);

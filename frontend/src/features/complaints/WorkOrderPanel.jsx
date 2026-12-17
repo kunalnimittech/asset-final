@@ -150,7 +150,6 @@ function RaiseForm({ complaint: c, onCancel, onDone }) {
             type="button"
             role="radio"
             aria-checked={outside === (id === "out")}
-            aria-selected={outside === (id === "out")}
             onClick={() => setOutside(id === "out")}
           >
             <Icon {...ICON} />
@@ -205,7 +204,6 @@ function RaiseForm({ complaint: c, onCancel, onDone }) {
                   type="button"
                   role="radio"
                   aria-checked={kindRoute === id}
-                  aria-selected={kindRoute === id}
                   onClick={() => {
                     setKindRoute(id);
                     setContactId("");

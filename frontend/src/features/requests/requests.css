@@ -797,7 +797,8 @@
   color: var(--ink);
 }
 
-.kind-switch button[aria-selected="true"] {
+.kind-switch button[aria-selected="true"],
+.kind-switch button[aria-checked="true"] {
   background: var(--raised);
   box-shadow:
     0 0 0 1px var(--ring),

@@ -113,7 +113,7 @@ function NewWorkOrderPage() {
                 { id: "maintenance", label: "Servicing that's due", Icon: CalendarClock },
                 { id: "repair", label: "Something is broken", Icon: Wrench },
               ].map(({ id, label, Icon }) => (
-                <button key={id} type="button" role="radio" aria-checked={kind === id} aria-selected={kind === id} onClick={() => setKind(id)}>
+                <button key={id} type="button" role="radio" aria-checked={kind === id} onClick={() => setKind(id)}>
                   <Icon {...ICON} />
                   {label}
                 </button>
@@ -130,7 +130,6 @@ function NewWorkOrderPage() {
                   type="button"
                   role="radio"
                   aria-checked={onAsset === (id === "asset")}
-                  aria-selected={onAsset === (id === "asset")}
                   onClick={() => setOnAsset(id === "asset")}
                 >
                   <Icon {...ICON} />
@@ -215,7 +214,6 @@ function NewWorkOrderPage() {
                   type="button"
                   role="radio"
                   aria-checked={outside === (id === "out")}
-                  aria-selected={outside === (id === "out")}
                   onClick={() => setOutside(id === "out")}
                 >
                   <Icon {...ICON} />
@@ -253,7 +251,6 @@ function NewWorkOrderPage() {
                         type="button"
                         role="radio"
                         aria-checked={kindRoute === id}
-                        aria-selected={kindRoute === id}
                         onClick={() => {
                           setKindRoute(id);
                           setContactId("");

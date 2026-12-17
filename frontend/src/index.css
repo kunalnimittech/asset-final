@@ -1,4 +1,25 @@
 
+/* Poppins loads with font-display: swap, so the first paint uses a fallback and
+   the page re-flows when the real font lands. Poppins wants a 1.50em line box
+   (ascender 1050, descender 350, line gap 100, per 1000 units) while Segoe UI
+   gives 1.33 and Arial 1.15 — on a 56px heading that is a visible jump, and it
+   was most of the layout shift Lighthouse measured.
+
+   This fallback is the system font wearing Poppins' vertical metrics, so the
+   line box is identical before and after the swap and nothing moves. The three
+   numbers are read straight out of poppins-latin-400-normal.woff. */
+@font-face {
+  font-family: "Poppins Fallback";
+  src:
+    local("Segoe UI"),
+    local("Roboto"),
+    local("Helvetica Neue"),
+    local("Arial");
+  ascent-override: 105%;
+  descent-override: 35%;
+  line-gap-override: 10%;
+}
+
 :root,
 :root[data-theme="light"] {
   --ink: #0b0d12;
@@ -92,7 +113,7 @@
   --hline: var(--line);
   --hline-dashed: repeating-linear-gradient(90deg, var(--dash) 0 5px, transparent 5px 9px);
 
-  --sans: "Poppins", system-ui, "Segoe UI", Roboto, sans-serif;
+  --sans: "Poppins", "Poppins Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", Consolas, monospace;
 
   font: 16px/1.5 var(--sans);

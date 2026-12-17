@@ -326,7 +326,8 @@
   color: #fff;
 }
 
-.cam .kind-switch button[aria-selected="true"] {
+.cam .kind-switch button[aria-selected="true"],
+.cam .kind-switch button[aria-checked="true"] {
   background: rgb(255 255 255 / 0.16);
   box-shadow: none;
   color: #fff;

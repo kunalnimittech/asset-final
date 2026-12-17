@@ -186,7 +186,7 @@ function Segmented({ label, value, onChange, options }) {
   return (
     <div className="kind-switch kind-switch--full" role="radiogroup" aria-label={label}>
       {options.map(({ id, label: text, Icon, dot }) => (
-        <button key={id} type="button" role="radio" aria-checked={value === id} aria-selected={value === id} onClick={() => onChange(id)}>
+        <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}>
           {Icon && <Icon {...ICON} />}
           {dot && <span className="cmp-dot" data-priority={dot} aria-hidden />}
           {text}

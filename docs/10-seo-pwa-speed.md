@@ -25,6 +25,14 @@
 | noindex | login, signup, 404, poora app | search me na aaye |
 | `robots.txt` | build pe banta | pages crawlable; API paths excluded |
 | `sitemap.xml` | build pe banta | sirf `/` — canonical aur indexable page |
+| `llms.txt` | build pe banta | AI agents ke liye: app kya hai, kaun sa page public hai |
+| `.well-known/ai-catalog.json` | build pe banta | wahi baat machine-readable (ARD specVersion 1.0) |
+
+**Dhyan:** ye chaaron ab **dev server pe bhi milte hain** (`vite.config.js` ka `configureServer`).
+Pehle sirf build me bante the, to `npm run dev` pe `/robots.txt` SPA fallback se **index.html** return
+karta tha — Lighthouse usi HTML ko robots.txt samajh kar 147 error deta tha. Agent/SEO audit hamesha
+**`npm run build && npm run preview`** pe chalao, dev pe nahi: dev ka JS minify nahi hota (Lighthouse ne
+15 MB payload dekha, jabki asli build ka entry 132 KiB gzip hai).
 
 **Example `robots.txt`:**
 ```

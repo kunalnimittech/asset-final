@@ -203,7 +203,6 @@ function ContactForm({ contact, onDone }) {
               type="button"
               role="radio"
               aria-checked={form.kind === k.id}
-              aria-selected={form.kind === k.id}
               onClick={() => setForm((f) => ({ ...f, kind: k.id }))}
             >
               {k.label}
