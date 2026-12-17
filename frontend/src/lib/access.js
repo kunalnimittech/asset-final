@@ -57,9 +57,14 @@ export const can = (user, key) => user?.role === "admin" || Boolean(user?.permis
 const any = (user, ...keys) => keys.some((k) => can(user, k));
 
 
+/* The sidebar's sections, in the order they appear. A group with nothing in it
+   for this person is dropped, so a vendor sees only Buying and Help. */
+export const NAV_GROUPS = ["Overview", "Requests", "Stock", "Buying", "Repairs", "Admin", "Help"];
+
 export const MODULES = [
   {
     key: "dashboard",
+    group: "Overview",
     path: "/dashboard",
     label: "Dashboard",
     Icon: LayoutDashboard,
@@ -68,6 +73,7 @@ export const MODULES = [
   },
   {
     key: "requests",
+    group: "Requests",
     path: "/requests",
     label: "Requests",
     Icon: ClipboardList,
@@ -83,6 +89,7 @@ export const MODULES = [
   },
   {
     key: "approvals",
+    group: "Requests",
     path: "/approvals",
     label: "Approvals",
     Icon: ClipboardCheck,
@@ -92,6 +99,8 @@ export const MODULES = [
   {
     
     key: "review",
+    
+    group: "Requests",
     path: "/review",
     label: "To review",
     Icon: Inbox,
@@ -103,6 +112,10 @@ export const MODULES = [
     
     
     key: "team",
+    
+    
+    
+    group: "Requests",
     path: "/team",
     label: "My team",
     Icon: Users,
@@ -116,6 +129,9 @@ export const MODULES = [
     
     
     key: "complaints",
+    
+    
+    group: "Repairs",
     path: "/complaints",
     label: "Complaints",
     Icon: MessageSquareWarning,
@@ -125,6 +141,8 @@ export const MODULES = [
   {
     
     key: "repair",
+    
+    group: "Repairs",
     path: "/repair-contacts",
     label: "Repair contacts",
     Icon: Wrench,
@@ -134,6 +152,8 @@ export const MODULES = [
   {
     
     key: "buy-list",
+    
+    group: "Buying",
     path: "/buy-list",
     label: "Buy list",
     Icon: ListPlus,
@@ -142,6 +162,7 @@ export const MODULES = [
   },
   {
     key: "procurements",
+    group: "Buying",
     path: "/procurements",
     label: "Purchase orders",
     Icon: ShoppingCart,
@@ -151,6 +172,8 @@ export const MODULES = [
   {
     
     key: "my-orders",
+    
+    group: "Buying",
     path: "/my-orders",
     label: "My orders",
     Icon: Truck,
@@ -159,6 +182,7 @@ export const MODULES = [
   },
   {
     key: "vendors",
+    group: "Buying",
     path: "/vendors",
     label: "Vendors",
     Icon: Store,
@@ -167,6 +191,7 @@ export const MODULES = [
   },
   {
     key: "budgets",
+    group: "Buying",
     path: "/budgets",
     label: "Budgets",
     Icon: IndianRupee,
@@ -175,6 +200,7 @@ export const MODULES = [
   },
   {
     key: "assets",
+    group: "Stock",
     path: "/assets",
     label: "Assets",
     Icon: Package,
@@ -186,6 +212,8 @@ export const MODULES = [
   {
     
     key: "scan",
+    
+    group: "Stock",
     path: "/scan",
     label: "Scan",
     Icon: ScanQrCode,
@@ -194,6 +222,7 @@ export const MODULES = [
   },
   {
     key: "inventory",
+    group: "Stock",
     path: "/inventory",
     label: "Inventory",
     Icon: Boxes,
@@ -205,6 +234,10 @@ export const MODULES = [
     
     
     key: "work-orders",
+    
+    
+    
+    group: "Repairs",
     path: "/work-orders",
     label: "Work orders",
     Icon: Wrench,
@@ -214,6 +247,7 @@ export const MODULES = [
   },
   {
     key: "bills",
+    group: "Repairs",
     path: "/bills",
     label: "Bills",
     Icon: ReceiptIndianRupee,
@@ -222,6 +256,7 @@ export const MODULES = [
   },
   {
     key: "maintenance",
+    group: "Repairs",
     path: "/maintenance",
     label: "Preventive maintenance",
     Icon: CalendarClock,
@@ -232,6 +267,8 @@ export const MODULES = [
   {
     
     key: "docs",
+    
+    group: "Help",
     path: "/docs",
     label: "Guide",
     Icon: BookOpen,
@@ -241,6 +278,8 @@ export const MODULES = [
   {
     
     key: "developer",
+    
+    group: "Admin",
     path: "/developer",
     label: "Developer",
     Icon: Code2,
@@ -249,6 +288,7 @@ export const MODULES = [
   },
   {
     key: "setup",
+    group: "Admin",
     path: "/setup",
     label: "Setup",
     Icon: UsersRound,
@@ -274,6 +314,13 @@ export function accessFor(user, key) {
 
 
 export const modulesFor = (user) => MODULES.filter((m) => accessFor(user, m.key));
+
+
+/* The modules this person can open, split into the sidebar's sections. */
+export function navFor(user) {
+  const mine = modulesFor(user);
+  return NAV_GROUPS.map((label) => ({ label, items: mine.filter((m) => m.group === label) })).filter((g) => g.items.length > 0);
+}
 
 const TITLES = {
   ...Object.fromEntries(MODULES.map((m) => [m.path, m.label])),

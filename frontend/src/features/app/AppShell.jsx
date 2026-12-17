@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useRouteContext, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Menu, Settings, UserRound, X } from "lucide-react";
-import { modulesFor, pageTitleFor, roleLabel } from "../../lib/access";
+import { ChevronRight, Menu, Settings, UserRound, X } from "lucide-react";
+import { navFor, pageTitleFor } from "../../lib/access";
 import { permissionsQuery, sessionQuery } from "../../queries/session";
 import { countsQuery } from "../../queries/counts";
 import { AccountMenu } from "../../components/AccountMenu";
@@ -11,6 +11,20 @@ import { NotificationBell } from "../../components/NotificationBell";
 import "./app-shell.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
+
+const OPEN_KEY = "nav-open";
+
+/* Which sections are expanded. Remembered between visits, so somebody who never
+   touches Repairs stops seeing five rows of it. The section holding the page you
+   are on is always open, whatever is remembered, so you can see where you are. */
+function readOpen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY));
+    return Array.isArray(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 const ACCOUNT_NAV = [
   { to: "/profile", label: "Profile", Icon: UserRound },
@@ -40,11 +54,13 @@ export function AppShell() {
   const { data: counts } = useQuery(countsQuery());
 
   
+  
+  
   const nav = [
-    {
-      label: roleLabel(user.role),
-      items: modulesFor(user).map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: counts?.[m.key] ?? 0 })),
-    },
+    ...navFor(user).map((g) => ({
+      label: g.label,
+      items: g.items.map((m) => ({ to: m.path, label: m.label, Icon: m.Icon, count: counts?.[m.key] ?? 0 })),
+    })),
     { label: "Account", items: ACCOUNT_NAV },
   ];
 
@@ -62,6 +78,21 @@ export function AppShell() {
   const drawer = drawerAt === pathname;
   const setDrawer = (open) => setDrawerAt(open ? pathname : null);
 
+  
+  const here = nav.find((g) => g.items.some((i) => i.to === pathname || pathname.startsWith(`${i.to}/`)))?.label;
+  const [opened, setOpened] = useState(readOpen);
+  const shown = opened ?? (here ? [here] : [nav[0]?.label]);
+  const isOpen = (label) => label === here || shown.includes(label);
+  const toggleGroup = (label) => {
+    const next = shown.includes(label) ? shown.filter((l) => l !== label) : [...shown, label];
+    setOpened(next);
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next));
+    } catch {
+      /* a locked-down browser; the sections still open, just not next time */
+    }
+  };
+
   return (
     <div className="app" data-drawer={drawer || undefined}>
       <aside className="app-side" aria-label="Main navigation">
@@ -75,22 +106,39 @@ export function AppShell() {
         </div>
 
         <nav className="app-nav-list">
-          {nav.map((group) => (
-            <div key={group.label} className="app-nav-group">
-              <p className="app-nav-group__label">{group.label}</p>
-              {group.items.map(({ to, label, Icon, count }) => (
-                <Link key={to} to={to} className="app-nav-item" activeProps={{ "data-active": "" }}>
-                  <Icon {...ICON} />
-                  {label}
-                  {count > 0 && (
-                    <span className="app-nav-item__count" aria-label={`${count} waiting`}>
-                      {count}
+          {nav.map((group) => {
+            const open = isOpen(group.label);
+            
+            const waiting = group.items.reduce((n, i) => n + (i.count ?? 0), 0);
+            return (
+              <div key={group.label} className="app-nav-group" data-open={open || undefined}>
+                <button type="button" className="app-nav-group__label" aria-expanded={open} onClick={() => toggleGroup(group.label)}>
+                  <ChevronRight size={13} strokeWidth={2.25} />
+                  {group.label}
+                  {!open && waiting > 0 && (
+                    <span className="app-nav-item__count" aria-label={`${waiting} waiting`}>
+                      {waiting}
                     </span>
                   )}
-                </Link>
-              ))}
-            </div>
-          ))}
+                </button>
+                {open && (
+                  <div className="app-nav-group__items">
+                    {group.items.map(({ to, label, Icon, count }) => (
+                      <Link key={to} to={to} className="app-nav-item" activeProps={{ "data-active": "" }}>
+                        <Icon {...ICON} />
+                        {label}
+                        {count > 0 && (
+                          <span className="app-nav-item__count" aria-label={`${count} waiting`}>
+                            {count}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="app-side__foot">

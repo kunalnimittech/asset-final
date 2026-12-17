@@ -41,25 +41,55 @@
 }
 
 .app-nav-group + .app-nav-group {
-  margin-top: 20px;
+  margin-top: 2px;
 }
 
+/* The section heading is the thing you click to open the section. It stays a
+   heading to look at: quiet, uppercase, no button chrome until you point at it. */
 .app-nav-group__label {
-  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 30px;
   padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-align: left;
   color: var(--ink-3);
+  cursor: pointer;
+}
+
+.app-nav-group__label:hover {
+  background: var(--hover);
+  color: var(--ink-2);
+}
+
+.app-nav-group__label > svg {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.app-nav-group[data-open] > .app-nav-group__label > svg {
+  transform: rotate(90deg);
+}
+
+.app-nav-group__items {
+  padding: 2px 0 6px;
 }
 
 .app-nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 10px 0 25px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
