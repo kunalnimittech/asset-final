@@ -4,6 +4,7 @@ import { TAG, cached } from "../../lib/cache.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { can } from "../../lib/permissions.js";
 import { ROLES } from "../../constants/roles.js";
+import { startOfDay } from "../maintenance/maintenance.service.js";
 
 
 
@@ -45,12 +46,14 @@ router.get("/", requireAuth, async (req, res) => {
   const seesOrders = raisesOrders || approvesOrders || can(user, "grn.receive") || can(user, "po.view");
   
   const isVendor = can(user, "po.own_view");
+  
+  const seesPm = can(user, "maintenance.view") || can(user, "maintenance.manage");
 
   const counts = await cached(
-    `counts:v5:${user.id}:${[routes, restocks, manager, allWork, ownWork, seesBills, keepsBills, approvesBills, seesOrders, raisesOrders, approvesOrders, isVendor].map(Number).join("")}`,
+    `counts:v6:${user.id}:${[routes, restocks, manager, allWork, ownWork, seesBills, keepsBills, approvesBills, seesOrders, raisesOrders, approvesOrders, isVendor, seesPm].map(Number).join("")}`,
     TTL,
     async () => {
-      const [approvals, review, inventory, workOrders, bills, orders, vendorOrders, unread] = await Promise.all([
+      const [approvals, review, inventory, workOrders, bills, orders, vendorOrders, maintenance, unread] = await Promise.all([
         
         routes
           ? prisma.assetRequest.count({ where: { OR: [{ status: "Submitted" }, { status: "In review", reportingToId: null }] } })
@@ -86,6 +89,10 @@ router.get("/", requireAuth, async (req, res) => {
         isVendor
           ? prisma.purchaseOrder.count({ where: { status: { in: VENDOR_ORDERS }, vendor: { userId: user.id, portalEnabled: true } } })
           : 0,
+        
+        seesPm
+          ? prisma.maintenanceVisit.count({ where: { status: "Due", dueOn: { lte: startOfDay(new Date()) }, plan: { status: "Active" } } })
+          : 0,
         prisma.notification.groupBy({ by: ["kind"], where: { userId: user.id, readAt: null }, _count: { _all: true } }),
       ]);
       const unreadOf = (kind) => unread.find((u) => u.kind === kind)?._count._all ?? 0;
@@ -97,11 +104,12 @@ router.get("/", requireAuth, async (req, res) => {
         bills,
         procurements: orders,
         "my-orders": vendorOrders,
+        maintenance,
         complaints: unreadOf("complaint"),
         requests: unreadOf("request"),
       };
     },
-    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS, TAG.BILLS, TAG.ORDERS] },
+    { tags: [TAG.REQUESTS, TAG.COMPLAINTS, TAG.NOTIFICATIONS, TAG.WORK_ORDERS, TAG.BILLS, TAG.ORDERS, TAG.MAINTENANCE] },
   );
 
   res.json(counts);

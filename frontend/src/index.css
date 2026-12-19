@@ -483,6 +483,37 @@ p {
   color: var(--ink-3);
 }
 
+/* A select inside a form field used to get nothing and render as the browser's
+   own grey control next to a styled input. The house class is
+   .select.select--field; this makes a bare one look right anyway, so a
+   dropdown can never fall through unstyled again. */
+.form-field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 12px;
+  border: 0;
+  border-radius: 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--raised) var(--chevron) no-repeat right 12px center;
+  box-shadow:
+    inset 0 0 0 1px var(--ring-strong),
+    var(--shadow-sm);
+  font: 500 15px/1 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.form-field select::-ms-expand {
+  display: none;
+}
+
+.form-field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Chrome paints an empty date input's dd-mm-yyyy in the input's own colour,
    so in dark mode it shouted while every other placeholder is muted. */
 .form-field input[type="date"]::-webkit-datetime-edit {

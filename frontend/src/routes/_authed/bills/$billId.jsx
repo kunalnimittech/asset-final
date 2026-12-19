@@ -22,6 +22,7 @@ import { amountInWords, formatDate, formatDateTime, formatINR, formatINRExact, f
 import { billQuery, INVOICE_ACCEPT, MAX_ATTACHMENTS, PAYMENT_MODES, STATUS_TONE, TAX_MODE_LABEL, UPLOAD_MAX_MB } from "../../../queries/bills";
 import { ROUTE_LABEL } from "../../../queries/work-orders";
 import { StatusChip } from "../../../features/requests/StatusChip";
+import { QrCode } from "../../../components/QrCode";
 import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
 import "../../../features/complaints/complaints.css";
@@ -162,10 +163,14 @@ function BillSheet({ bill: b }) {
           <span className={us.gstin ? "mono-num" : undefined}>{us.gstin ? `GSTIN ${us.gstin}` : "GSTIN not set"}</span>
         </div>
         <div className="bill-sheet__id">
-          <strong>Payment voucher</strong>
-          <span className="mono-num">{b.billNo}</span>
-          <span>Raised {formatDate(b.createdAt)}</span>
-          <span>{b.status}</span>
+          <div className="bill-sheet__idText">
+            <strong>Payment voucher</strong>
+            <span className="mono-num">{b.billNo}</span>
+            <span>Raised {formatDate(b.createdAt)}</span>
+            <span>{b.status}</span>
+          </div>
+          {/* Scanning the printed voucher opens this bill. */}
+          <QrCode path={`/bills/${b.id}`} size={80} label={`QR code for ${b.billNo}`} />
         </div>
       </header>
 

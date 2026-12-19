@@ -20,3 +20,7 @@ export const reviewQuery = () =>
 
 export const stockQueueQuery = () =>
   queryOptions({ queryKey: ["requests", "stock-queue"], queryFn: () => api("/requests/stock-queue"), staleTime: 30_000 });
+
+
+export const categoriesQuery = () =>
+  queryOptions({ queryKey: ["products", "categories"], queryFn: () => api("/products/categories"), staleTime: 10 * 60_000 });

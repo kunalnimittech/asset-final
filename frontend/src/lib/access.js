@@ -260,9 +260,8 @@ export const MODULES = [
     path: "/maintenance",
     label: "Preventive maintenance",
     Icon: CalendarClock,
-    summary: "Scheduled maintenance that raises work orders when an asset is due.",
-    plan: "Phase 2 — schedules.",
-    access: { admin: "full", technician: "full", asset_manager: "full" },
+    summary: "Which asset is due for service and when: AMC and warranty schedules, and the work order each service turns into.",
+    level: (u) => (can(u, "maintenance.manage") ? "full" : can(u, "maintenance.view") ? "view" : null),
   },
   {
     

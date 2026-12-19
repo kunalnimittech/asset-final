@@ -29,6 +29,7 @@ export const PERMISSIONS = Object.freeze([
   { key: "inventory.view", group: "Assets & inventory", label: "See inventory", hint: "Stock levels and what's waiting on stock", risk: "low" },
   { key: "prices.view", group: "Assets & inventory", label: "See prices", hint: "Product prices, request totals and purchase cost", risk: "medium" },
   { key: "inventory.reorder", group: "Assets & inventory", label: "Set reorder levels", hint: "The stock level at which a product goes on the buy list", risk: "low" },
+  { key: "catalog.manage", group: "Assets & inventory", label: "Add to the catalogue", hint: "New categories and products, their price, warranty and service plan", risk: "medium" },
   
   { key: "vendors.view", group: "Purchasing", label: "See the vendors", hint: "Who we buy from, their GST number and payment terms", risk: "low" },
   { key: "vendors.manage", group: "Purchasing", label: "Edit the vendors", hint: "Add and change vendors, and switch their portal login on or off", risk: "medium" },
@@ -64,6 +65,8 @@ export const PERMISSIONS = Object.freeze([
     risk: "high",
   },
   { key: "bills.approve", group: "Bills", label: "Approve bills for payment", hint: "Sign off a bill before the accountant pays it", risk: "high" },
+  { key: "maintenance.view", group: "Work orders", label: "See the maintenance calendar", hint: "Which asset is due for service, and when", risk: "low" },
+  { key: "maintenance.manage", group: "Work orders", label: "Plan maintenance", hint: "Set up AMC and service schedules on an asset, and raise the work order when one falls due", risk: "medium" },
   { key: "notices.send", group: "Setup", label: "Send an announcement", hint: "A message that lands in everybody's bell at once", risk: "medium" },
   { key: "users.manage", group: "Setup", label: "Manage users", hint: "Add people, change roles and managers, deactivate", risk: "high" },
   { key: "permissions.manage", group: "Setup", label: "Manage permissions", hint: "Give and take away permissions. Admins only", risk: "high" },
@@ -84,7 +87,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
   
   
   
-  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "repair.view", "workorders.work", "complaints.create"],
+  [ROLES.TECHNICIAN]: ["assets.view_all", "assets.labels", "repair.view", "workorders.work", "complaints.create", "maintenance.view", "maintenance.manage"],
   [ROLES.MANAGER]: ["requests.create", "complaints.create", "assets.scan"],
   [ROLES.ASSET_MANAGER]: [
     "requests.view_all",
@@ -95,10 +98,13 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "assets.labels",
     "inventory.view",
     "inventory.reorder",
+    "catalog.manage",
     "prices.view",
     "repair.view",
     "workorders.view_all",
     "workorders.manage",
+    "maintenance.view",
+    "maintenance.manage",
     
     
     "vendors.view",
@@ -121,6 +127,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "prices.view",
     "repair.view",
     "workorders.view_all",
+    "maintenance.view",
     "requests.create",
     "complaints.create",
   ],
@@ -135,6 +142,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "assets.labels",
     "inventory.view",
     "inventory.reorder",
+    "catalog.manage",
     "prices.view",
     "vendors.view",
     "vendors.manage",
@@ -142,6 +150,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "po.create",
     "grn.receive",
     "delivery.record",
+    "maintenance.view",
+    "maintenance.manage",
   ],
   
   

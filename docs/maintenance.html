@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Preventive maintenance + barcode — plan (approval ke liye)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.55 "Segoe UI", system-ui, sans-serif; color: #14161b; margin: 0; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 8px; padding-top: 10px; border-top: 1px solid #e3e6eb; }
+  h3 { font-size: 14px; margin: 16px 0 6px; }
+  h4 { font-size: 13px; margin: 12px 0 4px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 4px 0; }
+  .sub { color: #5b6170; margin-bottom: 14px; }
+  .lead { background: #f3f6ff; border-left: 4px solid #1f5eff; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+  .warn { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; border-radius: 6px; }
+  .ok { background: #f0fdf4; border-left: 4px solid #15803d; padding: 10px 14px; border-radius: 6px; }
+  .ask { background: #fdf4ff; border-left: 4px solid #a21caf; padding: 10px 14px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid #e3e6eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f6f8; font-size: 12px; }
+  code { font: 12px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 4px; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .box { border: 1.5px solid #9aa1ad; border-radius: 8px; padding: 8px 10px; min-width: 104px; text-align: center; background: #fff; }
+  .box b { display: block; }
+  .box small { color: #5b6170; display: block; }
+  .box.blue { border-color: #1f5eff; background: #f3f6ff; }
+  .box.green { border-color: #15803d; background: #f0fdf4; }
+  .box.amber { border-color: #d97706; background: #fffbeb; }
+  .box.red { border-color: #b91c1c; background: #fef2f2; }
+  .box.purple { border-color: #a21caf; background: #fdf4ff; }
+  .box.grey { border-color: #c4cad4; background: #fafbfc; color: #5b6170; }
+  .arrow { font-size: 18px; color: #686f7c; }
+  .two { display: flex; gap: 14px; align-items: stretch; margin: 10px 0; }
+  .card { flex: 1; border: 1.5px solid #c4cad4; border-radius: 10px; padding: 10px 12px; background: #fafbfc; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; }
+  .card.b { border-color: #1f5eff; background: #f3f6ff; }
+  .card.g { border-color: #15803d; background: #f0fdf4; }
+  .mock { border: 1.5px solid #c4cad4; border-radius: 10px; padding: 12px; background: #fafbfc; font-size: 12px; flex: 1; }
+  .mock .ttl { font-weight: 600; margin-bottom: 8px; }
+  .mock .f { border: 1px solid #c4cad4; border-radius: 6px; background: #fff; padding: 5px 8px; margin: 4px 0 8px; color: #5b6170; }
+  .mock .seg { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+  .mock .seg span { border: 1px solid #c4cad4; border-radius: 14px; padding: 3px 10px; background: #fff; }
+  .mock .seg span.on { background: #14161b; color: #fff; border-color: #14161b; }
+  .mock .btn { display: inline-block; background: #1f5eff; color: #fff; border-radius: 6px; padding: 5px 12px; }
+  .mock .row { border-bottom: 1px dashed #c4cad4; padding: 5px 0; display: flex; justify-content: space-between; }
+  .pill { display: inline-block; border: 1px solid #c4cad4; border-radius: 12px; padding: 1px 8px; font-size: 11px; background: #fff; }
+  .page-break { break-before: page; }
+  .lane { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .lane .nm { font-weight: 600; font-size: 12px; color: #5b6170; text-align: right; }
+  .lane .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .new { background: #15803d; color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; vertical-align: 2px; }
+  .mine { background: #a21caf; color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; vertical-align: 2px; }
+  .cal { border: 1.5px solid #c4cad4; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+  .cal .hd { background: #f5f6f8; padding: 6px 10px; font-weight: 600; font-size: 12px; display: flex; justify-content: space-between; }
+  .cal .wk { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal .wk > div { border-top: 1px solid #e3e6eb; border-right: 1px solid #e3e6eb; min-height: 58px; padding: 4px 5px; font-size: 10px; }
+  .cal .wk > div:last-child { border-right: 0; }
+  .cal .dow { background: #fafbfc; min-height: 0 !important; font-weight: 600; color: #5b6170; text-align: center; padding: 4px 0 !important; }
+  .cal .d { color: #9aa1ad; }
+  .cal .ev { display: block; border-radius: 4px; padding: 1px 4px; margin-top: 3px; font-size: 9.5px; line-height: 1.35; }
+  .cal .ev.due { background: #f3f6ff; border: 1px solid #1f5eff; color: #11378f; }
+  .cal .ev.late { background: #fef2f2; border: 1px solid #b91c1c; color: #8a1414; }
+  .cal .ev.done { background: #f0fdf4; border: 1px solid #15803d; color: #0f5c2c; }
+  .tag { display: inline-block; border-radius: 4px; padding: 0 5px; font-size: 10px; border: 1px solid; }
+  .t-due { border-color: #1f5eff; color: #11378f; background: #f3f6ff; }
+  .t-late { border-color: #b91c1c; color: #8a1414; background: #fef2f2; }
+  .t-done { border-color: #15803d; color: #0f5c2c; background: #f0fdf4; }
+  .t-skip { border-color: #9aa1ad; color: #5b6170; background: #fafbfc; }
+  .ticket { border: 1.5px solid #c4cad4; border-radius: 10px; padding: 10px 12px; background: #fff; margin: 8px 0; }
+  .ticket .qr { float: right; width: 62px; height: 62px; border: 1.5px solid #14161b; border-radius: 4px; margin-left: 12px;
+      background-image: repeating-linear-gradient(90deg, #14161b 0 4px, #fff 4px 9px), repeating-linear-gradient(0deg, #14161b 0 4px, #fff 4px 9px);
+      background-blend-mode: multiply; }
+  .small { font-size: 11.5px; color: #5b6170; }
+</style>
+</head>
+<body>
+
+<h1>Preventive maintenance + barcode — pura plan</h1>
+<p class="sub">NimitTech Assets &middot; 19 Dec 2026 &middot; <b>Abhi bana nahi hai</b> — padh ke approve karo, phir code shuru hoga.</p>
+
+<p class="lead"><b>Ek line mein:</b> aaj app ye yaad rakhti hai ki <b>kya toota</b> (complaint &rarr; work order &rarr; repair bill). Ye plan wo cheez jodta hai jo app <b>bilkul bhool jaati hai</b> — <b>tootne se pehle service kab karni thi</b>. Jab vendor ka bill aayega, usi waqt us asset ka <b>PM (preventive maintenance) plan</b> ban jayega: kab se kab tak (jaise 2 saal), aur beech mein kitne-kitne mahine pe service (jaise har 3 mahine). Phir ek <b>calendar</b> batayega konsa asset kis din due hai, aur technician repair ke time khud bhi PM add kar sakega.</p>
+
+<p><span class="mine">M</span> wali cheezein <b>maine khud se add ki hain</b> — aapne nahi kahi thi. Har ek pe <b>haan/na</b> bol dena, bina maange kuch nahi banega.</p>
+
+<h2>0. Aapne jo 4 cheezein kahi</h2>
+
+<table>
+  <tr><th style="width:22px">#</th><th>Aapne kaha</th><th>Is doc mein kahan</th><th>Status</th></tr>
+  <tr><td>1</td><td>"Manager review mein kuch issues hain, pehle main check karunga"</td><td>Part 11</td><td><b>Aapke jawab ka wait</b> — mujhe nahi pata aapko kya dikha</td></tr>
+  <tr><td>2</td><td>"Bill pe bhi barcode add karo"</td><td>Part 3</td><td>Plan taiyaar</td></tr>
+  <tr><td>3</td><td>"Kisi product pe same label dobara na lage"</td><td>Part 2</td><td>Plan taiyaar</td></tr>
+  <tr><td>4</td><td>PM: bill se bane, start/end + har kitne mahine, product aur asset ke saath, calendar, technician repair se add kare, assets aur PO cycle se jude</td><td>Part 4–8</td><td>Plan taiyaar — sabse bada kaam</td></tr>
+</table>
+
+<h2>1. Abhi sach mein kya hai (bina sugar-coat)</h2>
+
+<table>
+  <tr><th>Cheez</th><th>Aaj kya hai</th><th>Dikkat</th></tr>
+  <tr><td>Asset ka barcode</td><td><b>Hai.</b> Har asset ko <code>NT-</code> + 10 akshar milte hain, aur database mein wo column <code>@unique</code> hai — do asset ka same code <b>save ho hi nahi sakta</b></td><td>Code banate waqt <b>dobara koshish karne ka intezaam nahi hai</b>. Agar galti se wahi code ban gaya (chance bahut kam, par zero nahi), to <b>pura GRN receive fail</b> ho jayega — 20 laptop receive karte waqt sab ka sab ruk jayega</td></tr>
+  <tr><td>Asset ka label</td><td><b>Hai.</b> <code>/labels</code> page pe 62&times;29 mm sticker, uspe <b>QR code</b> (patli-moti line wala barcode nahi), asset no., product, serial no.</td><td>App ko yaad nahi rehta ki kis asset ka label <b>pehle hi chhap chuka hai</b>. "Print all" dabaya to purane bhi dobara nikal aate hain — wahi sticker 2-3 baar</td></tr>
+  <tr><td>Bill pe barcode</td><td><b>Nahi hai.</b> Bill ka print page hai (Print button + bill sheet), par uspe koi code nahi</td><td>Kaagaz ka bill haath mein ho to app mein us bill ko dhoondhne ke liye number type karna padta hai</td></tr>
+  <tr><td>Preventive maintenance</td><td><b>Bilkul khaali.</b> Sidebar mein "Preventive maintenance" menu hai, par page sirf 13 line ka placeholder hai ("abhi nahi bana"). Database mein <b>maintenance naam ka ek bhi table nahi</b></td><td>Service kab due hai — app ko pata hi nahi. Ye diary aur WhatsApp pe chalta hai</td></tr>
+  <tr><td>Warranty</td><td><b>Hai, par kachchi.</b> GRN ke waqt <code>warrantyTill = receive date + vendor ke warrantyMonths</code> (default 12), aur ek mahina = 30 din maan liya jaata hai</td><td>Sirf ek aakhri tareekh hai. Beech mein free service kab-kab thi, wo kahin nahi</td></tr>
+  <tr><td>Work order</td><td><b>Hai</b>, aur usme pehle se <code>kind</code> column hai jiski value <code>"repair"</code> ya <code>"maintenance"</code> ho sakti hai</td><td><b>"maintenance" wali jagah pehle se bani hui hai aur abhi khaali hai</b> (database mein saare 11 work order <code>repair</code> hain) — PM ka kaam isi mein fit ho jayega, naya system nahi chahiye</td></tr>
+  <tr><td>Bill ka PO se rishta</td><td><b>Table mein jagah hai, par bharti nahi.</b> <code>bill</code> mein <code>purchaseOrderId</code>, <code>vendorId</code>, <code>assetId</code>, <code>workOrderId</code> — chaaron column hain</td><td><b>Yahi sabse badi dikkat hai.</b> App mein aaj <b>sirf repair ka bill</b> banta hai. <b>Vendor ke kharid wale bill ka koi screen hi nahi hai.</b> Maine database check kiya: 8 bill hain, <b>saare repair ke</b>, kisi pe bhi PO ya vendor juda nahi (0 aur 0)</td></tr>
+</table>
+
+<p class="ok"><b>Achchi khabar:</b> aadha dhaancha pehle se khada hai. Barcode unique hai, bill ka print page hai, work order mein <code>maintenance</code> kind pehle se hai, aur <code>bill</code> table mein PO/vendor ke column bane hue hain.</p>
+
+<p class="warn"><b>Ek zaroori sudhaar — pehle yeh padho.</b> Aapne kaha tha "jab vendor bill de to PM add ho jaye". Maine code check kiya: <b>vendor ka kharid wala bill app mein banta hi nahi.</b> Jo bill system hai wo <b>sirf repair ke liye</b> hai — wo work order se judta hai, PO se nahi. Matlab <b>jis trigger pe PM latkana tha, wo trigger hi maujood nahi</b>. Do raaste hain:</p>
+
+<div class="two">
+  <div class="card b">
+    <h4>Raasta 1 — pehle purchase bill banao <span class="pill">zyada kaam, sahi tareeka</span></h4>
+    <p class="small">Accountant PO ke saamne vendor ka bill daale: invoice no., date, amount, GST, aur bill PO + vendor se jude. Phir uske approve pe PM bane — bilkul jaisa aapne socha tha.</p>
+    <p class="small">Saath mein 3 cheezein apne aap theek ho jaati hain: PO page ka khaali "Bills" card bharne lagega, vendor ko portal pe "payment" dikhne lagega (abhi hamesha khaali hai), aur budget mein asli kharcha aayega.</p>
+  </div>
+  <div class="card g">
+    <h4>Raasta 2 — PM ko GRN pe latkao <span class="pill">kam kaam, abhi ho sakta hai</span></h4>
+    <p class="small">Bill ka intezaar mat karo — jaise hi <b>maal receive</b> hota hai (GRN) aur asset ban jaate hain, wahin PM ka form khul jaye. Warranty bhi theek wahin lagti hai, to jagah natural hai.</p>
+    <p class="small">Baad mein purchase bill bane to usko PM se jod denge.</p>
+  </div>
+</div>
+
+<p class="ask"><b>Is pe aapka jawab chahiye (checklist mein #0):</b> Raasta 1 ya Raasta 2? Mera suggestion: <b>Raasta 2 pehle</b> (PM chaalu ho jaayega), aur purchase bill alag kaam ke taur pe baad mein — kyunki wo apne aap mein ek pura module hai, PM ka chhota sa hissa nahi.</p>
+
+<div class="page-break"></div>
+
+<h2>2. "Same label dobara na lage"</h2>
+
+<p>Ye do alag cheezein hain. Dono theek karni hain:</p>
+
+<div class="two">
+  <div class="card b">
+    <h4>(a) Do asset ko same code na mile</h4>
+    <p class="small">Abhi: code ek baar banta hai aur seedha database mein chala jaata hai. Clash hua to pura GRN fail.</p>
+    <p><b>Theek karna:</b> code banate waqt <b>5 baar tak koshish</b> — har baar check karo ki ye code kisi aur ke paas to nahi. 5 ke baad bhi na mile to code 2 akshar lamba kar do. Pura receive kabhi fail nahi hoga.</p>
+    <p class="small">Aur <code>@unique</code> database mein wahi ka wahi rahega — wo aakhri taala hai.</p>
+  </div>
+  <div class="card g">
+    <h4>(b) Ek asset ka sticker 2 baar na chhape <span class="mine">M</span></h4>
+    <p class="small">Abhi: <code>/labels</code> pe "Print 48 labels" dabaya to sabhi 48 nikalte hain, chahe 40 pehle chhap chuke ho.</p>
+    <p><b>Theek karna:</b> asset pe ek naya khaana — <code>labelPrintedAt</code> (kab chhapa tha). Labels page pe naya filter: <b>"Abhi tak nahi chhapa"</b>. Print dabate hi un sab pe date lag jayegi.</p>
+    <p class="small">Phir bhi dobara chhapna ho (sticker phat gaya) to "Dobara chhapo" se ho jayega — <b>rok nahi, sirf hisaab</b>.</p>
+  </div>
+</div>
+
+<p class="warn"><b>Ek baat pakki kar do:</b> asset ka barcode <b>kabhi nahi badlega</b>. Ek baar bana, wahi zindagi bhar. Warna purane sticker bekaar ho jayenge. Isliye "code dobara generate karo" wala koi button nahi banega.</p>
+
+<h2>3. Bill pe barcode</h2>
+
+<p>Bill ke print page pe upar-daayein ek <b>QR code</b> lagega, bilkul asset label jaisa (wahi <code>qrcode</code> library, nayi cheez kuch nahi). Scan karne pe seedha us bill ka page khulega.</p>
+
+<div class="ticket">
+  <div class="qr"></div>
+  <div><b>NimitTech Technologies Pvt Ltd</b></div>
+  <div class="small">Bill no. <b>BILL-00041</b> &middot; 19 Dec 2026</div>
+  <div class="small">Vendor: Shree Computers &middot; PO-2627-0018</div>
+  <div style="clear:both"></div>
+  <div class="small" style="margin-top:8px">QR ke andar: <code>nimitasset.vercel.app/bill/BILL-00041</code></div>
+</div>
+
+<table>
+  <tr><th>Sawal</th><th>Jawab</th></tr>
+  <tr><td>QR ya patli-moti line wala barcode?</td><td><b>QR.</b> Phone camera se seedha khul jaata hai, scanner gun nahi chahiye. App mein pehle se QR hi chal raha hai (asset label) — ek hi tarika rakhna behtar hai</td></tr>
+  <tr><td>Number kahan se aayega?</td><td><code>bill.billNo</code> pehle se hai aur pehle se <code>@unique</code> hai (jaise <code>BILL-00041</code>). Kuch naya nahi chahiye</td></tr>
+  <tr><td>Draft bill ka?</td><td>Draft ka number khaali hota hai, to QR tab tak nahi — uski jagah halka sa "Draft" likha rahega</td></tr>
+  <tr><td>Scan karne pe?</td><td>App ka <code>/scan</code> page pehle se hai (asset ke liye). Usko sikhaunga ki bill ka code bhi pehchane — asset nikle to asset page, bill nikle to bill page <span class="mine">M</span></td></tr>
+  <tr><td>Bahar wala aadmi scan kare to?</td><td>Login maangega. Bill andar ki cheez hai, bina login kuch nahi dikhega</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Preventive maintenance — kya banega</h2>
+
+<p>Do cheezein banengi. Inko alag samajhna zaroori hai, warna aage confusion hoga:</p>
+
+<div class="two">
+  <div class="card b">
+    <h4>1. PM Plan — "contract"</h4>
+    <p class="small">Ek asset ke liye ek baar banta hai.</p>
+    <ul style="margin-left:16px">
+      <li>Kis asset ka</li>
+      <li>Kis tarah ka: <b>AMC / Warranty ki free service / In-house / Vendor visit</b></li>
+      <li><b>Kab se</b> — 20 Dec 2026</li>
+      <li><b>Kab tak</b> — 20 Dec 2028 <span class="small">(= 2 saal)</span></li>
+      <li><b>Har kitne mahine</b> — 3</li>
+      <li>Kis vendor ka, kis bill aur PO se aaya</li>
+    </ul>
+  </div>
+  <div class="card g">
+    <h4>2. PM Visit — "har ek service"</h4>
+    <p class="small">Plan banate hi ye apne aap ban jaate hain.</p>
+    <p>2 saal &divide; 3 mahine = <b>8 visit</b>, khud ba khud:</p>
+    <p class="small">20 Mar 27 &middot; 20 Jun 27 &middot; 20 Sep 27 &middot; 20 Dec 27 &middot; 20 Mar 28 &middot; 20 Jun 28 &middot; 20 Sep 28 &middot; 20 Dec 28</p>
+    <p>Har visit ka apna haal: <span class="tag t-due">Due</span> <span class="tag t-late">Late</span> <span class="tag t-done">Done</span> <span class="tag t-skip">Skip</span></p>
+  </div>
+</div>
+
+<p class="lead"><b>Yahi sabse important baat hai:</b> aap ek baar bolte ho "2 saal, har 3 mahine" — app khud 8 tareekhein bana deti hai. Aapko har baar nayi entry nahi karni padegi. Calendar bhi inhi 8 se bharta hai.</p>
+
+<h3>Product pe default, asset pe asli — aapne yahi kaha tha</h3>
+
+<div class="flow">
+  <div class="box purple"><b>Product</b><small>"Dell Latitude 3420"</small><small>default: 2 saal / 3 mahine</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box grey"><b>Bill ka form</b><small>ye do khaane</small><small>pehle se bhare aayenge</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Asset</b><small>NT-7K2M9PQR4X</small><small>asli plan: 20 Dec 26 &rarr; 20 Dec 28</small></div>
+</div>
+
+<p>Yani product pe ek dafa likh do "is tarah ke laptop ka PM 2 saal, har 3 mahine" — phir jitne bhi laptop aayenge, unka form khud bhar ke aayega. Aur agar kisi ek machine ka alag deal hua, to usko wahin badal do. <b>Product general rule hai, asset asli sach hai.</b></p>
+
+<h2>5. PM kahan se banta hai — 3 raaste</h2>
+
+<h3>Raasta A — Vendor ka bill aaya (aapne yahi kaha) <span class="pill" style="border-color:#d97706;background:#fffbeb">Raasta 1 chuna to hi</span></h3>
+<p class="small">Niche ka plan tab chalega jab purchase bill ban jayega. Agar aap <b>Raasta 2</b> chunte ho, to yeh sab kuch <b>GRN (maal receive)</b> wali screen pe hoga — baaki sab bilkul same rahega, sirf screen badlegi.</p>
+
+<div class="flow">
+  <div class="box blue"><b>PO</b><small>order bheja</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box blue"><b>GRN</b><small>maal aaya,</small><small>asset ban gaye</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b>Vendor ka bill</b><small>accountant daalta hai</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>PM plan</b><small>usi screen pe,</small><small>neeche</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>8 visit</b><small>calendar mein</small></div>
+</div>
+
+<p>Bill approve karte waqt, usi page pe neeche ek nayi patti khulegi:</p>
+
+<div class="two">
+  <div class="mock">
+    <div class="ttl">Is bill ke assets ka PM</div>
+    <div class="small" style="margin-bottom:6px">Is bill se 6 asset aaye hain. Sabka ek saath:</div>
+    <div class="seg"><span class="on">AMC</span><span>Warranty service</span><span>In-house</span><span>PM nahi chahiye</span></div>
+    <div class="small">Kab se</div><div class="f">20 / 12 / 2026</div>
+    <div class="small">Kitne saal / mahine</div><div class="f">2 saal &nbsp;<span class="pill">24 mahine</span></div>
+    <div class="small">Har kitne mahine service</div><div class="f">3 mahine &nbsp;<span class="pill">8 visit banenge</span></div>
+    <span class="btn">PM plan bana do</span>
+  </div>
+  <div class="card">
+    <h4>Ye khaane khud bhar ke aayenge</h4>
+    <ul style="margin-left:16px">
+      <li><b>Kab se</b> = GRN ki receive date (maal aane ka din)</li>
+      <li><b>Kitne saal</b> = product ka default, warna vendor ka <code>warrantyMonths</code></li>
+      <li><b>Har kitne mahine</b> = product ka default, warna 3</li>
+    </ul>
+    <p class="small">Accountant ko sirf dekh ke "haan" dabana hai. Galat ho to badal sakta hai.</p>
+    <p class="warn" style="font-size:12px;padding:8px 10px"><b>"PM nahi chahiye"</b> bhi ek jawab hai — mouse, keyboard, cable ka PM nahi hota. Ye dabaya to app dobara nahi poochhegi.</p>
+  </div>
+</div>
+
+<p class="ask"><b>Ek sawal:</b> PM plan bill <b>bhejte waqt</b> banna chahiye ya bill <b>approve hone ke baad</b>? Mera suggestion: <b>approve hone ke baad</b>, kyunki tab tak paisa aur tareekh dono pakki ho chuki hoti hai. Aap bolo to bhejte waqt bhi kar dunga.</p>
+
+<div class="page-break"></div>
+
+<h3>Raasta B — Technician repair ke waqt PM add kare (aapne yahi kaha)</h3>
+
+<div class="flow">
+  <div class="box red"><b>Complaint</b><small>"AC thanda nahi</small><small>kar raha"</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box amber"><b>Work order</b><small>technician ke paas</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>Thik kar diya</b><small>+ naya button:</small><small>"PM mein daal do"</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green"><b>PM plan</b><small>"har 6 mahine</small><small>gas check"</small></div>
+</div>
+
+<p>Technician ne AC khol ke dekha aur samajh gaya ki is machine ko har 6 mahine service chahiye. Work order band karte waqt ek naya button: <b>"Iska PM plan banao"</b>. Wahi chhota form — kab se, kitne saal, har kitne mahine. Type apne aap <b>In-house</b> aa jayega.</p>
+
+<p>Agar us asset ka PM plan pehle se hai, to button badal jayega: <b>"Ek extra visit add karo"</b> — jaise "agla gas check 3 hafte baad". Do plan kabhi nahi banenge, ek hi plan mein nayi visit judegi.</p>
+
+<h3>Raasta C — Haath se <span class="mine">M</span></h3>
+<p>Preventive maintenance page pe seedha "Naya PM plan" button. Jo asset purana hai, jiska bill app mein kabhi aaya hi nahi — uske liye. Warna sirf naye khareede assets ka PM banega aur baaki poori company bahar reh jayegi.</p>
+
+<h3>Visit poori kaise hoti hai</h3>
+
+<div class="lane"><div class="nm">App khud</div><div class="bar">
+  <div class="box grey" style="min-width:150px"><b>7 din pehle</b><small>visit "Due" ho jaati hai, calendar mein neeli</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box red" style="min-width:130px"><b>Din nikal gaya</b><small>"Late" — laal</small></div>
+</div></div>
+<div class="lane"><div class="nm">Asset manager</div><div class="bar">
+  <div class="box blue" style="min-width:170px"><b>"Work order banao"</b><small>visit se seedha work order, <code>kind = "maintenance"</code></small></div>
+</div></div>
+<div class="lane"><div class="nm">Technician</div><div class="bar">
+  <div class="box amber" style="min-width:150px"><b>Kaam karta hai</b><small>wahi purana work order page, kuch naya seekhna nahi</small></div>
+  <div class="arrow">&rarr;</div>
+  <div class="box green" style="min-width:110px"><b>Band kiya</b><small>visit "Done"</small></div>
+</div></div>
+<div class="lane"><div class="nm">Accountant</div><div class="bar">
+  <div class="box purple" style="min-width:180px"><b>Vendor ka service bill</b><small>wahi bill system, PM visit se juda hua</small></div>
+</div></div>
+
+<p class="ok"><b>Dhyaan dijiye:</b> PM apna alag repair system nahi bana raha. Visit due hui &rarr; <b>wahi work order</b> jo pehle se chal raha hai. Technician ko ek bhi nayi screen nahi seekhni. Sirf work order pe ek chhota nishaan hoga: <span class="pill">PM</span> ya <span class="pill">Repair</span>.</p>
+
+<div class="page-break"></div>
+
+<h2>6. Calendar — "konsa asset kis din"</h2>
+
+<p>Preventive maintenance page (jo abhi khaali hai) ka main view yahi hoga: mahine ka calendar.</p>
+
+<div class="cal">
+  <div class="hd"><span>&lsaquo; &nbsp; March 2027 &nbsp; &rsaquo;</span><span style="font-weight:400;color:#5b6170">Mahina &middot; Hafta &middot; List &nbsp;|&nbsp; Sab asset &nbsp;|&nbsp; Sab type</span></div>
+  <div class="wk">
+    <div class="dow">Som</div><div class="dow">Mang</div><div class="dow">Budh</div><div class="dow">Guru</div><div class="dow">Shukr</div><div class="dow">Shani</div><div class="dow">Ravi</div>
+  </div>
+  <div class="wk">
+    <div><span class="d">15</span></div>
+    <div><span class="d">16</span><span class="ev late">2 AC — gas check</span></div>
+    <div><span class="d">17</span></div>
+    <div><span class="d">18</span><span class="ev done">Printer — service</span></div>
+    <div><span class="d">19</span></div>
+    <div><span class="d">20</span><span class="ev due">6 laptop — AMC</span><span class="ev due">UPS — battery</span></div>
+    <div><span class="d">21</span></div>
+  </div>
+  <div class="wk">
+    <div><span class="d">22</span></div>
+    <div><span class="d">23</span></div>
+    <div><span class="d">24</span><span class="ev due">Generator — oil</span></div>
+    <div><span class="d">25</span></div>
+    <div><span class="d">26</span></div>
+    <div><span class="d">27</span></div>
+    <div><span class="d">28</span></div>
+  </div>
+</div>
+
+<table>
+  <tr><th>Cheez</th><th>Kya hoga</th></tr>
+  <tr><td>Rang</td><td><span class="tag t-due">Neela = Due</span> &nbsp; <span class="tag t-late">Laal = Late</span> &nbsp; <span class="tag t-done">Hara = Done</span> — app ke light aur dark dono theme mein</td></tr>
+  <tr><td>Ek din pe bahut saare</td><td>Ek hi product ke assets <b>ek line mein jud jayenge</b>: "6 laptop — AMC". Click karo to list khulegi. Warna 20 tareekh ko 40 line ban jayengi</td></tr>
+  <tr><td>Chhanni (filter)</td><td>Product se, PM type se (AMC / warranty / in-house), vendor se, aur "sirf Late dikhao"</td></tr>
+  <tr><td>Doosre view</td><td><b>Mahina</b> (upar wala), <b>Hafta</b>, aur <b>List</b> — list wala phone pe sabse kaam ka, usme bas "agle 30 din mein kya due hai"</td></tr>
+  <tr><td>Click karne pe</td><td>Side se ek panel khulega: kaunse asset, kiske paas hain, kaunsa vendor, aur <b>"Work order banao"</b> button</td></tr>
+  <tr><td>Phone pe</td><td>Mahine ka grid chhota pad jaata hai — phone pe seedha <b>List</b> view khulegi <span class="mine">M</span></td></tr>
+</table>
+
+<h2>7. Asset ke page pe PM</h2>
+
+<p>Asset khol ke dekho to ek nayi patti dikhegi — iska pura service itihaas aur aage ka plan, ek jagah:</p>
+
+<div class="mock" style="max-width:none">
+  <div class="ttl">Preventive maintenance — <span class="pill">AMC</span> Shree Computers</div>
+  <div class="small">20 Dec 2026 se 20 Dec 2028 tak &middot; har 3 mahine &middot; 8 mein se 2 ho chuki</div>
+  <div class="row"><span><b>20 Dec 2026</b> &nbsp; Pehli service</span><span class="tag t-done">Done</span></div>
+  <div class="row"><span><b>20 Mar 2027</b> &nbsp; Dusri service</span><span class="tag t-done">Done</span></div>
+  <div class="row"><span><b>20 Jun 2027</b> &nbsp; Teesri service</span><span class="tag t-due">Due — 12 din baaki</span></div>
+  <div class="row" style="border-bottom:0"><span class="small">20 Sep 27 &middot; 20 Dec 27 &middot; 20 Mar 28 &middot; 20 Jun 28 &middot; 20 Sep 28 &middot; 20 Dec 28</span><span class="small">aage</span></div>
+</div>
+
+<p class="small">Aur assets ki list mein ek naya chhanni-button: <b>"Jinka PM due hai"</b>. Saath hi <b>"PM hai hi nahi"</b> — taaki pata chale kaunse assets abhi tak PM mein nahi aaye. <span class="mine">M</span></p>
+
+<div class="page-break"></div>
+
+<h2>8. PO cycle se jod — pura circle</h2>
+
+<p>Aapne kaha tha "merge it with assets and the PO cycle goes on". Jod do taraf se hai:</p>
+
+<div class="two">
+  <div class="card b">
+    <h4>Aage ki taraf — PO se PM</h4>
+    <div class="flow" style="margin:4px 0">
+      <div class="box blue" style="min-width:0;padding:5px 8px"><b>PO</b></div><div class="arrow">&rarr;</div>
+      <div class="box blue" style="min-width:0;padding:5px 8px"><b>GRN</b></div><div class="arrow">&rarr;</div>
+      <div class="box amber" style="min-width:0;padding:5px 8px"><b>Bill</b></div><div class="arrow">&rarr;</div>
+      <div class="box green" style="min-width:0;padding:5px 8px"><b>PM</b></div>
+    </div>
+    <p class="small">PM plan pe likha rahega wo kis PO aur kis bill se aaya. Click karo to wahi purana order khul jayega.</p>
+    <p class="small">PO ke page pe ek nayi line: <b>"Is order se 8 PM plan bane"</b>.</p>
+  </div>
+  <div class="card g">
+    <h4>Peeche ki taraf — PM se naya PO <span class="mine">M</span></h4>
+    <div class="flow" style="margin:4px 0">
+      <div class="box green" style="min-width:0;padding:5px 8px"><b>PM visit</b></div><div class="arrow">&rarr;</div>
+      <div class="box amber" style="min-width:0;padding:5px 8px"><b>"Part chahiye"</b></div><div class="arrow">&rarr;</div>
+      <div class="box blue" style="min-width:0;padding:5px 8px"><b>Buy list</b></div><div class="arrow">&rarr;</div>
+      <div class="box blue" style="min-width:0;padding:5px 8px"><b>Naya PO</b></div>
+    </div>
+    <p class="small">Service ke waqt pata chala battery badalni hai — technician wahin se buy list mein daal dega. Buy list pehle se bani hui hai, usme bas ek nayi wajah judegi: "PM ke liye".</p>
+    <p class="small"><b>Isi se circle poora hota hai</b> — kharidna &rarr; sambhaalna &rarr; phir kharidna.</p>
+  </div>
+</div>
+
+<h3>AMC khatam hone wala hai — chetavni <span class="mine">M</span></h3>
+<p>PM plan ki end date se <b>60 din pehle</b> asset manager ke dashboard pe: <b>"4 asset ka AMC 60 din mein khatam — renew karna hai?"</b>. "Haan" dabao to wahi vendor ke liye renewal PO ka draft khul jayega. Yahi wo jagah hai jahan companies ka paisa marta hai — AMC chup-chaap khatam ho jaata hai aur kisi ko pata hi nahi chalta.</p>
+
+<h2>9. Database mein kya naya aayega</h2>
+
+<table>
+  <tr><th>Table</th><th>Naya ya purana</th><th>Kya</th></tr>
+  <tr><td><code>maintenance_plan</code></td><td><span class="new">NAYA</span></td><td>asset, type (AMC / warranty / in-house / vendor visit), kab se, kab tak, har kitne mahine, vendor, bill, PO, status, kisne banaya, kahan se aaya (bill / work order / haath se)</td></tr>
+  <tr><td><code>maintenance_visit</code></td><td><span class="new">NAYA</span></td><td>plan, asset, due date, done date, haal (Due / Late / Done / Skip), work order, note, kharcha</td></tr>
+  <tr><td><code>product</code></td><td>purana</td><td>2 naye khaane: default kitne mahine ka PM, default har kitne mahine service</td></tr>
+  <tr><td><code>asset</code></td><td>purana</td><td>1 naya khaana: <code>labelPrintedAt</code></td></tr>
+  <tr><td><code>work_order</code></td><td>purana</td><td><b>Kuch nahi badlega.</b> <code>kind = "maintenance"</code> pehle se chal sakta hai. Bas visit se jodne ke liye ek id</td></tr>
+  <tr><td><code>bill</code></td><td>purana</td><td><b>Kuch nahi badlega.</b> PM plan khud bill ko pakdega</td></tr>
+</table>
+
+<p class="small">Yani kul milake: <b>2 naye table, 3 naye khaane.</b> Baaki sab pehle se maujood cheezon se jud jayega. Koi purana data nahi tootega.</p>
+
+<h2>10. Kaun kya kar sakta hai</h2>
+
+<table>
+  <tr><th>Kaun</th><th>PM calendar</th><th>Plan banana</th><th>Plan badalna</th><th>Visit poori karna</th></tr>
+  <tr><td>Admin</td><td>Sab</td><td>Haan</td><td>Haan</td><td>Haan</td></tr>
+  <tr><td>Asset manager</td><td>Sab</td><td>Haan</td><td>Haan</td><td>Haan (work order ke zariye)</td></tr>
+  <tr><td>Accountant</td><td>Sab</td><td>Haan — bill ke waqt</td><td>Nahi</td><td>Nahi</td></tr>
+  <tr><td>Technician</td><td>Sirf apne kaam wale</td><td>Haan — work order se</td><td>Nahi</td><td>Haan</td></tr>
+  <tr><td>Manager</td><td>Sirf apni team ke assets</td><td>Nahi</td><td>Nahi</td><td>Nahi</td></tr>
+  <tr><td>Employee</td><td>Nahi</td><td>Nahi</td><td>Nahi</td><td>Nahi</td></tr>
+  <tr><td>Vendor</td><td>Sirf apne wale, <b>sirf dekh sakta hai</b> <span class="mine">M</span></td><td>Nahi</td><td>Nahi</td><td>Nahi</td></tr>
+</table>
+
+<p class="small">Vendor ko apne AMC ke due visit dikh jayein to wo khud time pe aa jayega — phone karne ki zaroorat nahi. Ye maine add kiya hai; aap na bolo to hata dunga.</p>
+
+<div class="page-break"></div>
+
+<h2>11. Manager review — mujhe aapka jawab chahiye</h2>
+
+<p class="ask">Aapne kaha: <i>"manager review mein kuch issues hain, pehle main check karunga."</i> <b>Mujhe nahi pata aapko kya galat dikha.</b> Main andaaza laga ke kuch bhi theek karunga to shayad galat cheez badal dunga. Niche jo list hai usme se jo-jo galat laga, bas number bata dena — ya apne shabdon mein likh dena.</p>
+
+<p>Manager ko abhi jo dikhta hai, wo ye hai (<code>/requests</code> ki review wali list):</p>
+
+<table>
+  <tr><th style="width:26px">#</th><th>Cheez</th><th>Abhi kaise kaam karti hai</th></tr>
+  <tr><td>1</td><td>Kaunsi request dikhti hai</td><td>Sirf wo jisme <b>employee ka reporting manager aap ho</b>. Admin ne jo manager chuna, bas usi ko dikhti hai</td></tr>
+  <tr><td>2</td><td>Daam</td><td>Manager ko kuch requests ke daam <b>chhupe hue</b> dikhte hain (role ke hisaab se)</td></tr>
+  <tr><td>3</td><td>Buttons</td><td>Review karo &rarr; aage bhejo, ya reject karo (wajah ke saath)</td></tr>
+  <tr><td>4</td><td>Dusre manager ki request</td><td>Dikhti hi nahi</td></tr>
+  <tr><td>5</td><td>Manager khud request kare</td><td>Apni hi request khud approve kar sakta hai ya nahi — ye check karne layak hai</td></tr>
+  <tr><td>6</td><td>Manager chhutti pe ho</td><td>Koi backup nahi — request wahin atki rahegi</td></tr>
+  <tr><td>7</td><td>Purani request</td><td>Review ho gayi to list se gayab — "maine kya approve kiya tha" dekhne ki jagah nahi</td></tr>
+</table>
+
+<p>Mera shak: <b>#5, #6 aur #7</b> hi aapko khatke honge. Par confirm aap hi karoge. Jo bataoge usi par kaam hoga — chhota fix hua to PM ke saath hi ho jayega, bada hua to pehle alag se.</p>
+
+<h2>12. Kya main NAHI banaunga (abhi)</h2>
+<ul>
+  <li><b>Email ya WhatsApp reminder</b> — PM due hone pe sirf app ke andar dikhega. Email bhejna alag kaam hai, alag se bolna padega</li>
+  <li><b>Technician ka PM checklist</b> ("ye 8 cheezein check karo, tick lagao") — abhi sirf note ka khaana. Checklist chahiye to bolo</li>
+  <li><b>Ghanton ke hisaab se PM</b> ("har 500 ghante baad") — abhi sirf tareekh ke hisaab se. Generator jaise saaman ke liye ghante chahiye hote hain, par wo baad mein</li>
+  <li><b>PM ka apna alag kharcha report</b> — kharcha bill system mein hi dikhega</li>
+</ul>
+
+<h2>13. Kis order mein banega</h2>
+
+<table>
+  <tr><th style="width:36px">Step</th><th>Kya</th><th>Kitna bada</th></tr>
+  <tr><td>1</td><td>Barcode dobara-koshish + <code>labelPrintedAt</code> + labels page ka naya filter</td><td>Chhota</td></tr>
+  <tr><td>2</td><td>Bill print pe QR + <code>/scan</code> bill ko pehchane</td><td>Chhota</td></tr>
+  <tr><td>3</td><td>2 naye table + product/asset ke naye khaane (database)</td><td>Medium</td></tr>
+  <tr><td>4</td><td>Bill approve pe PM plan banana + visit khud se banna</td><td>Medium</td></tr>
+  <tr><td>5</td><td>Preventive maintenance page: calendar + list + side panel</td><td><b>Bada</b></td></tr>
+  <tr><td>6</td><td>Asset page pe PM patti + assets list ka naya filter</td><td>Chhota</td></tr>
+  <tr><td>7</td><td>Work order se PM banana (technician wala)</td><td>Medium</td></tr>
+  <tr><td>8</td><td>PO/GRN se jod + AMC khatam hone ki chetavni</td><td>Medium</td></tr>
+  <tr><td>9</td><td>Manager review ka fix</td><td>Aapke jawab pe depend</td></tr>
+</table>
+
+<h2>14. Approve karne ke liye — checklist</h2>
+
+<p>Har line pe <b>haan</b> ya <b>na</b> likh do. Jahan "M" hai wo meri taraf se hai — "na" bolna bilkul theek hai.</p>
+
+<table>
+  <tr><th style="width:26px"></th><th>Baat</th><th style="width:80px">Haan / Na</th></tr>
+  <tr><td><b>0</b></td><td><b>PM kahan se bane — Raasta 1 (pehle purchase bill banao) ya Raasta 2 (GRN pe latkao)?</b> Yeh sabse zaroori jawab hai</td><td></td></tr>
+  <tr><td>1</td><td>Barcode banate waqt 5 baar koshish, taaki GRN kabhi fail na ho</td><td></td></tr>
+  <tr><td>2</td><td>Asset ka barcode kabhi nahi badlega — "dobara generate" ka button nahi</td><td></td></tr>
+  <tr><td>3</td><td><code>labelPrintedAt</code> + "abhi tak nahi chhapa" filter <span class="mine">M</span></td><td></td></tr>
+  <tr><td>4</td><td>Bill pe <b>QR</b> (patli-moti line wala barcode nahi)</td><td></td></tr>
+  <tr><td>5</td><td><code>/scan</code> asset aur bill dono pehchane <span class="mine">M</span></td><td></td></tr>
+  <tr><td>6</td><td>PM ka dhaancha = <b>Plan</b> (contract) + <b>Visit</b> (har service, khud banti hai)</td><td></td></tr>
+  <tr><td>7</td><td>Product pe default (2 saal / 3 mahine), asset pe asli plan</td><td></td></tr>
+  <tr><td>8</td><td>PM plan bill <b>approve</b> hone ke baad bane (bhejte waqt nahi)</td><td></td></tr>
+  <tr><td>9</td><td>"PM nahi chahiye" wala option (mouse / cable ke liye)</td><td></td></tr>
+  <tr><td>10</td><td>PM due hone pe <b>wahi purana work order</b> bane, <code>kind = "maintenance"</code> (jo pehle se bana hua hai) — naya system nahi</td><td></td></tr>
+  <tr><td>11</td><td>Technician work order band karte waqt PM bana sake</td><td></td></tr>
+  <tr><td>12</td><td>Haath se PM plan banane ka button (purane assets ke liye) <span class="mine">M</span></td><td></td></tr>
+  <tr><td>13</td><td>Calendar: mahina + hafta + list, phone pe list</td><td></td></tr>
+  <tr><td>14</td><td>Ek din pe ek hi product ke assets ek line mein jud jayein</td><td></td></tr>
+  <tr><td>15</td><td>Asset page pe PM patti + assets list mein "PM due" filter <span class="mine">M</span></td><td></td></tr>
+  <tr><td>16</td><td>PM visit se buy list mein part maanga ja sake <span class="mine">M</span></td><td></td></tr>
+  <tr><td>17</td><td>AMC khatam hone se 60 din pehle chetavni + renewal PO draft <span class="mine">M</span></td><td></td></tr>
+  <tr><td>18</td><td>Vendor apne AMC ke due visit dekh sake (sirf dekhe) <span class="mine">M</span></td><td></td></tr>
+  <tr><td>19</td><td>Permission table (part 10) theek hai</td><td></td></tr>
+  <tr><td>20</td><td>Banane ka order (part 13) theek hai</td><td></td></tr>
+  <tr><td>21</td><td><b>Manager review mein kya galat hai</b> — number ya apne shabdon mein</td><td></td></tr>
+</table>
+
+<p class="lead" style="margin-top:14px"><b>Jab tak aap haan nahi bologe, ek line code nahi likhunga.</b> Jo-jo "na" hoga wo plan se nikal dunga, aur jo nayi baat aap jodna chahte ho wo bata dena — doc update kar ke dobara bhej dunga.</p>
+
+</body>
+</html>

@@ -26,6 +26,21 @@ export function newBarcode() {
   return code;
 }
 
+/**
+ * The same code twice would put two devices behind one label, and the unique
+ * index would abort the whole receipt rather than just that one asset. 31^10
+ * makes a clash astronomically unlikely; asking the register makes it
+ * impossible. Rows created earlier in the same transaction are visible here.
+ */
+export async function uniqueBarcode(tx) {
+  for (let tries = 0; tries < 8; tries++) {
+    const code = newBarcode();
+    const taken = await tx.asset.findUnique({ where: { barcode: code }, select: { id: true } });
+    if (!taken) return code;
+  }
+  throw ApiError.conflict("Could not come up with a label code that isn't taken — try again");
+}
+
 
 export function recordHistory(tx, assetIds, event, { byId = null, requestId = null, toUserId = null } = {}) {
   return tx.assetHistory.createMany({ data: assetIds.map((assetId) => ({ assetId, event, eventById: byId, requestId, toUserId })) });
@@ -167,7 +182,7 @@ export async function addHardware(tx, { product, serialNumbers, userId, requestI
       data: {
         productId: product.id,
         serialNumber,
-        barcode: newBarcode(),
+        barcode: await uniqueBarcode(tx),
         status: HW_STATUS.ASSIGNED,
         assignedToId: userId,
         assignedOn: new Date(),

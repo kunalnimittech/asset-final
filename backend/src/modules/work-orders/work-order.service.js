@@ -5,6 +5,7 @@ import { ROLES, USER_STATUS } from "../../constants/roles.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { STATUS as BILL_STATUS, LIVE as BILL_LIVE } from "../bills/bill.service.js";
+import { closeVisitForWorkOrder } from "../maintenance/maintenance.service.js";
 
 
 
@@ -497,9 +498,12 @@ export async function update(idParam, user, body = {}) {
         timeline: { create: events.map((event) => ({ event, eventById: user.id })) },
       },
     });
+    
+    
+    if (done) await closeVisitForWorkOrder(tx, id, { cost: cost ?? null });
     return settle(tx, w.complaintId, user);
   });
-  await bump(TAG.WORK_ORDERS, TAG.COMPLAINTS);
+  await bump(TAG.WORK_ORDERS, TAG.COMPLAINTS, TAG.MAINTENANCE);
 
   const link = `/work-orders/${id}`;
   if (done) {

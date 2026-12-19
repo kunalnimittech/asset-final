@@ -19,7 +19,6 @@ import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
 import { Route as AuthedDeveloperRouteImport } from './routes/_authed/developer'
 import { Route as AuthedInventoryRouteImport } from './routes/_authed/inventory'
 import { Route as AuthedLabelsRouteImport } from './routes/_authed/labels'
-import { Route as AuthedMaintenanceRouteImport } from './routes/_authed/maintenance'
 import { Route as AuthedProfileRouteImport } from './routes/_authed/profile'
 import { Route as AuthedRepairContactsRouteImport } from './routes/_authed/repair-contacts'
 import { Route as AuthedReviewRouteImport } from './routes/_authed/review'
@@ -40,6 +39,8 @@ import { Route as AuthedComplaintsComplaintIdRouteImport } from './routes/_authe
 import { Route as AuthedComplaintsNewRouteImport } from './routes/_authed/complaints/new'
 import { Route as AuthedDocsIndexRouteImport } from './routes/_authed/docs/index'
 import { Route as AuthedDocsTopicRouteImport } from './routes/_authed/docs/$topic'
+import { Route as AuthedMaintenanceIndexRouteImport } from './routes/_authed/maintenance/index'
+import { Route as AuthedMaintenancePlanIdRouteImport } from './routes/_authed/maintenance/$planId'
 import { Route as AuthedMyOrdersIndexRouteImport } from './routes/_authed/my-orders/index'
 import { Route as AuthedMyOrdersPoIdRouteImport } from './routes/_authed/my-orders/$poId'
 import { Route as AuthedProcurementsIndexRouteImport } from './routes/_authed/procurements/index'
@@ -100,11 +101,6 @@ const AuthedInventoryRoute = AuthedInventoryRouteImport.update({
 const AuthedLabelsRoute = AuthedLabelsRouteImport.update({
   id: '/labels',
   path: '/labels',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedMaintenanceRoute = AuthedMaintenanceRouteImport.update({
-  id: '/maintenance',
-  path: '/maintenance',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedProfileRoute = AuthedProfileRouteImport.update({
@@ -208,6 +204,16 @@ const AuthedDocsTopicRoute = AuthedDocsTopicRouteImport.update({
   path: '/docs/$topic',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedMaintenanceIndexRoute = AuthedMaintenanceIndexRouteImport.update({
+  id: '/maintenance/',
+  path: '/maintenance/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedMaintenancePlanIdRoute = AuthedMaintenancePlanIdRouteImport.update({
+  id: '/maintenance/$planId',
+  path: '/maintenance/$planId',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedMyOrdersIndexRoute = AuthedMyOrdersIndexRouteImport.update({
   id: '/my-orders/',
   path: '/my-orders/',
@@ -285,7 +291,6 @@ export interface FileRoutesByFullPath {
   '/developer': typeof AuthedDeveloperRoute
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
-  '/maintenance': typeof AuthedMaintenanceRoute
   '/profile': typeof AuthedProfileRoute
   '/repair-contacts': typeof AuthedRepairContactsRoute
   '/review': typeof AuthedReviewRoute
@@ -302,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
   '/docs/$topic': typeof AuthedDocsTopicRoute
+  '/maintenance/$planId': typeof AuthedMaintenancePlanIdRoute
   '/my-orders/$poId': typeof AuthedMyOrdersPoIdRoute
   '/procurements/$poId': typeof AuthedProcurementsPoIdRoute
   '/procurements/new': typeof AuthedProcurementsNewRoute
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/bills/': typeof AuthedBillsIndexRoute
   '/complaints/': typeof AuthedComplaintsIndexRoute
   '/docs/': typeof AuthedDocsIndexRoute
+  '/maintenance/': typeof AuthedMaintenanceIndexRoute
   '/my-orders/': typeof AuthedMyOrdersIndexRoute
   '/procurements/': typeof AuthedProcurementsIndexRoute
   '/requests/': typeof AuthedRequestsIndexRoute
@@ -329,7 +336,6 @@ export interface FileRoutesByTo {
   '/developer': typeof AuthedDeveloperRoute
   '/inventory': typeof AuthedInventoryRoute
   '/labels': typeof AuthedLabelsRoute
-  '/maintenance': typeof AuthedMaintenanceRoute
   '/profile': typeof AuthedProfileRoute
   '/repair-contacts': typeof AuthedRepairContactsRoute
   '/review': typeof AuthedReviewRoute
@@ -346,6 +352,7 @@ export interface FileRoutesByTo {
   '/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/complaints/new': typeof AuthedComplaintsNewRoute
   '/docs/$topic': typeof AuthedDocsTopicRoute
+  '/maintenance/$planId': typeof AuthedMaintenancePlanIdRoute
   '/my-orders/$poId': typeof AuthedMyOrdersPoIdRoute
   '/procurements/$poId': typeof AuthedProcurementsPoIdRoute
   '/procurements/new': typeof AuthedProcurementsNewRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/bills': typeof AuthedBillsIndexRoute
   '/complaints': typeof AuthedComplaintsIndexRoute
   '/docs': typeof AuthedDocsIndexRoute
+  '/maintenance': typeof AuthedMaintenanceIndexRoute
   '/my-orders': typeof AuthedMyOrdersIndexRoute
   '/procurements': typeof AuthedProcurementsIndexRoute
   '/requests': typeof AuthedRequestsIndexRoute
@@ -375,7 +383,6 @@ export interface FileRoutesById {
   '/_authed/developer': typeof AuthedDeveloperRoute
   '/_authed/inventory': typeof AuthedInventoryRoute
   '/_authed/labels': typeof AuthedLabelsRoute
-  '/_authed/maintenance': typeof AuthedMaintenanceRoute
   '/_authed/profile': typeof AuthedProfileRoute
   '/_authed/repair-contacts': typeof AuthedRepairContactsRoute
   '/_authed/review': typeof AuthedReviewRoute
@@ -393,6 +400,7 @@ export interface FileRoutesById {
   '/_authed/complaints/$complaintId': typeof AuthedComplaintsComplaintIdRoute
   '/_authed/complaints/new': typeof AuthedComplaintsNewRoute
   '/_authed/docs/$topic': typeof AuthedDocsTopicRoute
+  '/_authed/maintenance/$planId': typeof AuthedMaintenancePlanIdRoute
   '/_authed/my-orders/$poId': typeof AuthedMyOrdersPoIdRoute
   '/_authed/procurements/$poId': typeof AuthedProcurementsPoIdRoute
   '/_authed/procurements/new': typeof AuthedProcurementsNewRoute
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/_authed/bills/': typeof AuthedBillsIndexRoute
   '/_authed/complaints/': typeof AuthedComplaintsIndexRoute
   '/_authed/docs/': typeof AuthedDocsIndexRoute
+  '/_authed/maintenance/': typeof AuthedMaintenanceIndexRoute
   '/_authed/my-orders/': typeof AuthedMyOrdersIndexRoute
   '/_authed/procurements/': typeof AuthedProcurementsIndexRoute
   '/_authed/requests/': typeof AuthedRequestsIndexRoute
@@ -422,7 +431,6 @@ export interface FileRouteTypes {
     | '/developer'
     | '/inventory'
     | '/labels'
-    | '/maintenance'
     | '/profile'
     | '/repair-contacts'
     | '/review'
@@ -439,6 +447,7 @@ export interface FileRouteTypes {
     | '/complaints/$complaintId'
     | '/complaints/new'
     | '/docs/$topic'
+    | '/maintenance/$planId'
     | '/my-orders/$poId'
     | '/procurements/$poId'
     | '/procurements/new'
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/bills/'
     | '/complaints/'
     | '/docs/'
+    | '/maintenance/'
     | '/my-orders/'
     | '/procurements/'
     | '/requests/'
@@ -466,7 +476,6 @@ export interface FileRouteTypes {
     | '/developer'
     | '/inventory'
     | '/labels'
-    | '/maintenance'
     | '/profile'
     | '/repair-contacts'
     | '/review'
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/complaints/$complaintId'
     | '/complaints/new'
     | '/docs/$topic'
+    | '/maintenance/$planId'
     | '/my-orders/$poId'
     | '/procurements/$poId'
     | '/procurements/new'
@@ -494,6 +504,7 @@ export interface FileRouteTypes {
     | '/bills'
     | '/complaints'
     | '/docs'
+    | '/maintenance'
     | '/my-orders'
     | '/procurements'
     | '/requests'
@@ -511,7 +522,6 @@ export interface FileRouteTypes {
     | '/_authed/developer'
     | '/_authed/inventory'
     | '/_authed/labels'
-    | '/_authed/maintenance'
     | '/_authed/profile'
     | '/_authed/repair-contacts'
     | '/_authed/review'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/_authed/complaints/$complaintId'
     | '/_authed/complaints/new'
     | '/_authed/docs/$topic'
+    | '/_authed/maintenance/$planId'
     | '/_authed/my-orders/$poId'
     | '/_authed/procurements/$poId'
     | '/_authed/procurements/new'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/_authed/bills/'
     | '/_authed/complaints/'
     | '/_authed/docs/'
+    | '/_authed/maintenance/'
     | '/_authed/my-orders/'
     | '/_authed/procurements/'
     | '/_authed/requests/'
@@ -622,13 +634,6 @@ declare module '@tanstack/react-router' {
       path: '/labels'
       fullPath: '/labels'
       preLoaderRoute: typeof AuthedLabelsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/maintenance': {
-      id: '/_authed/maintenance'
-      path: '/maintenance'
-      fullPath: '/maintenance'
-      preLoaderRoute: typeof AuthedMaintenanceRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/profile': {
@@ -771,6 +776,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDocsTopicRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/maintenance/': {
+      id: '/_authed/maintenance/'
+      path: '/maintenance'
+      fullPath: '/maintenance/'
+      preLoaderRoute: typeof AuthedMaintenanceIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/maintenance/$planId': {
+      id: '/_authed/maintenance/$planId'
+      path: '/maintenance/$planId'
+      fullPath: '/maintenance/$planId'
+      preLoaderRoute: typeof AuthedMaintenancePlanIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/my-orders/': {
       id: '/_authed/my-orders/'
       path: '/my-orders'
@@ -874,7 +893,6 @@ interface AuthedRouteChildren {
   AuthedDeveloperRoute: typeof AuthedDeveloperRoute
   AuthedInventoryRoute: typeof AuthedInventoryRoute
   AuthedLabelsRoute: typeof AuthedLabelsRoute
-  AuthedMaintenanceRoute: typeof AuthedMaintenanceRoute
   AuthedProfileRoute: typeof AuthedProfileRoute
   AuthedRepairContactsRoute: typeof AuthedRepairContactsRoute
   AuthedReviewRoute: typeof AuthedReviewRoute
@@ -888,6 +906,7 @@ interface AuthedRouteChildren {
   AuthedComplaintsComplaintIdRoute: typeof AuthedComplaintsComplaintIdRoute
   AuthedComplaintsNewRoute: typeof AuthedComplaintsNewRoute
   AuthedDocsTopicRoute: typeof AuthedDocsTopicRoute
+  AuthedMaintenancePlanIdRoute: typeof AuthedMaintenancePlanIdRoute
   AuthedMyOrdersPoIdRoute: typeof AuthedMyOrdersPoIdRoute
   AuthedProcurementsPoIdRoute: typeof AuthedProcurementsPoIdRoute
   AuthedProcurementsNewRoute: typeof AuthedProcurementsNewRoute
@@ -899,6 +918,7 @@ interface AuthedRouteChildren {
   AuthedBillsIndexRoute: typeof AuthedBillsIndexRoute
   AuthedComplaintsIndexRoute: typeof AuthedComplaintsIndexRoute
   AuthedDocsIndexRoute: typeof AuthedDocsIndexRoute
+  AuthedMaintenanceIndexRoute: typeof AuthedMaintenanceIndexRoute
   AuthedMyOrdersIndexRoute: typeof AuthedMyOrdersIndexRoute
   AuthedProcurementsIndexRoute: typeof AuthedProcurementsIndexRoute
   AuthedRequestsIndexRoute: typeof AuthedRequestsIndexRoute
@@ -915,7 +935,6 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedDeveloperRoute: AuthedDeveloperRoute,
   AuthedInventoryRoute: AuthedInventoryRoute,
   AuthedLabelsRoute: AuthedLabelsRoute,
-  AuthedMaintenanceRoute: AuthedMaintenanceRoute,
   AuthedProfileRoute: AuthedProfileRoute,
   AuthedRepairContactsRoute: AuthedRepairContactsRoute,
   AuthedReviewRoute: AuthedReviewRoute,
@@ -929,6 +948,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedComplaintsComplaintIdRoute: AuthedComplaintsComplaintIdRoute,
   AuthedComplaintsNewRoute: AuthedComplaintsNewRoute,
   AuthedDocsTopicRoute: AuthedDocsTopicRoute,
+  AuthedMaintenancePlanIdRoute: AuthedMaintenancePlanIdRoute,
   AuthedMyOrdersPoIdRoute: AuthedMyOrdersPoIdRoute,
   AuthedProcurementsPoIdRoute: AuthedProcurementsPoIdRoute,
   AuthedProcurementsNewRoute: AuthedProcurementsNewRoute,
@@ -940,6 +960,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedBillsIndexRoute: AuthedBillsIndexRoute,
   AuthedComplaintsIndexRoute: AuthedComplaintsIndexRoute,
   AuthedDocsIndexRoute: AuthedDocsIndexRoute,
+  AuthedMaintenanceIndexRoute: AuthedMaintenanceIndexRoute,
   AuthedMyOrdersIndexRoute: AuthedMyOrdersIndexRoute,
   AuthedProcurementsIndexRoute: AuthedProcurementsIndexRoute,
   AuthedRequestsIndexRoute: AuthedRequestsIndexRoute,

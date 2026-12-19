@@ -11,6 +11,8 @@ import { stockLevelsQuery } from "../../queries/assets";
 import { Pager } from "../../components/Pager";
 import { usePage } from "../../lib/use-page";
 import { SkeletonList, SkeletonTable } from "../../components/Skeleton";
+import { Catalogue } from "../../features/catalog/Catalogue";
+import "../../features/maintenance/maintenance.css";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 import "../../features/procurement/procurement.css";
@@ -32,6 +34,7 @@ function InventoryPage() {
   const queue = useQuery(stockQueueQuery());
   const levels = useQuery(stockLevelsQuery());
   const setsLevels = can(user, "inventory.reorder");
+  const keepsCatalog = can(user, "catalog.manage");
   const lows = (levels.data ?? []).filter((l) => l.low);
   const queuePage = usePage(queue.data ?? []);
   const levelsPage = usePage(levels.data ?? []);
@@ -106,6 +109,8 @@ function InventoryPage() {
         )}
         <Pager page={queuePage} noun="waiting" />
       </section>
+
+      <Catalogue manages={keepsCatalog} />
 
       <section className="panel">
         <div className="panel__head">

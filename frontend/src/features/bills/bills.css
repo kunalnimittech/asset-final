@@ -433,8 +433,31 @@
     gap: 1pt;
   }
 
+  /* The number block and its QR sit side by side, QR on the outside. */
   .bill-sheet__id {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 5mm;
     text-align: right;
+  }
+
+  .bill-sheet__idText {
+    display: flex;
+    flex-direction: column;
+    gap: 1pt;
+  }
+
+  .bill-sheet .qr {
+    display: block;
+    flex: none;
+    width: 20mm;
+    height: 20mm;
+  }
+
+  .bill-sheet .qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
   .bill-sheet__us strong {

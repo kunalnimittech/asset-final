@@ -57,6 +57,7 @@ const hardwareSelect = {
   purchaseCost: true,
   purchasedOn: true,
   warrantyTill: true,
+  labelPrintedAt: true,
   product: productBrief,
   assignedTo: person,
 };
@@ -74,6 +75,22 @@ export async function hardwareList(user) {
         { tags: [TAG.INVENTORY] },
       );
   return seesPrices(user) ? list : list.map(({ purchaseCost: _cost, ...a }) => a);
+}
+
+
+/**
+ * Stamps the labels that just went to the printer, so the next run can leave
+ * them out. A reprint is still possible — the page just stops offering the
+ * same sticker twice by accident.
+ */
+export async function markLabelsPrinted(ids) {
+  const wanted = [...new Set((Array.isArray(ids) ? ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!wanted.length) throw ApiError.badRequest("No labels to mark");
+  if (wanted.length > 2000) throw ApiError.badRequest("That's more labels than one print run");
+
+  const { count } = await prisma.asset.updateMany({ where: { id: { in: wanted } }, data: { labelPrintedAt: new Date() } });
+  await bump(TAG.INVENTORY);
+  return { marked: count };
 }
 
 

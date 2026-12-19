@@ -9,6 +9,7 @@ import { formatDate, formatDateTime, formatINR } from "../../../lib/format";
 import { StatusChip } from "../../../features/requests/StatusChip";
 import { UserAvatar } from "../../../components/UserAvatar";
 import { AssetLabel } from "../../../features/assets/AssetLabel";
+import { ServiceSchedule } from "../../../features/maintenance/ServiceSchedule";
 import "../../../features/requests/requests.css";
 import "../../../features/assets/assets.css";
 import "../../../features/bills/bills.css";
@@ -183,6 +184,8 @@ function AssetPage() {
               <dd className="mono-num">{a.barcode ?? "—"}</dd>
             </dl>
           </section>
+
+          {!software && accessFor(user, "maintenance") && <ServiceSchedule assetId={a.id} />}
 
           {accessFor(user, "bills") && <RepairSpend assetId={a.id} />}
 

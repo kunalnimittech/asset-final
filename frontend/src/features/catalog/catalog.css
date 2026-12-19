@@ -1,0 +1,62 @@
+/* The catalogue panel: its add forms and the row of header buttons. */
+.cat-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.cat-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.cat-form .form-field {
+  margin: 0;
+}
+
+.cat-form__wide,
+.cat-form__act,
+.cat-form .form-error {
+  grid-column: 1 / -1;
+}
+
+.cat-form__act {
+  display: flex;
+  gap: 8px;
+}
+
+/* The one line that explains what the two service-plan numbers do. */
+.cat-form__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--dash);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.cat-form__note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@media (max-width: 900px) {
+  .cat-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .cat-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Why a submit is greyed out, beside it rather than left to guesswork. */
+.cat-form__why {
+  align-self: center;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}

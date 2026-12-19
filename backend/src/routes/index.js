@@ -18,6 +18,7 @@ import permissionRoutes from "../modules/permissions/permission.routes.js";
 import repairRoutes from "../modules/repair/repair.routes.js";
 import notificationRoutes from "../modules/notifications/notification.routes.js";
 import countRoutes from "../modules/counts/count.routes.js";
+import maintenanceRoutes from "../modules/maintenance/maintenance.routes.js";
 import docsRoutes from "../modules/docs/docs.routes.js";
 
 
@@ -41,6 +42,7 @@ router.use("/permissions", permissionRoutes);
 router.use("/repair-contacts", repairRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/counts", countRoutes);
+router.use("/maintenance", maintenanceRoutes);
 router.use("/activity", activityRoutes);
 router.use("/team", teamRoutes);
 

@@ -75,6 +75,7 @@ model User {
   deliveriesFilled Delivery[]           @relation("DeliveryFilledBy")
   deliveryUploads  DeliveryAttachment[] 
   grnsReceived     Grn[]                @relation("GrnReceivedBy")
+  pmPlansMade      MaintenancePlan[]    @relation("PmPlanBy")
 
   @@unique([email])
   @@index([role])
@@ -135,6 +136,10 @@ model Product {
   reorderLevel   Int           @default(0)
   
   reorderQty     Int           @default(0)
+  
+  pmMonths       Int           @default(0)
+  
+  pmIntervalMonths Int         @default(0)
   requestItems   RequestItem[]
   assets         Asset[]
   licenses       License[]
@@ -312,6 +317,9 @@ model Asset {
   bills         Bill[]
   complaints    Complaint[]
   workOrders    WorkOrder[]
+  pmPlans       MaintenancePlan[]
+  pmVisits      MaintenanceVisit[]
+  labelPrintedAt DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -620,6 +628,7 @@ model WorkOrder {
   updatedAt       DateTime            @updatedAt
   timeline        WorkOrderTimeline[]
   bills           Bill[]
+  pmVisit         MaintenanceVisit?
 
   @@index([complaintId])
   @@index([assigneeId, status])
@@ -856,6 +865,7 @@ model Vendor {
   orders          PurchaseOrder[]
   bills           Bill[]
   assets          Asset[]
+  pmPlans         MaintenancePlan[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
@@ -949,6 +959,7 @@ model PurchaseOrder {
   grns             Grn[]
   bills            Bill[]
   timeline         PoTimeline[]
+  pmPlans          MaintenancePlan[]
 
   @@index([status])
   @@index([vendorId])
@@ -1104,6 +1115,7 @@ model Grn {
   remarks       String?
   status        String        @default("Posted") @db.VarChar(10)
   lines         GrnLine[]
+  pmPlans       MaintenancePlan[]
   createdAt     DateTime      @default(now())
 
   @@index([poId])
@@ -1147,4 +1159,75 @@ model PoTimeline {
 
   @@index([poId])
   @@map("po_timeline")
+}
+
+
+
+
+
+model MaintenancePlan {
+  id               Int                @id @default(autoincrement())
+  planNo           String?            @unique 
+  assetId          Int
+  asset            Asset              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  
+  kind             String             @db.VarChar(10)
+  
+  startsOn         DateTime
+  endsOn           DateTime
+  
+  intervalMonths   Int
+  
+  vendorId         Int?
+  vendor           Vendor?            @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  purchaseOrderId  Int?
+  purchaseOrder    PurchaseOrder?     @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  grnId            Int?
+  grn              Grn?               @relation(fields: [grnId], references: [id], onDelete: SetNull)
+  
+  source           String             @db.VarChar(10)
+  
+  status           String             @default("Active") @db.VarChar(10)
+  notes            String?
+  createdById      String?
+  createdBy        User?              @relation("PmPlanBy", fields: [createdById], references: [id], onDelete: SetNull)
+  visits           MaintenanceVisit[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([assetId, status])
+  @@index([status, endsOn])
+  @@index([vendorId])
+  @@index([purchaseOrderId])
+  @@map("maintenance_plan")
+}
+
+
+
+
+model MaintenanceVisit {
+  id          Int             @id @default(autoincrement())
+  planId      Int
+  plan        MaintenancePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  
+  assetId     Int
+  asset       Asset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  dueOn       DateTime
+  doneOn      DateTime?
+  
+  status      String          @default("Due") @db.VarChar(10)
+  
+  workOrderId Int?            @unique
+  workOrder   WorkOrder?      @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  note        String?
+  cost        Decimal?        @db.Decimal(12, 2)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  
+  @@unique([planId, dueOn])
+  @@index([status, dueOn])
+  @@index([assetId])
+  @@index([dueOn])
+  @@map("maintenance_visit")
 }

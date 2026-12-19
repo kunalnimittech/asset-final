@@ -4,9 +4,10 @@ import { ApiError } from "../../utils/ApiError.js";
 import { can } from "../../lib/permissions.js";
 import { notify, notifyPermission } from "../../lib/notify.js";
 import { clean, financialYear, num, text } from "../../lib/gst.js";
-import { HW_STATUS, newBarcode, recordHistory } from "../assets/stock.js";
+import { HW_STATUS, recordHistory, uniqueBarcode } from "../assets/stock.js";
 import { STATUS as PO, stillDue, toId } from "./po.service.js";
 import { STATUS as DELIVERY } from "./delivery.service.js";
+import * as pm from "../maintenance/maintenance.service.js";
 
 
 
@@ -162,6 +163,8 @@ export async function receive(poIdParam, user, body = {}) {
     let created = 0;
     let seats = 0;
     const assetNos = [];
+    
+    const born = [];
 
     for (const row of rows) {
       const grnLine = await tx.grnLine.create({
@@ -203,7 +206,7 @@ export async function receive(poIdParam, user, body = {}) {
               data: {
                 productId: row.line.product.id,
                 serialNumber,
-                barcode: newBarcode(),
+                barcode: await uniqueBarcode(tx),
                 status: HW_STATUS.IN_STOCK,
                 purchaseCost: row.line.rate,
                 purchasedOn: receivedOn,
@@ -217,6 +220,7 @@ export async function receive(poIdParam, user, body = {}) {
             await tx.asset.update({ where: { id: asset.id }, data: { assetNo } });
             await recordHistory(tx, [asset.id], `Received into stock on ${grnNo} from ${po.vendor.name} (${po.poNo})`, { byId: user.id });
             assetNos.push(assetNo);
+            born.push({ id: asset.id, productId: row.line.product.id, receivedOn });
             created += 1;
           }
         }
@@ -255,10 +259,40 @@ export async function receive(poIdParam, user, body = {}) {
       },
     });
 
-    return { grnId: grn.id, grnNo, created, seats, assetNos, due, status, spoiled };
+    return { grnId: grn.id, grnNo, created, seats, assetNos, due, status, spoiled, born };
   });
 
   await bump(TAG.ORDERS, TAG.INVENTORY, TAG.REQUESTS, TAG.BUDGETS);
+
+  
+  
+  let scheduled = { plans: 0, visits: 0 };
+  if (result.born.length) {
+    try {
+      scheduled = await pm.fromGrn({
+        grnId: result.grnId,
+        grnNo: result.grnNo,
+        poId,
+        poNo: po.poNo,
+        vendorId: po.vendor.id,
+        vendorName: po.vendor.name,
+        assets: result.born,
+        userId: user.id,
+      });
+    } catch (err) {
+      
+      console.warn(`[grn] couldn't set up maintenance for ${result.grnNo}: ${err.message}`);
+    }
+  }
+  if (scheduled.plans) {
+    await notifyPermission("maintenance.manage", {
+      kind: "work_order",
+      title: `${scheduled.plans} asset${scheduled.plans === 1 ? "" : "s"} put on a service schedule`,
+      body: `${result.grnNo}: ${scheduled.visits} service${scheduled.visits === 1 ? "" : "s"} are now on the maintenance calendar.`,
+      link: "/maintenance",
+      actorId: user.id,
+    });
+  }
 
   
   
@@ -316,7 +350,7 @@ export async function receive(poIdParam, user, body = {}) {
     });
   }
 
-  return result;
+  return { ...result, born: undefined, scheduled };
 }
 
 

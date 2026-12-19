@@ -27,6 +27,8 @@ router.get("/scan/:code", requirePermission("assets.scan"), async (req, res) => 
 
 router.get("/hardware", async (req, res) => res.json(await assets.hardwareList(req.user)));
 
+router.post("/labels/printed", requirePermission("assets.labels"), async (req, res) => res.json(await assets.markLabelsPrinted(req.body?.ids)));
+
 router.patch("/hardware/:id", requirePermission("assets.manage"), async (req, res) =>
   res.json(await assets.assignHardware(req.params.id, req.body?.assignedToId ?? null, req.user)),
 );
