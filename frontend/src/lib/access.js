@@ -178,7 +178,10 @@ export const MODULES = [
     label: "My orders",
     Icon: Truck,
     summary: "The orders placed with you: accept them, send us the dispatch details, and follow the payment.",
-    level: (u) => (can(u, "po.own_view") ? "full" : null),
+    // The vendor portal, and only for a vendor. can() is true for every key
+    // when the role is admin, so the permission alone put this in an admin's
+    // sidebar and then refused them at the door for having no vendor record.
+    level: (u) => (u?.role === "vendor" && can(u, "po.own_view") ? "full" : null),
   },
   {
     key: "vendors",

@@ -1,0 +1,44 @@
+{
+  "_readme": "Sample catalogue for testing the whole cycle. Edit freely, then: npm run dev:inventory. pmMonths/pmIntervalMonths are the service plan every asset received against the product inherits; 0/0 means no schedule.",
+
+  "categories": [
+    { "name": "IT Equipment", "kind": "HARDWARE", "types": ["Laptops", "Desktops", "Monitors", "Printers", "Networking"] },
+    { "name": "Peripherals",  "kind": "HARDWARE", "types": ["Keyboards & Mice", "Headsets", "Docks & Cables"] },
+    { "name": "Furniture",    "kind": "HARDWARE", "types": ["Chairs", "Desks", "Storage"] },
+    { "name": "Facilities",   "kind": "HARDWARE", "types": ["Air Conditioners", "UPS & Power"] },
+    { "name": "Software",     "kind": "SOFTWARE", "types": ["Productivity", "Design", "Security"] }
+  ],
+
+  "vendors": [
+    { "name": "Rashmi Infotech Pvt Ltd", "company": "Rashmi Infotech Pvt Ltd", "phone": "9826011223", "email": "sales@rashmiinfotech.test", "gstin": "23AABCR1234L1Z7", "pan": "AABCR1234L", "city": "Indore", "state": "Madhya Pradesh", "address": "14, Scheme 54, Vijay Nagar, Indore 452010", "supplies": "hardware", "paymentTerms": "30 days", "leadTimeDays": 7, "warrantyMonths": 36 },
+    { "name": "Veena Office Systems",    "company": "Veena Office Systems",     "phone": "9898077665", "email": "orders@veenaoffice.test",   "gstin": "27AAGCV5678M1Z3", "pan": "AAGCV5678M", "city": "Pune",   "state": "Maharashtra",    "address": "Unit 7, Baner Road, Pune 411045",          "supplies": "hardware", "paymentTerms": "15 days", "leadTimeDays": 10, "warrantyMonths": 24 },
+    { "name": "Northpoint Software LLP", "company": "Northpoint Software LLP",  "phone": "9811044556", "email": "billing@northpoint.test",   "gstin": "07AADCN9012P1Z1", "pan": "AADCN9012P", "city": "New Delhi", "state": "Delhi",       "address": "Level 3, Nehru Place, New Delhi 110019",   "supplies": "software", "paymentTerms": "Advance", "leadTimeDays": 2,  "warrantyMonths": 12 }
+  ],
+
+  "products": [
+    { "type": "Laptops",          "brand": "Dell",      "productName": "Latitude 5450",      "model": "i5-1335U",       "specifications": "14\" FHD, Intel Core i5, 16 GB RAM, 512 GB SSD", "unitPrice": 72000,  "gstRate": 18, "hsnCode": "8471", "reorderLevel": 3, "reorderQty": 5,  "pmMonths": 24, "pmIntervalMonths": 3 },
+    { "type": "Laptops",          "brand": "HP",        "productName": "EliteBook 840 G11",  "model": "u7-155U",        "specifications": "14\" WUXGA, Intel Core Ultra 7, 16 GB RAM, 1 TB SSD", "unitPrice": 94000, "gstRate": 18, "hsnCode": "8471", "reorderLevel": 2, "reorderQty": 4,  "pmMonths": 36, "pmIntervalMonths": 6 },
+    { "type": "Laptops",          "brand": "Lenovo",    "productName": "ThinkPad E14 Gen 6", "model": "R5-7535HS",      "specifications": "14\" WUXGA, Ryzen 5, 16 GB RAM, 512 GB SSD", "unitPrice": 61000, "gstRate": 18, "hsnCode": "8471", "reorderLevel": 3, "reorderQty": 6,  "pmMonths": 24, "pmIntervalMonths": 4 },
+    { "type": "Desktops",         "brand": "Dell",      "productName": "OptiPlex 7020 SFF",  "model": "i5-14500",       "specifications": "Intel Core i5, 16 GB RAM, 512 GB SSD",      "unitPrice": 54000,  "gstRate": 18, "hsnCode": "8471", "reorderLevel": 2, "reorderQty": 4,  "pmMonths": 36, "pmIntervalMonths": 6 },
+    { "type": "Monitors",         "brand": "Dell",      "productName": "P2425H",             "model": "P2425H",         "specifications": "24\" FHD IPS, height adjustable",            "unitPrice": 12500,  "gstRate": 18, "hsnCode": "8528", "reorderLevel": 5, "reorderQty": 10, "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Monitors",         "brand": "LG",        "productName": "27UL500-W",          "model": "27UL500",        "specifications": "27\" 4K IPS, HDR10",                         "unitPrice": 23000,  "gstRate": 18, "hsnCode": "8528", "reorderLevel": 2, "reorderQty": 4,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Printers",         "brand": "HP",        "productName": "LaserJet MFP M236sdw", "model": "M236sdw",      "specifications": "Mono laser, duplex, Wi-Fi, ADF",             "unitPrice": 21000,  "gstRate": 18, "hsnCode": "8443", "reorderLevel": 1, "reorderQty": 2,  "pmMonths": 24, "pmIntervalMonths": 3 },
+    { "type": "Networking",       "brand": "TP-Link",   "productName": "Omada EAP653",       "model": "EAP653",         "specifications": "AX3000 ceiling access point, PoE",           "unitPrice": 9500,   "gstRate": 18, "hsnCode": "8517", "reorderLevel": 2, "reorderQty": 6,  "pmMonths": 24, "pmIntervalMonths": 12 },
+    { "type": "Keyboards & Mice", "brand": "Logitech",  "productName": "MK270r Combo",       "model": "MK270r",         "specifications": "Wireless keyboard and mouse",                "unitPrice": 1800,   "gstRate": 18, "hsnCode": "8471", "reorderLevel": 10, "reorderQty": 20, "pmMonths": 0, "pmIntervalMonths": 0 },
+    { "type": "Headsets",         "brand": "Jabra",     "productName": "Evolve2 30",         "model": "Evolve2-30",     "specifications": "USB-A stereo, noise cancelling mic",         "unitPrice": 7200,   "gstRate": 18, "hsnCode": "8518", "reorderLevel": 5, "reorderQty": 10, "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Docks & Cables",   "brand": "Dell",      "productName": "WD19S Dock 130W",    "model": "WD19S",          "specifications": "USB-C dock, 130 W, dual display",            "unitPrice": 15500,  "gstRate": 18, "hsnCode": "8471", "reorderLevel": 3, "reorderQty": 5,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Chairs",           "brand": "Featherlite","productName": "Optima Mesh",       "model": "OPT-HB",         "specifications": "High back, mesh, adjustable lumbar",         "unitPrice": 11500,  "gstRate": 18, "hsnCode": "9401", "reorderLevel": 4, "reorderQty": 8,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Desks",            "brand": "Godrej",    "productName": "Interio Slim Desk",  "model": "GI-SD120",       "specifications": "1200 × 600 mm, cable tray",                  "unitPrice": 8900,   "gstRate": 18, "hsnCode": "9403", "reorderLevel": 3, "reorderQty": 6,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Storage",          "brand": "Godrej",    "productName": "Storwel Cabinet",    "model": "GI-SW4",         "specifications": "4 shelf steel cabinet, lockable",            "unitPrice": 14200,  "gstRate": 18, "hsnCode": "9403", "reorderLevel": 2, "reorderQty": 3,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Air Conditioners", "brand": "Daikin",    "productName": "FTKM50U Split AC",   "model": "FTKM50U",        "specifications": "1.5 ton, 5 star, inverter",                  "unitPrice": 46000,  "gstRate": 28, "hsnCode": "8415", "reorderLevel": 1, "reorderQty": 2,  "pmMonths": 36, "pmIntervalMonths": 3 },
+    { "type": "UPS & Power",      "brand": "APC",       "productName": "Smart-UPS 3KVA",     "model": "SMT3000I",       "specifications": "3 kVA line interactive, rack mount",         "unitPrice": 68000,  "gstRate": 18, "hsnCode": "8504", "reorderLevel": 1, "reorderQty": 2,  "pmMonths": 36, "pmIntervalMonths": 6 },
+    { "type": "Productivity",     "brand": "Microsoft", "productName": "Microsoft 365 Business Standard", "model": null, "specifications": "Annual seat, Office apps plus Teams",       "unitPrice": 11800,  "gstRate": 18, "hsnCode": "9983", "reorderLevel": 5, "reorderQty": 10, "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Design",           "brand": "Adobe",     "productName": "Creative Cloud All Apps", "model": null,        "specifications": "Annual seat, full suite",                    "unitPrice": 52000,  "gstRate": 18, "hsnCode": "9983", "reorderLevel": 2, "reorderQty": 3,  "pmMonths": 0,  "pmIntervalMonths": 0 },
+    { "type": "Security",         "brand": "Sophos",    "productName": "Intercept X Advanced", "model": null,           "specifications": "Annual endpoint seat",                       "unitPrice": 3400,   "gstRate": 18, "hsnCode": "9983", "reorderLevel": 10, "reorderQty": 25, "pmMonths": 0, "pmIntervalMonths": 0 }
+  ],
+
+  "budgets": [
+    { "name": "IT capex", "allocated": 5000000, "notes": "Laptops, desktops, monitors and networking for the year." },
+    { "name": "Facilities", "allocated": 1200000, "notes": "Furniture, air conditioning and power." }
+  ]
+}
