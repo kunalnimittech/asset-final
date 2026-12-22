@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, FolderPlus, PackagePlus } from "lucide-react";
+import { CalendarClock, FolderPlus, PackagePlus, Search } from "lucide-react";
 import { api } from "../../lib/api";
 import { categoriesQuery, productsQuery } from "../../queries/requests";
 import { formatINR } from "../../lib/format";
@@ -102,7 +102,17 @@ export function Catalogue({ manages }) {
     onError: (err) => setError(err.message),
   });
 
-  const rows = products.data ?? [];
+  const all = useMemo(() => products.data ?? [], [products.data]);
+  const [search, setSearch] = useState("");
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter((p) =>
+      `${p.brand} ${p.productName} ${p.model ?? ""} ${p.specifications ?? ""} ${p.subcategory?.name ?? ""} ${p.subcategory?.category?.name ?? ""}`
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [all, search]);
 
   return (
     <section className="panel">
@@ -273,6 +283,29 @@ export function Catalogue({ manages }) {
             </button>
             {!productReady && <span className="cat-form__why">{productMissing}</span>}
           </div>
+        </div>
+      )}
+
+      {all.length > 0 && (
+        <div className="picker-bar">
+          <div className="picker-bar__tools">
+            <label className="search">
+              <Search {...ICON} />
+              <input
+                type="search"
+                placeholder="Product, model, type"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search the catalogue"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {all.length > 0 && rows.length === 0 && (
+        <div className="panel__body">
+          <p className="muted">Nothing in the catalogue matches “{search}”.</p>
         </div>
       )}
 

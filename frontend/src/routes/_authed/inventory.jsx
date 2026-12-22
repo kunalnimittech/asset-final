@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, Boxes, Check, Laptop, PackageSearch, Pencil, TriangleAlert } from "lucide-react";
+import { AppWindow, Boxes, Check, Laptop, PackageSearch, Pencil, Search, TriangleAlert } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
@@ -37,7 +37,17 @@ function InventoryPage() {
   const keepsCatalog = can(user, "catalog.manage");
   const lows = (levels.data ?? []).filter((l) => l.low);
   const queuePage = usePage(queue.data ?? []);
-  const levelsPage = usePage(levels.data ?? []);
+
+  const allLevels = useMemo(() => levels.data ?? [], [levels.data]);
+  const [levelSearch, setLevelSearch] = useState("");
+  const shownLevels = useMemo(() => {
+    const q = levelSearch.trim().toLowerCase();
+    if (!q) return allLevels;
+    return allLevels.filter((l) =>
+      `${l.product.brand} ${l.product.productName} ${l.product.subcategory?.name ?? ""}`.toLowerCase().includes(q),
+    );
+  }, [allLevels, levelSearch]);
+  const levelsPage = usePage(shownLevels, { reset: levelSearch });
 
   return (
     <>
@@ -138,6 +148,22 @@ function InventoryPage() {
             <p className="form-error">{levels.error.message}</p>
           </div>
         )}
+        {allLevels.length > 0 && (
+          <div className="picker-bar">
+            <div className="picker-bar__tools">
+              <label className="search">
+                <Search {...ICON} />
+                <input
+                  type="search"
+                  placeholder="Product or type"
+                  value={levelSearch}
+                  onChange={(e) => setLevelSearch(e.target.value)}
+                  aria-label="Search stock levels"
+                />
+              </label>
+            </div>
+          </div>
+        )}
         {levels.data?.length === 0 && (
           <div className="empty">
             <span className="empty__icon">
@@ -147,7 +173,16 @@ function InventoryPage() {
             <span>Products show up here once there's stock or someone is waiting for one.</span>
           </div>
         )}
-        {levels.data?.length > 0 && (
+        {allLevels.length > 0 && shownLevels.length === 0 && (
+          <div className="empty">
+            <span className="empty__icon">
+              <Boxes size={20} strokeWidth={1.75} />
+            </span>
+            <strong>Nothing matches that</strong>
+            <span>No product matches “{levelSearch}”. Try part of the name or its type.</span>
+          </div>
+        )}
+        {shownLevels.length > 0 && (
           <div className="table-wrap table-wrap--flush">
             <table className="table table--assets arrive">
               <thead>

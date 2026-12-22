@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, ChevronDown, HandHelping, Laptop, PackageCheck, PackageOpen, Printer, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
+import { AppWindow, ChevronDown, HandHelping, Laptop, PackageCheck, PackageOpen, Printer, Search, Wrench, KeyRound, Users, UserCheck, CalendarClock } from "lucide-react";
 import { guard } from "../../lib/guard";
 import { accessFor, can } from "../../lib/access";
 import { api } from "../../lib/api";
@@ -122,15 +122,30 @@ function HardwareTab({ query, own, manage, canScan }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["assets"] }),
   });
 
-  const list = query.data ?? [];
-  const count = (status) => list.filter((a) => a.status === status).length;
-  const page = usePage(list);
+  const all = useMemo(() => query.data ?? [], [query.data]);
+  const [search, setSearch] = useState("");
+
+  /* The tallies above the table count everything, not the search: they are a
+     summary of the stock, not of what you happen to be looking at. */
+  const count = (status) => all.filter((a) => a.status === status).length;
+
+  const list = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter((a) =>
+      `${a.assetNo ?? ""} ${a.serialNumber ?? ""} ${a.barcode ?? ""} ${a.product.brand} ${a.product.productName} ${a.product.subcategory?.name ?? ""} ${a.status} ${a.assignedTo?.name ?? ""}`
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [all, search]);
+
+  const page = usePage(list, { reset: search });
 
   return (
     <>
       {!own && (
         <section className="stats" aria-label="Hardware summary">
-          <Stat label="All hardware" Icon={Laptop} value={query.data ? list.length : "—"} />
+          <Stat label="All hardware" Icon={Laptop} value={query.data ? all.length : "—"} />
           <Stat label="With people" Icon={UserCheck} value={query.data ? count("Assigned") : "—"} />
           <Stat label="In stock" Icon={PackageCheck} value={query.data ? count("In stock") : "—"} />
           <Stat label="In repair" Icon={Wrench} value={query.data ? count("In repair") : "—"} />
@@ -159,9 +174,30 @@ function HardwareTab({ query, own, manage, canScan }) {
             <p className="form-error">{assign.error.message}</p>
           </div>
         )}
-        {query.data && list.length === 0 && (
+        {all.length > 0 && (
+          <div className="picker-bar">
+            <div className="picker-bar__tools">
+              <label className="search">
+                <Search {...ICON} />
+                <input
+                  type="search"
+                  placeholder="Asset no., serial, barcode, product, person"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search hardware"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+        {query.data && all.length === 0 && (
           <Empty Icon={PackageOpen} title={own ? "No hardware assigned to you" : "No hardware yet"}>
             {own ? "When IT hands you a laptop, phone or monitor, it shows up here." : "Hardware appears here once it's bought and added to stock."}
+          </Empty>
+        )}
+        {all.length > 0 && list.length === 0 && (
+          <Empty Icon={PackageOpen} title="Nothing matches that">
+            No hardware matches “{search}”. Try an asset number, a serial, or part of the product name.
           </Empty>
         )}
         {list.length > 0 && (
