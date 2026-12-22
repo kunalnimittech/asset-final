@@ -82,9 +82,17 @@ export function AppShell() {
   const here = nav.find((g) => g.items.some((i) => i.to === pathname || pathname.startsWith(`${i.to}/`)))?.label;
   const [opened, setOpened] = useState(readOpen);
   const shown = opened ?? (here ? [here] : [nav[0]?.label]);
-  const isOpen = (label) => label === here || shown.includes(label);
+
+  /* The section holding the page you are on opens by itself when you land there,
+     but a click on its header still has to close it. The click is remembered
+     against the page it happened on — the same trick the drawer uses — so the
+     section opens again when you move somewhere else. */
+  const [closedAt, setClosedAt] = useState(null);
+  const hereClosed = closedAt === pathname;
+  const isOpen = (label) => (label === here ? !hereClosed : shown.includes(label));
   const toggleGroup = (label) => {
-    const next = shown.includes(label) ? shown.filter((l) => l !== label) : [...shown, label];
+    if (label === here) setClosedAt(hereClosed ? null : pathname);
+    const next = isOpen(label) ? shown.filter((l) => l !== label) : [...shown, label];
     setOpened(next);
     try {
       localStorage.setItem(OPEN_KEY, JSON.stringify(next));
