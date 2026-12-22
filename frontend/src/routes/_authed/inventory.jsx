@@ -28,6 +28,11 @@ export const Route = createFileRoute("/_authed/inventory")({
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
+/* Three lists stacked on one page: at the usual twenty a row each they run far
+   past the fold and you scroll to reach the next one. Six keeps all three in
+   view, and the search above each is how you get to a particular product. */
+const PER_PAGE = 6;
+
 
 function InventoryPage() {
   const { access, user } = Route.useRouteContext();
@@ -36,7 +41,7 @@ function InventoryPage() {
   const setsLevels = can(user, "inventory.reorder");
   const keepsCatalog = can(user, "catalog.manage");
   const lows = (levels.data ?? []).filter((l) => l.low);
-  const queuePage = usePage(queue.data ?? []);
+  const queuePage = usePage(queue.data ?? [], { size: PER_PAGE });
 
   const allLevels = useMemo(() => levels.data ?? [], [levels.data]);
   const [levelSearch, setLevelSearch] = useState("");
@@ -47,7 +52,7 @@ function InventoryPage() {
       `${l.product.brand} ${l.product.productName} ${l.product.subcategory?.name ?? ""}`.toLowerCase().includes(q),
     );
   }, [allLevels, levelSearch]);
-  const levelsPage = usePage(shownLevels, { reset: levelSearch });
+  const levelsPage = usePage(shownLevels, { reset: levelSearch, size: PER_PAGE });
 
   return (
     <>

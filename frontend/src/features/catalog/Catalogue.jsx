@@ -4,9 +4,15 @@ import { CalendarClock, FolderPlus, PackagePlus, Search } from "lucide-react";
 import { api } from "../../lib/api";
 import { categoriesQuery, productsQuery } from "../../queries/requests";
 import { formatINR } from "../../lib/format";
+import { Pager } from "../../components/Pager";
+import { usePage } from "../../lib/use-page";
 import "./catalog.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
+
+/* Short, because the catalogue sits between two other lists on the inventory
+   page. Matches PER_PAGE there. */
+const PER_PAGE = 6;
 
 const BLANK = {
   brand: "",
@@ -113,6 +119,7 @@ export function Catalogue({ manages }) {
         .includes(q),
     );
   }, [all, search]);
+  const page = usePage(rows, { reset: search, size: PER_PAGE });
 
   return (
     <section className="panel">
@@ -321,7 +328,7 @@ export function Catalogue({ manages }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((p) => (
+              {page.rows.map((p) => (
                 <tr key={p.id}>
                   <td>
                     <span className="cell-2">
@@ -350,6 +357,8 @@ export function Catalogue({ manages }) {
           </table>
         </div>
       )}
+
+      <Pager page={page} noun="products" />
     </section>
   );
 }
