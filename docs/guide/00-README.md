@@ -9,8 +9,8 @@ Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali 
 
 | Kya | Kahan |
 | --- | --- |
-| Poore project ka overview — modules, unka aapas ka rishta, aur **kahan abhi tootta hai** | [OVERVIEW.md](OVERVIEW.md) |
-| Kaun kya kar sakta hai, step by step | [USER-ROLE-LIFECYCLE.md](USER-ROLE-LIFECYCLE.md) |
+| Poore project ka overview — modules, unka aapas ka rishta, aur **kahan abhi tootta hai** | [OVERVIEW.md](../reference/OVERVIEW.md) |
+| Kaun kya kar sakta hai, step by step | [USER-ROLE-LIFECYCLE.md](../reference/USER-ROLE-LIFECYCLE.md) |
 | API ki poori list, har endpoint plain English me + har module ka diagram | server chalao, phir **`/api/docs`** (machine ke liye `/api/openapi.json`) |
 
 ```
@@ -71,8 +71,8 @@ Files number se hain — **01 se shuru karo, 16 tak jao**. Har file pichli wali 
 | 14 | [14-hardware-software.md](14-hardware-software.md) | Assets, licences, seats, barcode/QR |
 | 15 | [15-flows-stick-diagrams.md](15-flows-stick-diagrams.md) | **Saare flows ke diagrams** |
 | 16 | [16-bottlenecks-aur-spof.md](16-bottlenecks-aur-spof.md) | **Bottlenecks, SPOF, priority list** |
-| 17 | [17-checklist.md](17-checklist.md) | Ab tak kya kiya — list ab [PROGRESS.md](../PROGRESS.md) mein hai |
-| — | [DEPLOY.md](DEPLOY.md) | Vercel deploy steps (English) |
+| 17 | [17-checklist.md](17-checklist.md) | Ab tak kya kiya — list ab [PROGRESS.md](../../PROGRESS.md) mein hai |
+| — | [DEPLOY.md](../reference/DEPLOY.md) | Vercel deploy steps (English) |
 
 **PDFs (approval ke liye bane the — ab purane hain):**
 - `procurement.pdf` — **asset kharidne ka pura plan (17 Dec). Ab bana hua hai** (buy list, PO, budget, vendor, dispatch, receive → stock, vendor dashboard). Plan me likhi do cheezein abhi baaki hain: accountant ki purchase copy aur vendor ka tax invoice, aur teen-taraf ka milaan (PO ↔ maal ↔ bill). Source: `procurement.html`.

@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>NimitTech Assets — User Manual</title>
+    <style>
+      @page { size: A4; margin: 14mm 13mm 15mm; }
+      * { box-sizing: border-box; }
+      body { font: 12.5px/1.6 "Segoe UI", system-ui, sans-serif; color: #14161b; margin: 0; }
+
+      h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: -0.5px; }
+      h2 { font-size: 17px; margin: 0 0 10px; padding: 10px 0 0; border-top: 2px solid #14161b; break-after: avoid; }
+      h3 { font-size: 13.5px; margin: 18px 0 6px; break-after: avoid; }
+      h4 { font-size: 12.5px; margin: 14px 0 4px; color: #2d3340; break-after: avoid; }
+      p { margin: 7px 0; }
+      ul, ol { margin: 7px 0 7px 20px; padding: 0; }
+      li { margin: 4px 0; }
+      .sub { color: #5b6170; font-size: 13px; }
+
+      /* A chapter starts on a fresh page, so nothing is split across a fold. */
+      section { break-before: page; }
+      section.first { break-before: auto; }
+
+      .lead { background: #f3f6ff; border-left: 4px solid #1f5eff; padding: 10px 14px; border-radius: 6px; margin: 10px 0; break-inside: avoid; }
+      .warn { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; border-radius: 6px; margin: 10px 0; break-inside: avoid; }
+      .ok   { background: #f0fdf4; border-left: 4px solid #15803d; padding: 10px 14px; border-radius: 6px; margin: 10px 0; break-inside: avoid; }
+
+      table { width: 100%; border-collapse: collapse; margin: 10px 0; break-inside: avoid; }
+      th, td { border: 1px solid #d9dde4; padding: 6px 9px; text-align: left; vertical-align: top; }
+      th { background: #f3f4f7; font-size: 11.5px; }
+      td { font-size: 11.8px; }
+      td.y { color: #15803d; font-weight: 700; text-align: center; }
+      td.n { color: #c3c8d0; text-align: center; }
+      td.p { color: #b45309; font-weight: 600; text-align: center; font-size: 10.5px; }
+      code { font: 11.5px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 4px; }
+
+      figure { margin: 12px 0 16px; break-inside: avoid; }
+      /* Most shots run the full width of the text block. A few are so tall that
+         at full width they would take a whole page on their own, so they are
+         capped and centred instead. */
+      figure img {
+        width: auto; height: auto; max-width: 100%; max-height: 182mm;
+        display: block; margin: 0 auto;
+        border: 1px solid #d9dde4; border-radius: 6px;
+      }
+      figcaption { font-size: 11px; color: #5b6170; margin-top: 5px; }
+      figcaption b { color: #14161b; }
+
+      /* Some roles have a quiet dashboard, so their chapter opens on the menu
+         itself, set beside the words rather than under them. */
+      .menu-fig { display: flex; gap: 18px; align-items: flex-start; }
+      .menu-fig img { width: 54mm; flex: none; }
+      .menu-fig .menu-fig__say { font-size: 12.3px; }
+      .menu-fig .menu-fig__say p { margin: 0 0 8px; }
+      .menu-fig .menu-fig__say p:first-child { margin-top: -2px; }
+
+      .steps { counter-reset: s; list-style: none; margin: 10px 0; padding: 0; }
+      .steps > li { counter-increment: s; position: relative; padding: 0 0 0 30px; margin: 9px 0; }
+      .steps > li::before {
+        content: counter(s); position: absolute; left: 0; top: 2px;
+        width: 20px; height: 20px; border-radius: 50%; background: #14161b; color: #fff;
+        font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+      }
+
+      /* Cover */
+      .cover { height: 256mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+      .cover__top { padding-top: 44mm; }
+      .cover__brand { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #5b6170; }
+      .cover h1 { font-size: 46px; line-height: 1.05; margin: 14px 0 10px; letter-spacing: -1.4px; }
+      .cover__rule { height: 4px; width: 90px; background: #1f5eff; margin: 16px 0 18px; }
+      .cover__lede { font-size: 15px; line-height: 1.55; color: #41475a; max-width: 118mm; }
+      .cover__meta { border-top: 1px solid #d9dde4; padding-top: 12px; font-size: 11.5px; color: #5b6170; display: flex; gap: 30px; }
+      .cover__meta b { display: block; color: #14161b; font-size: 12.5px; }
+
+      .toc { columns: 2; column-gap: 26px; font-size: 12.3px; }
+      .toc p { margin: 4px 0; break-inside: avoid; }
+      .toc b { display: inline-block; width: 20px; color: #5b6170; }
+    </style>
+  </head>
+  <body>
+
+    <div class="cover">
+      <div class="cover__top">
+        <div class="cover__brand">NimitTech Technologies</div>
+        <h1>NimitTech Assets<br />User Manual</h1>
+        <div class="cover__rule"></div>
+        <p class="cover__lede">
+          How to sign in, and how to do your job in the app — written for the people who use it,
+          one chapter for each kind of user, with a picture of every screen.
+        </p>
+      </div>
+      <div class="cover__meta">
+        <div><b>Version</b> 1.0</div>
+        <div><b>Date</b> 22 December 2026</div>
+        <div><b>Applies to</b> nimitasset.vercel.app</div>
+        <div><b>Audience</b> All staff</div>
+      </div>
+    </div>
+
+    <section class="first">
+      <h2>Contents</h2>
+      <div class="toc">
+        <p><b>1</b> What this app is for</p>
+        <p><b>2</b> The eight kinds of user</p>
+        <p><b>3</b> Signing in</p>
+        <p><b>4</b> Finding your way around</p>
+        <p><b>5</b> If you are an Employee</p>
+        <p><b>6</b> If you are a Manager</p>
+        <p><b>7</b> If you are an Asset Manager</p>
+        <p><b>8</b> If you are a Procurer</p>
+        <p><b>9</b> If you are a Technician</p>
+        <p><b>10</b> If you are an Accountant</p>
+        <p><b>11</b> If you are an Admin</p>
+        <p><b>12</b> If you are a Vendor</p>
+        <p><b>13</b> The whole cycle on one page</p>
+        <p><b>14</b> Who is allowed to do what</p>
+      </div>
+
+      <h2 style="margin-top: 26px">1 &middot; What this app is for</h2>
+      <p>
+        NimitTech Assets keeps track of everything the company buys for its staff — laptops, monitors,
+        phones, keyboards and software licences — from the day somebody asks for one to the day it is
+        handed back.
+      </p>
+      <p>Four things happen in it, and they join up:</p>
+      <ul>
+        <li><b>Somebody asks for something.</b> An employee raises a request. A manager looks at it. If it is in stock it is handed over; if it is not, it goes on the list of things to buy.</li>
+        <li><b>We buy it.</b> A purchase order goes to a vendor, an admin approves it against a budget, the vendor sends the goods, and we count what arrived. Each item that arrives becomes an asset with its own number and its own QR label.</li>
+        <li><b>Something breaks.</b> The person raises a complaint. A work order is created, a technician or an outside shop fixes it, and the bill for the repair is recorded and paid.</li>
+        <li><b>Service that was planned in advance.</b> AMC and warranty schedules sit on a calendar, so a service that is due is noticed before it is missed instead of after.</li>
+      </ul>
+      <div class="lead">
+        <b>The one rule that explains the whole app:</b> you only see what your job needs. The menu down the
+        left side is built from your role. If a page is not in your menu you are not meant to use it, and the
+        app will not let you open it by typing the address either.
+      </div>
+    </section>
+
+    <section>
+      <h2>2 &middot; The eight kinds of user</h2>
+      <p>Everybody gets one role. The role decides the menu, the buttons, and whether prices are visible.</p>
+      <table>
+        <tr><th style="width: 23%">Role</th><th>What this person does all day</th></tr>
+        <tr><td><b>Employee</b></td><td>Asks for a laptop or a software seat, and reports a problem with the one they have. Sees their own things and nothing else.</td></tr>
+        <tr><td><b>Manager</b></td><td>Everything an employee does, plus: looks at the requests their own team raises, hands over what is already in stock, and passes the rest on to be bought.</td></tr>
+        <tr><td><b>Asset Manager</b></td><td>Runs the store. Keeps stock levels, hands items out and takes them back, raises purchase orders, receives the goods when they arrive, and prints the labels.</td></tr>
+        <tr><td><b>Procurer</b></td><td>The buying side only: vendors, purchase orders and receiving. Does not hand items out to people.</td></tr>
+        <tr><td><b>Technician</b></td><td>Fixes things. Works the jobs given to them, and keeps the preventive-maintenance calendar.</td></tr>
+        <tr><td><b>Accountant</b></td><td>Money. Writes up what a repair cost, attaches the invoice, and records the payment. Cannot approve their own bills.</td></tr>
+        <tr><td><b>Admin</b></td><td>Everything. Approves purchase orders against budgets, approves bills, adds people, and sets who may do what.</td></tr>
+        <tr><td><b>Vendor</b></td><td>Not a member of staff. Signs in from outside and sees only the orders placed with them.</td></tr>
+      </table>
+      <div class="warn">
+        <b>A note on the Admin role.</b> An admin can do everything in the app, including giving themselves
+        and others new permissions. Give it to as few people as you can — two is usually right, so that one
+        person being on leave never stops the work.
+      </div>
+    </section>
+
+    <section>
+      <h2>3 &middot; Signing in</h2>
+      <p>Open <code>nimitasset.vercel.app</code> in any browser. You land on the sign-in page.</p>
+      <figure>
+        <img src="../screenshots/manual-shots/01-login.jpg" alt="The sign-in page" />
+        <figcaption><b>The sign-in page.</b> Use your work email and password, or sign in with the Google, Microsoft or Zoho account the company already gave you.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>Type your <b>work email</b> — the same one the company writes to you on.</li>
+        <li>Type your <b>password</b>.</li>
+        <li>Press <b>Sign in</b>. You land on your Dashboard.</li>
+      </ol>
+      <p>
+        If the company uses Google, Microsoft or Zoho accounts, press that button instead and there is no
+        password to remember.
+      </p>
+      <h3>The first time</h3>
+      <p>
+        You do not create your own account. An admin adds you, picks your role, and says who your manager is.
+        You get an email with a link; set a password from it and you are in.
+      </p>
+      <h3>Signing out</h3>
+      <p>
+        Your name sits at the bottom of the left-hand menu. Click it and choose <b>Sign out</b>. Do this on
+        any computer that is not your own.
+      </p>
+      <div class="warn">
+        <b>If you cannot get in.</b> Three things to check, in this order: the email is spelled right; the
+        caps-lock key is off; your account has not been switched off because you left the team. If all three
+        are fine, ask an admin to reset you — nobody else can.
+      </div>
+    </section>
+
+    <section>
+      <h2>4 &middot; Finding your way around</h2>
+      <p>Every page has the same three parts, so once you know one page you know them all.</p>
+      <figure>
+        <img src="../screenshots/manual-shots/30b-admin-dashboard-nav.jpg" alt="The main screen with the whole menu open" />
+        <figcaption><b>The main screen</b>, here as an admin sees it — this is the longest menu in the app. Yours will be shorter.</figcaption>
+      </figure>
+      <ul>
+        <li><b>The menu, down the left.</b> Grouped into Overview, Requests, Stock, Buying, Repairs, Admin and Help. Click a group name to open or close it. A blue number next to an item means that many things are waiting for you there.</li>
+        <li><b>The bar across the top.</b> The name of the page you are on, a <b>bell</b> for notifications, and a <b>moon</b> to switch the screen between light and dark. The app remembers which you chose.</li>
+        <li><b>Your name, bottom left.</b> Your profile, your settings, and Sign out.</li>
+      </ul>
+      <h3>Things that work the same on every page</h3>
+      <ul>
+        <li><b>Numbers are names.</b> REQ-00006 is a request, PO-2627-0003 is a purchase order, AST-00017 is one physical item, CMP-00001 is a complaint, WO-00004 is a repair job, BILL-00002 is a bill. Quote the number whenever you ask anybody about anything.</li>
+        <li><b>Coloured labels are the status.</b> Orange means somebody still has to do something. Blue means it is moving. Green means it is finished.</li>
+        <li><b>Nothing happens quietly.</b> Every record keeps a <b>What has happened</b> list at the bottom showing who did what, and when.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5 &middot; If you are an Employee</h2>
+      <p>You can do two things: ask for something, and report that something is broken.</p>
+      <figure>
+        <img src="../screenshots/manual-shots/10b-emp-dashboard-nav.jpg" alt="An employee's dashboard" />
+        <figcaption><b>Your dashboard.</b> Everything of yours in one list — what you asked for, what you reported, and what you are holding. Your menu has four things in it.</figcaption>
+      </figure>
+
+      <h3>Asking for a laptop, a phone or a software seat</h3>
+      <ol class="steps">
+        <li>Click <b>Requests</b> in the menu, then <b>New request</b>.</li>
+        <li>Pick the <b>category</b> — Electronics for hardware, Software for a licence.</li>
+        <li>Pick the <b>product</b> and the <b>quantity</b>, and press <b>Add</b>. You may put more than one kind of thing on the same request.</li>
+        <li>Write <b>why you need it</b> in a line or two. This is the part your manager actually reads, so be specific: "my laptop is five years old and takes nine minutes to start" works far better than "need laptop".</li>
+        <li>Press <b>Send</b>.</li>
+      </ol>
+      <figure>
+        <img src="../screenshots/manual-shots/12-emp-request-new.jpg" alt="The new request form" />
+        <figcaption><b>Raising a request.</b> Add each item, say why you need it, and send.</figcaption>
+      </figure>
+
+      <h3>Following it</h3>
+      <p>Your request moves through these words, and the word tells you who is holding it:</p>
+      <table>
+        <tr><th style="width: 24%">What it says</th><th>What is actually happening</th></tr>
+        <tr><td><b>Submitted</b></td><td>It has arrived. An admin is choosing which manager should look at it.</td></tr>
+        <tr><td><b>In review</b></td><td>Your manager has it. They are deciding.</td></tr>
+        <tr><td><b>Awaiting stock</b></td><td>Approved, but we do not have it. It has gone to the asset manager, to hand out or to buy.</td></tr>
+        <tr><td><b>Fulfilled</b></td><td>It is yours. It now appears under Assets.</td></tr>
+        <tr><td><b>Rejected</b></td><td>Turned down. Open it — the reason is written at the bottom.</td></tr>
+      </table>
+      <figure>
+        <img src="../screenshots/manual-shots/13-emp-request-detail.jpg" alt="One request opened" />
+        <figcaption><b>One request, opened.</b> What you asked for, where it has reached, and every step so far with its date.</figcaption>
+      </figure>
+
+      <h3>What you are holding</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/14-emp-assets.jpg" alt="An employee's own assets" />
+        <figcaption><b>Assets</b> lists only your own things, with the asset number and how long the warranty has left. You need the asset number if you ever raise a complaint.</figcaption>
+      </figure>
+
+      <h3>Reporting something broken</h3>
+      <ol class="steps">
+        <li>Click <b>Complaints</b>, then <b>New complaint</b>.</li>
+        <li>Say whether it is <b>Hardware</b> or <b>Software</b>, then pick the item from your own list. If it is something not on your list — a desk monitor, a cable — type its name under <b>Other</b>.</li>
+        <li>Give it a <b>short title</b>, then <b>describe the problem properly</b>: what happens, when it started, what you already tried.</li>
+        <li>Set the <b>priority</b> honestly. High means you cannot work.</li>
+        <li><b>Add a photo</b> if there is anything to see. It saves a trip.</li>
+      </ol>
+      <figure>
+        <img src="../screenshots/manual-shots/16-emp-complaint-new.jpg" alt="The new complaint form" />
+        <figcaption><b>Raising a complaint.</b> Pick the item, describe what is wrong, add a photo.</figcaption>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/15-emp-complaints.jpg" alt="An employee's complaints list" />
+        <figcaption><b>Your complaints.</b> Open becomes In progress when somebody picks it up, then Resolved with a note saying what was done.</figcaption>
+      </figure>
+      <div class="ok">
+        <b>You do not have to chase anybody.</b> The bell at the top right lights up at every step — when
+        your manager acts, when stock is assigned, and when a repair is finished.
+      </div>
+    </section>
+
+    <section>
+      <h2>6 &middot; If you are a Manager</h2>
+      <p>
+        You can do everything an employee can, and three things more: see what your team has asked for,
+        decide on it, and see what each of your people is holding.
+      </p>
+      <figure>
+        <img src="../screenshots/manual-shots/20b-mgr-dashboard-nav.jpg" alt="A manager's dashboard" />
+        <figcaption><b>A manager's menu.</b> Two extra entries — <b>To review</b> and <b>My team</b>.</figcaption>
+      </figure>
+
+      <h3>To review — the requests sent to you</h3>
+      <p>
+        When an employee raises a request, an admin picks which manager should handle it. When that is you it
+        turns up here, and the number beside <b>To review</b> goes up.
+      </p>
+      <figure>
+        <img src="../screenshots/manual-shots/21-mgr-review.jpg" alt="The To review list" />
+        <figcaption><b>To review.</b> Three tabs: <b>Waiting for you</b> is your actual job list, <b>Waiting on stock</b> is what you have already passed on, <b>Done</b> is finished.</figcaption>
+      </figure>
+      <p>Open one and you have three choices:</p>
+      <table>
+        <tr><th style="width: 25%">Choice</th><th style="width: 32%">Use it when</th><th>What happens next</th></tr>
+        <tr><td><b>Assign from stock</b></td><td>We already have the item on the shelf.</td><td>You pick the exact item. It becomes theirs straight away and the request closes.</td></tr>
+        <tr><td><b>Ask for stock</b></td><td>We do not have it, but they should get it.</td><td>It goes to the asset manager, who either finds one or puts it on the buy list.</td></tr>
+        <tr><td><b>Reject</b></td><td>They should not get it.</td><td>You must type a reason. The person sees that reason, so write it as you would say it to them.</td></tr>
+      </table>
+      <div class="warn">
+        <b>Do not leave requests sitting.</b> Nothing moves while a request is with you — not the buying, not
+        the budget. A rejection today is kinder than silence for three weeks.
+      </div>
+
+      <h3>My team</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/22-mgr-team.jpg" alt="The My team page" />
+        <figcaption><b>My team.</b> Everybody who reports to you, what each of them is holding, and what is still open for them. You can also invite a new joiner from here.</figcaption>
+      </figure>
+      <p>Click a person to see their full list — useful on their last day, when everything has to come back.</p>
+    </section>
+
+    <section>
+      <h2>7 &middot; If you are an Asset Manager</h2>
+      <p>You run the store. Five jobs, in the order they usually happen.</p>
+      <figure class="menu-fig">
+        <img src="../screenshots/manual-shots/65-assetmgr-menu.jpg" alt="An asset manager's menu" />
+        <div class="menu-fig__say">
+          <p><b>Your menu.</b> Stock and Buying are both open to you — this is the widest menu in the app after the admin's.</p>
+          <p><b>Stock</b> is the store itself: the asset register, the scanner, and the inventory with its reorder levels.</p>
+          <p><b>Buying</b> is the buy list, the purchase orders and the vendors. You raise orders and you receive goods, but approving an order against a budget is an admin's job, and so is paying a bill. Neither appears here.</p>
+          <p><b>Repairs</b> gives you the work orders and the maintenance calendar, because the store is where a broken item comes back to.</p>
+          <p>The blue numbers are things waiting for you: requests you have to find stock for, orders on their way in, jobs still open.</p>
+        </div>
+      </figure>
+
+      <h3>a &middot; Watch the stock</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/66-assetmgr-inventory.jpg" alt="The inventory page" />
+        <figcaption><b>Inventory.</b> How many of each product are free, how many are out with people, and what managers have asked for that is not in stock. Set a <b>reorder level</b> on a product and it adds itself to the buy list the moment stock drops below it.</figcaption>
+      </figure>
+
+      <h3>b &middot; Build the buy list</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/48-buy-list.jpg" alt="The buy list" />
+        <figcaption><b>Buy list.</b> Two things feed it: lines a manager forwarded, and products that fell under their reorder level. Tick what you want and press <b>Raise an order</b>.</figcaption>
+      </figure>
+
+      <h3>c &middot; Raise the purchase order</h3>
+      <ol class="steps">
+        <li>Pick the <b>vendor</b>. Their state decides the tax — same state means CGST and SGST, another state means IGST. The app works this out; you do not.</li>
+        <li>Check the <b>rate</b> on each line. It starts at the catalogue price, but type what the vendor actually quoted.</li>
+        <li>Set <b>wanted by</b> and the <b>delivery address</b>.</li>
+        <li>Press <b>Send for approval</b>. It now sits with an admin.</li>
+      </ol>
+      <figure>
+        <img src="../screenshots/manual-shots/47-order-new.jpg" alt="Raising a purchase order" />
+        <figcaption><b>A new purchase order.</b> Vendor, lines, rates, and the date you want it by.</figcaption>
+      </figure>
+
+      <h3>d &middot; Receive the goods</h3>
+      <p>
+        When the vehicle arrives, open the order and press <b>Receive</b>. The row of dots across the top
+        shows where the order has reached and who is holding it.
+      </p>
+      <figure>
+        <img src="../screenshots/manual-shots/46-order-receive.jpg" alt="A dispatched purchase order ready to receive" />
+        <figcaption><b>An order on the way.</b> The vendor has filled in the transporter, the vehicle number and their invoice. Press <b>Receive</b> to count it in.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>Count what is in the boxes. Enter how many you <b>accept</b> and how many you <b>reject</b>.</li>
+        <li>If you reject any, say why. The vendor sees it.</li>
+        <li>Enter the <b>serial number</b> of each hardware item. This is the one step you cannot do later from memory, so do it at the table with the boxes open.</li>
+        <li>Save. Every accepted item becomes an asset with its own number, its own QR label, its warranty start date, and — if the product has a service plan — its maintenance schedule, created for you.</li>
+      </ol>
+
+      <h3>e &middot; Hand it over, and label it</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/51-asset-card.jpg" alt="One asset's card" />
+        <figcaption><b>One asset.</b> What it is, who has it, its warranty, its service schedule, and everything that ever happened to it. Reached by scanning its label, or by searching the number.</figcaption>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/52-labels.jpg" alt="The labels page" />
+        <figcaption><b>Labels.</b> Tick the new items, press Print, and stick a label on each. The page opens on <b>Not printed yet</b>, so you never print the same label twice.</figcaption>
+      </figure>
+      <div class="lead">
+        <b>Why the label matters.</b> Anyone with a phone can scan it and reach that item's card — no asset
+        number to type, no spreadsheet to search. It is the fastest way to answer "whose is this, and is it
+        still under warranty?"
+      </div>
+    </section>
+
+    <section>
+      <h2>8 &middot; If you are a Procurer</h2>
+      <p>
+        A procurer does the buying half of the asset manager's job and none of the store half. You see
+        <b>Buy list</b>, <b>Purchase orders</b>, <b>Vendors</b> and <b>Inventory</b>; you raise orders and
+        you receive goods. You do not hand items out to people, and you cannot approve an order — that is
+        deliberate, so the person who chooses the vendor is never the person who releases the money.
+      </p>
+      <figure class="menu-fig">
+        <img src="../screenshots/manual-shots/67-proc-menu.jpg" alt="A procurer's menu" />
+        <div class="menu-fig__say">
+          <p><b>Your menu.</b> Nearly the asset manager's, with the handing-out left off.</p>
+          <p><b>Buying</b> is where you live: the buy list, the orders, the vendors.</p>
+          <p><b>Stock</b> is there so you can see what we already have before you order more of it, and so you can receive goods against an order.</p>
+          <p>You can see prices and add to the catalogue. You cannot approve an order, assign an asset to a person, or touch a budget.</p>
+        </div>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/44-orders.jpg" alt="The purchase orders list" />
+        <figcaption><b>Purchase orders.</b> Every order with its vendor, its total, and where it has reached.</figcaption>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/42-vendors.jpg" alt="The vendors page" />
+        <figcaption><b>Vendors.</b> GST number, payment terms, lead time, and whether they fill in their own dispatch details. Switch the <b>portal</b> on for a vendor and they get their own login.</figcaption>
+      </figure>
+      <p>Sections 7c and 7d above describe raising an order and receiving goods, step by step.</p>
+    </section>
+
+    <section>
+      <h2>9 &middot; If you are a Technician</h2>
+      <p>Two lists matter to you: the jobs you have been given, and the services that are coming due.</p>
+      <figure class="menu-fig">
+        <img src="../screenshots/manual-shots/60b-tech-menu.jpg" alt="A technician's menu" />
+        <div class="menu-fig__say">
+          <p><b>Your menu.</b> Short on purpose — four things, and all four are about fixing.</p>
+          <p><b>Work orders</b> is your job list. <b>Preventive maintenance</b> is the calendar of services planned in advance.</p>
+          <p><b>Assets</b> lets you look up any item in the company, which you need when a machine arrives at your desk with nothing but a label on it. <b>Scan</b> reads that label with a phone camera.</p>
+          <p><b>Repair contacts</b> holds the phone numbers of the brand service centres and the local shops, for when a job has to go outside.</p>
+          <p>You cannot see prices, budgets or anybody's requests, and you do not need to.</p>
+        </div>
+      </figure>
+
+      <h3>Work orders — the jobs</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/60-tech-work-orders.jpg" alt="The work orders list" />
+        <figcaption><b>Work orders.</b> Each job carries the asset, what is wrong with it, who it is with, and when it is due.</figcaption>
+      </figure>
+      <p>Open a job and move it along as you work:</p>
+      <ul>
+        <li><b>Start</b> when you pick it up.</li>
+        <li><b>Hold</b> if you are waiting for a part, with a note saying what you are waiting for.</li>
+        <li><b>Done</b> when it is fixed — and write what you actually did. Six months later, when the same machine comes back, that note is the only record of what was tried.</li>
+      </ul>
+
+      <h3>Preventive maintenance — service before it breaks</h3>
+      <p>
+        A schedule says something like "this air conditioner is serviced every three months for three years".
+        The app works out every service date and puts them on a calendar.
+      </p>
+      <figure>
+        <img src="../screenshots/manual-shots/61-tech-maintenance.jpg" alt="The preventive maintenance calendar" />
+        <figcaption><b>The maintenance calendar.</b> The month with every service due on it, then the day you clicked, then the schedules that are running out soon.</figcaption>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/41-admin-plan.jpg" alt="One maintenance plan" />
+        <figcaption><b>One schedule.</b> Every service it will ever generate, which are done and which are late, with an option to add a one-off visit or to stop the schedule.</figcaption>
+      </figure>
+      <p>
+        Most schedules create themselves when goods are received. You can also start one by hand from an
+        asset's own page — useful when an AMC is signed after the purchase.
+      </p>
+      <div class="lead">
+        <b>Raising the job.</b> Press <b>Raise job</b> on a service and the app asks who is doing it. On an
+        in-house schedule it offers your own people; on an AMC, warranty or vendor schedule it offers the
+        repair contacts, with the plan's own vendor already picked where there is a match. Choose, then press
+        <b>Hand it over</b>. The service then carries that work order, and closing the work order ticks the
+        service off here.
+      </div>
+    </section>
+
+    <section>
+      <h2>10 &middot; If you are an Accountant</h2>
+      <p>You record what a repair cost and whether it has been paid. You can write a bill; you cannot approve one.</p>
+      <figure class="menu-fig">
+        <img src="../screenshots/manual-shots/70b-acc-menu.jpg" alt="An accountant's menu" />
+        <div class="menu-fig__say">
+          <p><b>Your menu.</b> <b>Bills</b> is the one page you work in. Everything else is there so you can check a bill against something.</p>
+          <p><b>Purchase orders</b> and <b>Budgets</b> are read-only for you: you can see what was ordered and what each budget has left, but you cannot change either.</p>
+          <p><b>Work orders</b> shows the repairs, so you can match an invoice to the job it belongs to before you write it up.</p>
+          <p><b>Assets</b> and <b>Scan</b> let you confirm that the machine on an invoice is really ours.</p>
+        </div>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/70-acc-bills.jpg" alt="The bills list" />
+        <figcaption><b>Bills.</b> Each one shows the repair it belongs to, the GST on it, who approved it, and whether it has been paid.</figcaption>
+      </figure>
+      <h3>Writing up a bill</h3>
+      <ol class="steps">
+        <li>Open the finished work order, or press <b>New bill</b> and pick it.</li>
+        <li>Choose the <b>repair contact</b> who did the work. Whether they have a GST number decides how the tax is worked out — the app handles it.</li>
+        <li>Add a <b>line</b> for each thing charged: the visit, the labour, the parts, transport.</li>
+        <li>Type their <b>invoice number</b>, and attach a photo of the invoice.</li>
+        <li><b>Send for approval.</b> An admin approves it. Then come back and <b>record the payment</b>.</li>
+      </ol>
+      <figure>
+        <img src="../screenshots/manual-shots/39-admin-bill-detail.jpg" alt="One bill opened" />
+        <figcaption><b>One bill.</b> The lines, the tax, the invoice, and who signed it off.</figcaption>
+      </figure>
+      <div class="lead">
+        <b>Why you cannot approve your own bills.</b> One person writing a bill and the same person approving
+        it is how money goes missing. The app splits the two on purpose.
+      </div>
+    </section>
+
+    <section>
+      <h2>11 &middot; If you are an Admin</h2>
+      <p>You can open every page in the app. Four jobs are yours alone.</p>
+
+      <h3>a &middot; Send new requests to the right manager</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/31-admin-approvals.jpg" alt="The approvals page" />
+        <figcaption><b>Approvals.</b> Every request that has just come in. Choose which manager reviews each one and it lands in their <b>To review</b>.</figcaption>
+      </figure>
+
+      <h3>b &middot; Approve purchase orders against a budget</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/45-order-approve.jpg" alt="An order waiting for approval" />
+        <figcaption><b>An order waiting for you.</b> Pick the budget it comes out of; the app shows what that budget has left before you commit it.</figcaption>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/43-budgets.jpg" alt="The budgets page" />
+        <figcaption><b>Budgets.</b> What was set aside, what is committed to orders that have not arrived yet, and what is left.</figcaption>
+      </figure>
+      <p>
+        If an order is larger than the budget has left, the app stops you and asks you to write down why it
+        should go through anyway. That reason is kept with the order for good.
+      </p>
+
+      <h3>c &middot; Approve bills</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/38-admin-bills.jpg" alt="The bills list as an admin" />
+        <figcaption><b>Bills awaiting approval.</b> Check the invoice against the work order before you approve. You can also send one back with a reason.</figcaption>
+      </figure>
+
+      <h3>d &middot; Run the setup</h3>
+      <figure>
+        <img src="../screenshots/manual-shots/33-admin-setup.jpg" alt="The setup page" />
+        <figcaption><b>Setup.</b> People, roles, who reports to whom, departments, job titles, and the product catalogue.</figcaption>
+      </figure>
+      <ul>
+        <li><b>Adding somebody:</b> name, work email, role, and their manager. They get an invitation by email.</li>
+        <li><b>Somebody leaving:</b> switch them to <b>Inactive</b>. They are signed out everywhere at once, but their history stays. Never delete a person who has held an asset.</li>
+        <li><b>Permissions:</b> you can give one person a single extra permission without changing their role — letting one senior employee see prices, for example.</li>
+      </ul>
+      <figure>
+        <img src="../screenshots/manual-shots/35-admin-complaints.jpg" alt="All complaints" />
+        <figcaption><b>Complaints, all of them.</b> An admin sees everybody's. Open one to set its priority, raise a work order against it, or resolve it with a note.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>12 &middot; If you are a Vendor</h2>
+      <p>
+        You are not a member of staff. You sign in from outside and see only the orders placed with you —
+        never our stock, our budgets, our people, or any other vendor's orders.
+      </p>
+      <figure class="menu-fig">
+        <img src="../screenshots/manual-shots/80b-vendor-menu.jpg" alt="A vendor's menu" />
+        <div class="menu-fig__say">
+          <p><b>Your menu.</b> This is the whole of it — the shortest menu in the app, and that is the point.</p>
+          <p><b>My orders</b> is your work. <b>Guide</b> explains the screens. <b>Profile</b> and <b>Settings</b> are your own login.</p>
+          <p>There is no way to reach anything else. The app checks on every single request that the order being opened is one of yours, so a link sent to you by mistake will not open either.</p>
+        </div>
+      </figure>
+      <figure>
+        <img src="../screenshots/manual-shots/80-vendor-orders.jpg" alt="The vendor portal" />
+        <figcaption><b>My orders.</b> Everything we have ordered from you, and where each one has reached.</figcaption>
+      </figure>
+      <p>There are three things to do, and they come in this order:</p>
+      <ol class="steps">
+        <li><b>Accept or decline.</b> When an order reaches you, open it and either accept it, decline it, or propose a different delivery date.</li>
+        <li><b>Fill in the dispatch.</b> When the goods leave you, enter the transporter, the vehicle number, the LR number and your invoice number. Our store sees this before the vehicle arrives, which is what stops goods sitting at the gate.</li>
+        <li><b>Follow the payment.</b> Once we have received and billed the order, its payment status shows here.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>13 &middot; The whole cycle on one page</h2>
+      <p>
+        This is the picture the whole app is built around — a request at the bottom, buying on the right,
+        repairs across the top, and money on the left.
+      </p>
+      <figure>
+        <img src="../screenshots/manual-shots/00-flow.jpg" alt="The full asset and repair cycle" />
+        <figcaption><b>The full cycle</b>, from an employee asking for something through to the accountant paying the repair bill.</figcaption>
+      </figure>
+      <h3>The same thing in words</h3>
+      <ol class="steps">
+        <li>An <b>employee</b> raises a request.</li>
+        <li>An <b>admin</b> sends it to a <b>manager</b>.</li>
+        <li>The manager hands over stock, or asks the <b>asset manager</b> for it.</li>
+        <li>If there is no stock it goes on the <b>buy list</b>, and becomes a <b>purchase order</b>.</li>
+        <li>An <b>admin</b> approves the order against a <b>budget</b>; it goes to the <b>vendor</b>.</li>
+        <li>The vendor <b>dispatches</b>. The store <b>receives</b> and counts. Each item becomes an <b>asset</b> with a label, a warranty and a service schedule.</li>
+        <li>The asset is <b>handed over</b>, and the original request closes.</li>
+        <li>If it breaks, a <b>complaint</b> becomes a <b>work order</b>. A technician fixes it, or it goes out to a shop.</li>
+        <li>The repair's <b>bill</b> is written by the accountant, approved by an admin, and paid.</li>
+        <li>Meanwhile the <b>maintenance calendar</b> keeps raising the services that were planned in advance.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>14 &middot; Who is allowed to do what</h2>
+      <p>
+        A tick means yes, an orange word means a limited version of yes, and a dash means no.
+      </p>
+      <table>
+        <tr>
+          <th style="width: 29%">Can they&hellip;</th>
+          <th>Emp</th><th>Mgr</th><th>Asset<br />mgr</th><th>Proc</th><th>Tech</th><th>Acct</th><th>Admin</th><th>Vendor</th>
+        </tr>
+        <tr><td>Raise a request</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>See everyone's requests</td><td class="n">&mdash;</td><td class="p">team</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Decide on a request</td><td class="n">&mdash;</td><td class="p">team</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Hand out and take back</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>See all assets</td><td class="p">own</td><td class="p">own</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Print labels</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>See prices</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Add to the catalogue</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Raise a purchase order</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td><b>Approve a purchase order</b></td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Receive goods</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Manage budgets</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="p">view</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Raise a complaint</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Handle complaints</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Work the repair jobs</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Assign repair jobs</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Plan maintenance</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="p">view</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Write a bill</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td><b>Approve a bill</b></td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>Add people, set roles</td><td class="n">&mdash;</td><td class="p">invite</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td><td class="n">&mdash;</td></tr>
+        <tr><td>See their own orders</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">&#10003;</td></tr>
+      </table>
+      <p class="sub">
+        An admin can grant any single permission to any one person without changing their role, so the table
+        above describes the defaults, not a limit.
+      </p>
+      <p class="sub" style="margin-top: 26px; border-top: 1px solid #d9dde4; padding-top: 10px">
+        NimitTech Assets — User Manual, version 1.0, 22 December 2026.
+        The screens in this manual were taken from the running application and show sample data.
+      </p>
+    </section>
+
+  </body>
+</html>

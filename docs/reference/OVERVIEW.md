@@ -4,7 +4,7 @@
 Plain English. Diagrams are plain text so they never break.
 
 Other docs: [USER-ROLE-LIFECYCLE.md](USER-ROLE-LIFECYCLE.md) (who can do what, step by step),
-[18-complaints.md](18-complaints.md) (the complaints design), [DEPLOY.md](DEPLOY.md).
+[18-complaints.md](../guide/18-complaints.md) (the complaints design), [DEPLOY.md](DEPLOY.md).
 
 ---
 
