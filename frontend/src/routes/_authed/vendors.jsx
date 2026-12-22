@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Store, Truck, UserPlus } from "lucide-react";
@@ -6,7 +6,7 @@ import { guard } from "../../lib/guard";
 import { can } from "../../lib/access";
 import { api } from "../../lib/api";
 import { PAYMENT_TERMS, SUPPLIES, SUPPLIES_LABEL, vendorsQuery } from "../../queries/procurement";
-import { SkeletonList } from "../../components/Skeleton";
+import { SkeletonTable } from "../../components/Skeleton";
 import "../../features/requests/requests.css";
 import "../../features/assets/assets.css";
 import "../../features/procurement/procurement.css";
@@ -216,7 +216,20 @@ function VendorsPage() {
           </div>
         )}
 
-        {vendors.isPending && <SkeletonList what="vendors" rows={4} lead trail="chip" />}
+        {vendors.isPending && (
+          <SkeletonTable
+            what="vendors"
+            rows={4}
+            cols={[
+              { label: "Vendor", kind: "two" },
+              { label: "GST", kind: "two" },
+              { label: "Terms", kind: "two" },
+              { label: "Orders", className: "num fit", kind: "num" },
+              { label: "Portal", className: "fit", kind: "chip" },
+              manages && { label: "", className: "num fit", kind: "button" },
+            ].filter(Boolean)}
+          />
+        )}
         {vendors.isError && (
           <div className="panel__body">
             <p className="form-error">{vendors.error.message}</p>
@@ -234,100 +247,119 @@ function VendorsPage() {
         )}
 
         {shown.length > 0 && (
-          <ul className="vendor-list">
-            {shown.map((v) => (
-              <li key={v.id} className="vendor-row" data-off={v.status !== "Active" || undefined}>
-                <span className="item-cell">
-                  {v.portalEnabled ? <Truck {...ICON} className="item-cell__icon" /> : <Store {...ICON} className="item-cell__icon" />}
-                  <span className="cell-2">
-                    <strong>{v.company ?? v.name}</strong>
-                    <span>
-                      {v.vendorNo} · {v.phone}
-                      {v.city ? ` · ${v.city}` : ""}
-                      {v.state ? `, ${v.state}` : ""}
-                    </span>
-                  </span>
-                </span>
+          <div className="table-wrap table-wrap--flush">
+            <table className="table table--rows table--wrapsub arrive">
+              <thead>
+                <tr>
+                  <th>Vendor</th>
+                  <th>GST</th>
+                  <th>Terms</th>
+                  <th className="num fit">Orders</th>
+                  <th className="fit">Portal</th>
+                  {manages && <th className="num fit" aria-label="Actions" />}
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((v) => (
+                  <Fragment key={v.id}>
+                    <tr data-inactive={v.status !== "Active" || undefined}>
+                      <td>
+                        <span className="item-cell">
+                          {v.portalEnabled ? <Truck {...ICON} className="item-cell__icon" /> : <Store {...ICON} className="item-cell__icon" />}
+                          <span className="cell-2">
+                            <strong>{v.company ?? v.name}</strong>
+                            <span>
+                              {v.vendorNo} · {v.phone}
+                              {v.city ? ` · ${v.city}` : ""}
+                              {v.state ? `, ${v.state}` : ""}
+                            </span>
+                          </span>
+                        </span>
+                      </td>
 
-                <span className="vendor-row__tax">
-                  <strong>{v.gstin ?? "No GSTIN"}</strong>
-                  <span>{v.gstin ? SUPPLIES_LABEL[v.supplies] : "Orders carry no GST"}</span>
-                </span>
+                      <td>
+                        <span className="cell-2">
+                          <strong>{v.gstin ?? "No GSTIN"}</strong>
+                          <span>{v.gstin ? SUPPLIES_LABEL[v.supplies] : "Orders carry no GST"}</span>
+                        </span>
+                      </td>
 
-                <span className="vendor-row__terms">
-                  <strong>{v.paymentTerms}</strong>
-                  <span>
-                    {v.leadTimeDays} days · {v.warrantyMonths} mo warranty
-                  </span>
-                </span>
+                      <td>
+                        <span className="cell-2">
+                          <strong>{v.paymentTerms}</strong>
+                          <span>
+                            {v.leadTimeDays} day lead · {v.warrantyMonths} mo warranty
+                          </span>
+                        </span>
+                      </td>
 
-                <span className="vendor-row__orders">
-                  <strong className="mono-num">{v.orders}</strong>
-                  <span>{v.orders === 1 ? "order" : "orders"}</span>
-                </span>
+                      <td className="num fit muted">{v.orders}</td>
 
-                <span className="vendor-row__portal">
-                  {v.portalEnabled ? (
-                    <span className="buy-tag" data-tone="ok">
-                      Portal on
-                    </span>
-                  ) : (
-                    <span className="buy-tag" data-tone="muted">
-                      Phone only
-                    </span>
-                  )}
-                </span>
+                      <td className="fit">
+                        <span className="status-chip" data-tone={v.portalEnabled ? "ok" : undefined}>
+                          {v.portalEnabled ? "Portal on" : "Phone only"}
+                        </span>
+                      </td>
 
-                {manages && (
-                  <span className="vendor-row__acts">
-                    {v.portalEnabled ? (
-                      <button type="button" className="btn btn--sm btn--ghost" onClick={() => portal.mutate({ id: v.id, body: { enabled: false } })}>
-                        Switch portal off
-                      </button>
-                    ) : (
-                      <button type="button" className="btn btn--sm btn--ghost" onClick={() => setPortalFor(portalFor === v.id ? null : v.id)}>
-                        <UserPlus size={14} strokeWidth={2} />
-                        Give them a login
-                      </button>
+                      {manages && (
+                        <td className="num fit">
+                          <span className="vendor-row__acts">
+                            {v.portalEnabled ? (
+                              <button type="button" className="btn btn--compact" onClick={() => portal.mutate({ id: v.id, body: { enabled: false } })}>
+                                Switch portal off
+                              </button>
+                            ) : (
+                              <button type="button" className="btn btn--compact" onClick={() => setPortalFor(portalFor === v.id ? null : v.id)}>
+                                <UserPlus size={14} strokeWidth={2} />
+                                Give them a login
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="btn btn--compact"
+                              onClick={() => setStatus.mutate({ id: v.id, status: v.status === "Active" ? "Inactive" : "Active" })}
+                            >
+                              {v.status === "Active" ? "Switch off" : "Switch on"}
+                            </button>
+                          </span>
+                        </td>
+                      )}
+                    </tr>
+
+                    {portalFor === v.id && (
+                      <tr className="vendor-row__portal-host">
+                        <td colSpan={manages ? 6 : 5}>
+                          <div className="vendor-row__portal-form">
+                            <label className="form-field">
+                              <span>The email they sign in with</span>
+                              <input
+                                type="email"
+                                value={portalEmail}
+                                onChange={(e) => setPortalEmail(e.target.value)}
+                                placeholder="They need an account with the Vendor role first"
+                              />
+                              <small className="form-hint--after">
+                                Add the person under Setup → Users with the Vendor role, so they set their own password. Then switch the portal on here.
+                              </small>
+                            </label>
+                            <button
+                              type="button"
+                              className="btn btn--sm"
+                              onClick={() => portal.mutate({ id: v.id, body: { enabled: true, email: portalEmail } })}
+                              disabled={portal.isPending}
+                            >
+                              {portal.isPending ? "Linking…" : "Switch the portal on"}
+                            </button>
+                            {error && <p className="form-error">{error}</p>}
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                    <button
-                      type="button"
-                      className="btn btn--sm btn--ghost"
-                      onClick={() => setStatus.mutate({ id: v.id, status: v.status === "Active" ? "Inactive" : "Active" })}
-                    >
-                      {v.status === "Active" ? "Switch off" : "Switch on"}
-                    </button>
-                  </span>
-                )}
-
-                {portalFor === v.id && (
-                  <div className="vendor-row__portal-form">
-                    <label className="form-field">
-                      <span>The email they sign in with</span>
-                      <input
-                        type="email"
-                        value={portalEmail}
-                        onChange={(e) => setPortalEmail(e.target.value)}
-                        placeholder="They need an account with the Vendor role first"
-                      />
-                      <small className="form-hint--after">
-                        Add the person under Setup → Users with the Vendor role, so they set their own password. Then switch the portal on here.
-                      </small>
-                    </label>
-                    <button
-                      type="button"
-                      className="btn btn--sm"
-                      onClick={() => portal.mutate({ id: v.id, body: { enabled: true, email: portalEmail } })}
-                      disabled={portal.isPending}
-                    >
-                      {portal.isPending ? "Linking…" : "Switch the portal on"}
-                    </button>
-                    {error && <p className="form-error">{error}</p>}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </>

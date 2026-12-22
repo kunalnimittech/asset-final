@@ -200,69 +200,78 @@ function BudgetsPage() {
         )}
 
         {rows.length > 0 && (
-          <ul className="budget-list">
-            {rows.map((b) => {
-              const allocated = Number(b.allocated) || 0;
-              const pct = allocated > 0 ? Math.min(100, Math.round((Number(b.used) / allocated) * 100)) : 0;
-              return (
-                <li key={b.id} className="budget-row" data-off={b.status !== "Active" || undefined}>
-                  <span className="item-cell">
-                    <Wallet {...ICON} className="item-cell__icon" />
-                    <span className="cell-2">
-                      <strong>{b.name}</strong>
-                      <span>
-                        {b.fyLabel} · {formatDate(b.periodFrom)} to {formatDate(b.periodTo)} · {b.category ? b.category.name : "anything we buy"}
-                      </span>
-                    </span>
-                  </span>
+          <div className="table-wrap table-wrap--flush">
+            <table className="table table--rows table--wrapsub arrive">
+              <thead>
+                <tr>
+                  <th>Budget</th>
+                  <th className="budget-col-meter">Used</th>
+                  <th className="num fit">On order</th>
+                  <th className="num fit">Closed out</th>
+                  <th className="num fit">Orders</th>
+                  <th className="num fit" aria-label="Actions" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((b) => {
+                  const allocated = Number(b.allocated) || 0;
+                  const pct = allocated > 0 ? Math.min(100, Math.round((Number(b.used) / allocated) * 100)) : 0;
+                  return (
+                    <tr key={b.id} data-inactive={b.status !== "Active" || undefined}>
+                      <td>
+                        <span className="item-cell">
+                          <Wallet {...ICON} className="item-cell__icon" />
+                          <span className="cell-2">
+                            <strong>{b.name}</strong>
+                            <span>
+                              {b.fyLabel} · {formatDate(b.periodFrom)} to {formatDate(b.periodTo)} · {b.category ? b.category.name : "anything we buy"}
+                            </span>
+                          </span>
+                        </span>
+                      </td>
 
-                  <span className="budget-row__meter">
-                    <span className="budget-meter" data-over={b.overspent || undefined}>
-                      <span className="budget-meter__fill" style={{ width: `${pct}%` }} />
-                    </span>
-                    <span className="budget-row__meterText">
-                      <span>
-                        {formatINR(b.used)} of {formatINR(b.allocated)} used
-                      </span>
-                      <strong className={b.overspent ? "is-over" : undefined}>
-                        {b.overspent ? `${formatINR(-Number(b.left))} over` : `${formatINR(b.left)} left`}
-                      </strong>
-                    </span>
-                  </span>
+                      <td className="budget-col-meter">
+                        <span className="budget-row__meter">
+                          <span className="budget-meter" data-over={b.overspent || undefined}>
+                            <span className="budget-meter__fill" style={{ width: `${pct}%` }} />
+                          </span>
+                          <span className="budget-row__meterText">
+                            <span>
+                              {formatINR(b.used)} of {formatINR(b.allocated)} used
+                            </span>
+                            <strong className={b.overspent ? "is-over" : undefined}>
+                              {b.overspent ? `${formatINR(-Number(b.left))} over` : `${formatINR(b.left)} left`}
+                            </strong>
+                          </span>
+                        </span>
+                      </td>
 
-                  <span className="budget-row__split">
-                    <span>
-                      <strong className="mono-num">{formatINR(b.committed)}</strong>
-                      <span>on order</span>
-                    </span>
-                    <span>
-                      <strong className="mono-num">{formatINR(b.spent)}</strong>
-                      <span>closed out</span>
-                    </span>
-                    <span>
-                      <strong className="mono-num">{b.orders}</strong>
-                      <span>{b.orders === 1 ? "order" : "orders"}</span>
-                    </span>
-                  </span>
+                      <td className="num fit mono-num">{formatINR(b.committed)}</td>
+                      <td className="num fit mono-num">{formatINR(b.spent)}</td>
+                      <td className="num fit muted">{b.orders}</td>
 
-                  <span className="budget-row__acts">
-                    <Link to="/procurements" className="btn btn--sm btn--ghost">
-                      See the orders
-                    </Link>
-                    {manages && (
-                      <button
-                        type="button"
-                        className="btn btn--sm btn--ghost"
-                        onClick={() => close.mutate({ id: b.id, status: b.status === "Active" ? "Closed" : "Active" })}
-                      >
-                        {b.status === "Active" ? "Close it" : "Reopen it"}
-                      </button>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                      <td className="num fit">
+                        <span className="vendor-row__acts">
+                          <Link to="/procurements" className="btn btn--compact">
+                            See the orders
+                          </Link>
+                          {manages && (
+                            <button
+                              type="button"
+                              className="btn btn--compact"
+                              onClick={() => close.mutate({ id: b.id, status: b.status === "Active" ? "Closed" : "Active" })}
+                            >
+                              {b.status === "Active" ? "Close it" : "Reopen it"}
+                            </button>
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </>

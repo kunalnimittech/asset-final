@@ -756,71 +756,37 @@
 
 /* ----------------------------------------------------------- vendors page */
 
-.vendor-list,
-.budget-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* The vendor list is a plain `.table table--rows` like every other list in the
+   app, so the columns carry headers and line up. Only the two things a table
+   cannot express on its own are left here: the pair of buttons in the action
+   cell, and the row the portal form opens into. */
 
-.vendor-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1fr) 4.5rem 6rem 15.5rem;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-}
-
-.vendor-row:first-child {
-  border-top: 0;
-}
-
-.vendor-row:hover {
-  background: var(--hover);
-}
-
-.vendor-row[data-off] {
-  opacity: 0.55;
-}
-
-.vendor-row__tax,
-.vendor-row__terms,
-.vendor-row__orders {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.vendor-row__tax strong,
-.vendor-row__terms strong,
-.vendor-row__orders strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.vendor-row__tax span,
-.vendor-row__terms span,
-.vendor-row__orders span {
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-
-.vendor-row__orders {
-  align-items: flex-end;
-  text-align: right;
-  white-space: nowrap;
+/* `.table th, .table td` are nowrap for the whole app, so a long second line —
+   a vendor's number, phone and city — held its column open and pushed the row
+   of buttons off the card. Only that muted second line is released; the names,
+   figures and buttons still each stay on one line. */
+.table--wrapsub td .cell-2 span {
+  white-space: normal;
 }
 
 .vendor-row__acts {
   display: flex;
+  justify-content: flex-end;
   gap: 6px;
   white-space: nowrap;
 }
 
+@media (max-width: 1180px) {
+  .vendor-row__acts {
+    flex-wrap: wrap;
+  }
+}
+
+.vendor-row__portal-host > td {
+  padding-top: 0;
+}
+
 .vendor-row__portal-form {
-  grid-column: 1 / -1;
   display: flex;
   align-items: flex-end;
   gap: 12px;
@@ -833,41 +799,7 @@
   flex: 1;
 }
 
-/* Below a wide laptop the buttons no longer fit beside the numbers, so they
-   drop to a line of their own and the data keeps its ruler. */
-@media (max-width: 1280px) {
-  .vendor-row {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1fr) 4.5rem 6rem;
-  }
-
-  .vendor-row__acts {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-}
-
-/* On a phone every part of the row stacks, left aligned, in reading order. */
-@media (max-width: 760px) {
-  .vendor-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .vendor-row__tax,
-  .vendor-row__terms,
-  .vendor-row__orders,
-  .vendor-row__portal {
-    grid-column: 1 / -1;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .vendor-row__acts {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-
+@media (max-width: 1100px) {
   .vendor-row__portal-form {
     flex-wrap: wrap;
   }
@@ -875,25 +807,11 @@
 
 /* ----------------------------------------------------------- budgets page */
 
-.budget-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 15rem 14rem;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-}
+/* Like the vendor list, the budgets are a plain `.table table--rows`; the meter
+   and the action pair are the only parts the table does not already style. */
 
-.budget-row:first-child {
-  border-top: 0;
-}
-
-.budget-row:hover {
-  background: var(--hover);
-}
-
-.budget-row[data-off] {
-  opacity: 0.55;
+.budget-col-meter {
+  width: 15rem;
 }
 
 .budget-row__meter {
@@ -907,26 +825,29 @@
   display: block;
   height: 6px;
   border-radius: 999px;
-  background: var(--track);
+  background: var(--line);
   overflow: hidden;
 }
 
 .budget-meter__fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: var(--accent-fill);
+  border-radius: inherit;
+  background: var(--accent);
 }
 
 .budget-meter[data-over] .budget-meter__fill {
   background: var(--danger);
 }
 
+/* The two halves stack when the column is squeezed; without this the longest
+   line of figures held the column open and pushed the table past its card. */
 .budget-row__meterText {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
   font-size: 12.5px;
   color: var(--ink-3);
 }
@@ -942,73 +863,11 @@
   color: var(--danger);
 }
 
-.budget-row__split {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  white-space: nowrap;
-}
-
-.budget-row__split > span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: flex-end;
-  text-align: right;
-}
-
-.budget-row__split strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.budget-row__split span {
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-
-.budget-row__acts {
-  display: flex;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-@media (max-width: 1280px) {
-  .budget-row {
-    grid-template-columns: minmax(0, 1.2fr) minmax(200px, 1.3fr) 15rem;
-  }
-
-  .budget-row__acts {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-}
-
-@media (max-width: 860px) {
-  .budget-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .budget-row__split {
-    justify-content: space-between;
-  }
-
-  .budget-row__acts {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 520px) {
-  .budget-row__split {
-    flex-wrap: wrap;
-    gap: 10px 20px;
-  }
-
-  .budget-row__split > span {
-    align-items: flex-start;
-    text-align: left;
+/* The meter needs room before the money columns; below this the table scrolls
+   sideways like the other wide ones rather than crushing it. */
+@media (max-width: 1100px) {
+  .budget-col-meter {
+    width: 11rem;
   }
 }
 

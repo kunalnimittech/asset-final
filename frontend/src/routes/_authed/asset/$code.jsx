@@ -129,7 +129,7 @@ function AssetPage() {
         </div>
       </section>
 
-      <div className="split">
+      <div className="split split--top">
         <section className="panel">
           <div className="panel__head">
             <h2>History</h2>
