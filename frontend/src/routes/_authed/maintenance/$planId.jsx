@@ -7,6 +7,7 @@ import { can } from "../../../lib/access";
 import { api } from "../../../lib/api";
 import { pmPlanQuery } from "../../../queries/maintenance";
 import { peopleQuery } from "../../../queries/assets";
+import { repairContactsQuery } from "../../../queries/repair";
 import "../../../features/requests/requests.css";
 import "../../../features/maintenance/maintenance.css";
 
@@ -138,10 +139,36 @@ function VisitRow({ v, plan, user, onDone, onError }) {
   const internal = plan.kind === "inhouse";
   const [open, setOpen] = useState(false);
   const [who, setWho] = useState("");
+  const [touched, setTouched] = useState(false);
+
+  /* An in-house service goes to one of our own people. Every other kind — AMC,
+     warranty, vendor — goes out to a repair contact, and the work order will
+     not be accepted without one, so both routes have to ask. */
   const people = useQuery({ ...peopleQuery(), enabled: open && internal });
+  const contacts = useQuery({ ...repairContactsQuery, enabled: open && !internal });
+
+  const choices = internal
+    ? (people.data ?? []).map((p) => ({ id: p.id, label: p.name }))
+    : (contacts.data ?? [])
+        .filter((c) => c.status === "Active")
+        .map((c) => ({ id: String(c.id), label: c.company && c.company !== c.name ? `${c.name} — ${c.company}` : c.name }));
+
+  /* The plan already knows which vendor it came from, so offer that one first
+     rather than making somebody pick it out of the list every three months.
+     It is only a suggestion: the moment anybody touches the dropdown their
+     choice wins, including choosing nobody. */
+  const vendorName = plan.vendor?.company || plan.vendor?.name || "";
+  const suggested = internal
+    ? ""
+    : String((contacts.data ?? []).find((c) => c.status === "Active" && vendorName && (c.company === vendorName || c.name === vendorName))?.id ?? "");
+  const picked = touched ? who : suggested;
 
   const raise = useMutation({
-    mutationFn: () => api(`/maintenance/visits/${v.id}/work-order`, { method: "POST", body: internal ? { assigneeId: who } : {} }),
+    mutationFn: () =>
+      api(`/maintenance/visits/${v.id}/work-order`, {
+        method: "POST",
+        body: internal ? { assigneeId: picked } : { repairContactId: Number(picked) },
+      }),
     onSuccess: () => {
       setOpen(false);
       onDone();
@@ -163,15 +190,25 @@ function VisitRow({ v, plan, user, onDone, onError }) {
       <span className="pm-row__what">
         <strong>{v.doneOn ? `Done ${pretty(v.doneOn)}` : "Scheduled service"}</strong>
         {sub && <span>{sub}</span>}
-        {open && internal && (
-          <select className="select pm-who" value={who} onChange={(e) => setWho(e.target.value)}>
-            <option value="">Who is doing it?</option>
-            {(people.data ?? []).map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
+        {open && (
+          <select
+            className="select pm-who"
+            value={picked}
+            onChange={(e) => {
+              setTouched(true);
+              setWho(e.target.value);
+            }}
+          >
+            <option value="">{internal ? "Who is doing it?" : "Who is coming to service it?"}</option>
+            {choices.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
               </option>
             ))}
           </select>
+        )}
+        {open && !internal && contacts.isSuccess && choices.length === 0 && (
+          <span className="pm-why">Nobody to send it to yet — add a repair contact first.</span>
         )}
       </span>
       <span className="pm-row__end">
@@ -183,22 +220,29 @@ function VisitRow({ v, plan, user, onDone, onError }) {
             {v.workOrder.workOrderNo}
           </Link>
         )}
-        {manages && v.status === "Due" && !v.workOrder && !internal && (
-          <button type="button" className="btn btn--compact" disabled={raise.isPending} onClick={() => raise.mutate()}>
-            <Wrench {...ICON} />
-            {raise.isPending ? "…" : "Raise job"}
-          </button>
-        )}
-        {manages && v.status === "Due" && !v.workOrder && internal && !open && (
+        {manages && v.status === "Due" && !v.workOrder && !open && (
           <button type="button" className="btn btn--compact" onClick={() => setOpen(true)}>
             <Wrench {...ICON} />
             Raise job
           </button>
         )}
-        {manages && v.status === "Due" && !v.workOrder && internal && open && (
-          <button type="button" className="btn btn--compact btn--primary" disabled={!who || raise.isPending} onClick={() => raise.mutate()}>
-            {raise.isPending ? "…" : "Hand it over"}
-          </button>
+        {manages && v.status === "Due" && !v.workOrder && open && (
+          <>
+            <button
+              type="button"
+              className="btn btn--compact"
+              onClick={() => {
+                setOpen(false);
+                setWho("");
+                setTouched(false);
+              }}
+            >
+              Cancel
+            </button>
+            <button type="button" className="btn btn--compact btn--primary" disabled={!picked || raise.isPending} onClick={() => raise.mutate()}>
+              {raise.isPending ? "…" : "Hand it over"}
+            </button>
+          </>
         )}
         {manages && v.status === "Due" && (
           <button type="button" className="btn btn--compact" disabled={done.isPending} onClick={() => done.mutate()}>

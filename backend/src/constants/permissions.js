@@ -152,6 +152,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "delivery.record",
     "maintenance.view",
     "maintenance.manage",
+    "repair.view",
   ],
   
   

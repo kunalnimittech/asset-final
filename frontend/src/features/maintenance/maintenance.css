@@ -313,10 +313,19 @@
    .select, so only the size changes — the chevron needs its padding kept. */
 .pm-who {
   margin-top: 6px;
-  max-width: 16rem;
+  max-width: 20rem;
   height: 30px;
   padding: 0 28px 0 10px;
   font-size: 12.5px;
+}
+
+/* Said when there is nobody in the list to send the job to, so the empty
+   dropdown above it isn't left to explain itself. */
+.pm-why {
+  display: block;
+  margin-top: 4px;
+  color: var(--warn);
+  font-size: 12px;
 }
 
 /* On a phone the month grid is unreadable, so the page shows the list instead. */
